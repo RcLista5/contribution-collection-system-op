@@ -1,5 +1,11 @@
 // ----------------------------------------------------------------------
 
+// import { _id, _postTitles } from "src/_mock";
+
+// const MOCK_ID = _id[1];
+// const MOCK_TITLE = _postTitles[2];
+const MOCK_ID = 'e99f09a7-dd88-49d5-b1c8-1daf80c2d7b1';
+
 const ROOTS = {
   AUTH: '/auth',
   DASHBOARD: '/dashboard',
@@ -49,6 +55,16 @@ export const paths = {
       root: `${ROOTS.DASHBOARD}/group`,
       five: `${ROOTS.DASHBOARD}/group/five`,
       six: `${ROOTS.DASHBOARD}/group/six`,
+    },
+    product: {
+      root: `${ROOTS.DASHBOARD}/product`,
+      new: `${ROOTS.DASHBOARD}/product/new`,
+      details: (id: string) => `${ROOTS.DASHBOARD}/product/${id}`,
+      edit: (id: string) => `${ROOTS.DASHBOARD}/product/${id}/edit`,
+      demo: {
+        details: `${ROOTS.DASHBOARD}/product/${MOCK_ID}`,
+        edit: `${ROOTS.DASHBOARD}/product/${MOCK_ID}/edit`,
+      },
     },
   },
 };
