@@ -3,7 +3,6 @@
 const ROOTS = {
   AUTH: '/auth',
   DASHBOARD: '/dashboard',
-  CONTRIBUTOR: '/contributor',
 };
 
 // ----------------------------------------------------------------------
@@ -50,11 +49,6 @@ export const paths = {
       root: `${ROOTS.DASHBOARD}/group`,
       five: `${ROOTS.DASHBOARD}/group/five`,
       six: `${ROOTS.DASHBOARD}/group/six`,
-    },
-    contributor: {
-      create: `${ROOTS.DASHBOARD}${ROOTS.CONTRIBUTOR}/create`,
-      index: `${ROOTS.DASHBOARD}${ROOTS.CONTRIBUTOR}`,
-      indexCard: `${ROOTS.DASHBOARD}${ROOTS.CONTRIBUTOR}/index-card`,
     },
   },
 };

@@ -10,7 +10,6 @@ import axios, { endpoints } from 'src/lib/axios';
 import { JWT_STORAGE_KEY } from './constant';
 import { AuthContext } from '../auth-context';
 import { setSession, isValidToken } from './utils';
-import { useMockedUser } from 'src/auth/hooks';
 
 // ----------------------------------------------------------------------
 
@@ -26,17 +25,17 @@ type Props = {
 
 export function AuthProvider({ children }: Props) {
   const { state, setState } = useSetState<AuthState>({ user: null, loading: true });
-  const { user } = useMockedUser();
+
   const checkUserSession = useCallback(async () => {
     try {
       const accessToken = sessionStorage.getItem(JWT_STORAGE_KEY);
 
       if (accessToken && isValidToken(accessToken)) {
         setSession(accessToken);
-        //TODO: temporary comment out the mocked user
-        // const res = await axios.get(endpoints.auth.me);
 
-        // const { user } = res.data;
+        const res = await axios.get(endpoints.auth.me);
+
+        const { user } = res.data;
 
         setState({ user: { ...user, accessToken }, loading: false });
       } else {

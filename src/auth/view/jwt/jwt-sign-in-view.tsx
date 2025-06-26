@@ -23,8 +23,7 @@ import { Form, Field } from 'src/components/hook-form';
 import { useAuthContext } from '../../hooks';
 import { getErrorMessage } from '../../utils';
 import { FormHead } from '../../components/form-head';
-import { JWT_EXPIRES_IN, JWT_SECRET, signJWT } from 'src/auth/context/jwt/jwt';
-import { setSession } from 'src/auth/context/jwt';
+import { signInWithPassword } from '../../context/jwt';
 
 // ----------------------------------------------------------------------
 
@@ -69,21 +68,9 @@ export function JwtSignInView() {
 
   const onSubmit = handleSubmit(async (data) => {
     try {
-      // TODO: temporary commented out signInWithPassword function
-      //await signInWithPassword({ email: data.email, password: data.password });
-      // TODO: temporary user object for demo purposes
-      const user = {
-        id: '8864c717-587d-472a-929a-8e5f298024da-0', // This should be replaced with the actual user ID from}
-      };
-      const accessToken = signJWT({ userId: user?.id }, JWT_SECRET, JWT_EXPIRES_IN);
-
-      // const accessToken = sign({ userId: user?.id }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
-      console.log('Access Token:', accessToken);
-      setSession(accessToken);
-
-      console.log('Sign in with password successful');
+      await signInWithPassword({ email: data.email, password: data.password });
       await checkUserSession?.();
-      console.log('Sign in successful');
+
       router.refresh();
     } catch (error) {
       console.error(error);
