@@ -73,11 +73,11 @@ export async function setSession(accessToken: string | null) {
   try {
     if (accessToken) {
       sessionStorage.setItem(JWT_STORAGE_KEY, accessToken);
-
-      axios.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
+      //TODO: temporary commented out axios header setting
+      //axios.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
 
       const decodedToken = jwtDecode(accessToken); // ~3 days by minimals server
-
+      console.log('Decoded token:', decodedToken);
       if (decodedToken && 'exp' in decodedToken) {
         tokenExpired(decodedToken.exp);
       } else {

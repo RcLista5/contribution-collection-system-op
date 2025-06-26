@@ -60,6 +60,7 @@ export const navData: NavSectionProps['data'] = [
       },
       { title: 'Two', path: paths.dashboard.two, icon: ICONS.ecommerce },
       { title: 'Three', path: paths.dashboard.three, icon: ICONS.analytics },
+      {title: 'Aportantes', path: paths.dashboard.contributor.index, icon: ICONS.booking},
     ],
   },
   /**
