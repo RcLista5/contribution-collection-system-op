@@ -1,4 +1,4 @@
-import type { IAddressItem } from 'src/types/common';
+// import type { IAddressItem } from 'src/types/common';
 
 import { useBoolean } from 'minimal-shared/hooks';
 
@@ -10,9 +10,10 @@ import { _addressBooks } from 'src/_mock';
 
 import { Iconify } from 'src/components/iconify';
 
+import { AddressItem } from '../address';
 import { useCheckoutContext } from './context';
 import { CheckoutSummary } from './checkout-summary';
-import { AddressItem, AddressCreateForm } from '../address';
+// import { AddressItem, AddressCreateForm } from '../address';
 
 // ----------------------------------------------------------------------
 

@@ -71,7 +71,7 @@ export function ProductDetailsView({ product }: Props) {
     <DashboardContent>
       <ProductDetailsToolbar
         backHref={paths.dashboard.product.root}
-        liveHref={paths.product.details(`${product?.id}`)}
+        liveHref={paths.dashboard.product.details(`${product?.id}`)}
         editHref={paths.dashboard.product.edit(`${product?.id}`)}
         publish={publish}
         onChangePublish={handleChangePublish}

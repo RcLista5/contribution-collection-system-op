@@ -1,4 +1,4 @@
-import { ProductsData } from "src/types/product";
+import type { ProductsData } from "src/types/product";
 
 // services/productsService.ts
 export const getProducts = async (): Promise<ProductsData> => {

@@ -1,9 +1,11 @@
 // ----------------------------------------------------------------------
 
+import { kebabCase } from "es-toolkit";
+
 // import { _id, _postTitles } from "src/_mock";
 
 // const MOCK_ID = _id[1];
-// const MOCK_TITLE = _postTitles[2];
+const MOCK_TITLE = 'a';//_postTitles[2];
 const MOCK_ID = 'e99f09a7-dd88-49d5-b1c8-1daf80c2d7b1';
 
 const ROOTS = {
@@ -16,6 +18,17 @@ const ROOTS = {
 export const paths = {
   faqs: '/faqs',
   minimalStore: 'https://mui.com/store/items/minimal-dashboard/',
+   product: {
+    root: `/product`,
+    checkout: `/product/checkout`,
+    details: (id: string) => `/product/${id}`,
+    demo: { details: `/product/${MOCK_ID}` },
+  },
+  post: {
+    root: `/post`,
+    details: (title: string) => `/post/${kebabCase(title)}`,
+    demo: { details: `/post/${kebabCase(MOCK_TITLE)}` },
+  },
   // AUTH
   auth: {
     amplify: {

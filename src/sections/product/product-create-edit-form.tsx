@@ -183,12 +183,12 @@ export function ProductCreateEditForm({ currentProduct }: Props) {
 
           <Stack spacing={1.5}>
             <Typography variant="subtitle2">Content</Typography>
-            <Field.Editor name="description" sx={{ maxHeight: 480 }} />
+            {/* <Field.Editor name="description" sx={{ maxHeight: 480 }} /> */}
           </Stack>
 
           <Stack spacing={1.5}>
             <Typography variant="subtitle2">Images</Typography>
-            <Field.Upload
+            {/* <Field.Upload
               multiple
               thumbnail
               name="images"
@@ -196,7 +196,7 @@ export function ProductCreateEditForm({ currentProduct }: Props) {
               onRemove={handleRemoveFile}
               onRemoveAll={handleRemoveAllFiles}
               onUpload={() => console.info('ON UPLOAD')}
-            />
+            /> */}
           </Stack>
         </Stack>
       </Collapse>
