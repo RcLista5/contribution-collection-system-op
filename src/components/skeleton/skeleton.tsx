@@ -11,11 +11,11 @@ import Skeleton from '@mui/material/Skeleton';
 
 // ----------------------------------------------------------------------
 
-type ContributorItemSkeletonProps = PaperProps & {
+type ItemSkeletonProps = PaperProps & {
   itemCount?: number;
 };
 
-export function ContributorItemSkeleton({ sx, itemCount = 16, ...other }: ContributorItemSkeletonProps) {
+export function ItemSkeleton({ sx, itemCount = 16, ...other }: ItemSkeletonProps) {
   return Array.from({ length: itemCount }, (_, index) => (
     <Paper
       key={index}
@@ -45,7 +45,7 @@ export function ContributorItemSkeleton({ sx, itemCount = 16, ...other }: Contri
 
 // ----------------------------------------------------------------------
 
-export function ContributorDetailsSkeleton({ ...other }: GridProps) {
+export function DetailsSkeleton({ ...other }: GridProps) {
   return (
     <Grid container spacing={8} {...other}>
       <Grid size={{ xs: 12, md: 6, lg: 7 }}>

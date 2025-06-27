@@ -7,7 +7,7 @@ import Pagination, { paginationClasses } from '@mui/material/Pagination';
 import { paths } from 'src/routes/paths';
 
 import { ContributorItem } from './contributor-item';
-import { ContributorItemSkeleton } from './contributor-skeleton';
+import { ItemSkeleton } from '../../components/skeleton/skeleton';
 
 // ----------------------------------------------------------------------
 
@@ -17,7 +17,7 @@ type Props = BoxProps & {
 };
 
 export function ContributorList({ contributors, loading, sx, ...other }: Props) {
-  const renderLoading = () => <ContributorItemSkeleton />;
+  const renderLoading = () => <ItemSkeleton />;
 
   const renderList = () =>
     contributors.map((contributor) => (
