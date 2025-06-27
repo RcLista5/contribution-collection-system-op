@@ -16,9 +16,11 @@ import { outlinedInputClasses } from '@mui/material/OutlinedInput';
 import Autocomplete, { autocompleteClasses } from '@mui/material/Autocomplete';
 import InputAdornment, { inputAdornmentClasses } from '@mui/material/InputAdornment';
 
-import { countries } from 'src/assets/data';
+import { countries } from 'src/_mock/_countries';
+// import { countries } from 'src/assets/data';
 
-import { FlagIcon } from '../flag-icon';
+// import { FlagIcon } from '../flag-icon';
+
 
 // ----------------------------------------------------------------------
 
@@ -39,22 +41,23 @@ export type CountrySelectProps = AutocompleteBaseProps &
     TextFieldProps,
     'label' | 'error' | 'variant' | 'helperText' | 'placeholder' | 'hiddenLabel'
   > & {
-    displayValue?: 'label' | 'code';
+    displayValue?: 'country_name' | 'country_id';
     slotProps?: AutocompleteBaseProps['slotProps'] & {
       chip?: Partial<ChipProps>;
       textField?: Partial<TextFieldProps>;
     };
   };
 
-const getCountry = (inputValue: string) =>
-  countries.find(
-    (country) =>
-      country.label === inputValue || country.code === inputValue || country.phone === inputValue
-  ) ?? {
-    code: '',
-    label: '',
-    phone: '',
-  };
+
+  const getCountry = (inputValue: number) =>
+    countries.find(
+      (country) =>
+        country.country_name === String(inputValue) || country.country_id === inputValue
+    ) ?? {
+      country_id: '',
+      country_name: '',
+      country_status: '',
+    };
 
 export function CountrySelect({
   id,
@@ -66,29 +69,43 @@ export function CountrySelect({
   helperText,
   hiddenLabel,
   placeholder,
-  displayValue = 'label',
+  displayValue = 'country_name',
   ...other
 }: CountrySelectProps) {
   const uniqueId = useId();
 
-  const options = useMemo(
-    () => countries.map((country) => (displayValue === 'code' ? country.code : country.label)),
-    [displayValue]
+
+  // const options = useMemo(
+  //   () => countries.map((country) => (displayValue === 'country_id' ? Number(country.country_id) : country.country_name)),
+  //   [displayValue]
+  // );
+  const options = useMemo(() => countries.map((c) => c.country_id.toString()), []);
+
+  // const getOptionLabel = (option: string) => {
+  //   const match = countries.find((c) => c.country_id.toString() === option.toString());
+  //   return match?.country_name ?? '';
+  // };
+  const getOptionLabel = useCallback(
+    (option: string) => {
+      const match = countries.find((c) => c.country_id.toString() === option.toString());
+      return match?.country_name ?? '';
+    },
+    [countries]
   );
 
-  const getOptionLabel = useCallback(
-    (option: Value) => (displayValue === 'code' ? getCountry(option).label : option),
-    [displayValue]
-  );
+  // const getOptionLabel = useCallback(
+  //   (option: Value) => (displayValue === 'country_id' ? getCountry(option).country_name : option),
+  //   [displayValue]
+  // );
 
   const renderOption = useCallback(
     (props: React.HTMLAttributes<HTMLLIElement> & { key: any }, option: Value) => {
       const { key, ...otherProps } = props;
-      const country = getCountry(option);
+      const country = getCountry(Number(option));
 
       return (
         <li key={key} {...otherProps}>
-          <FlagIcon
+          {/* <FlagIcon
             code={country.code}
             sx={{
               mr: 1,
@@ -96,8 +113,8 @@ export function CountrySelect({
               height: 22,
               borderRadius: '50%',
             }}
-          />
-          {country.label} ({country.code}) +{country.phone}
+          /> */}
+          {country.country_name}
         </li>
       );
     },
@@ -106,8 +123,8 @@ export function CountrySelect({
 
   const renderInput = useCallback(
     (params: AutocompleteRenderInputParams) => {
-      const country = getCountry(params.inputProps.value as Value);
-      const hasAdornment = !multiple && !!country.code;
+      const country = getCountry(Number(params.inputProps.value));
+      const hasAdornment = !multiple && !!country.country_id;
 
       const textFieldStyles: SxProps<Theme> = {
         [`& .${inputAdornmentClasses.root}`]: {
@@ -136,13 +153,13 @@ export function CountrySelect({
         input: {
           ...params.InputProps,
           ...slotProps?.textField?.slotProps?.input,
-          ...(hasAdornment && {
-            startAdornment: (
-              <InputAdornment position="start">
-                <FlagIcon code={country.code} sx={{ width: 22, height: 22, borderRadius: '50%' }} />
-              </InputAdornment>
-            ),
-          }),
+          // ...(hasAdornment && {
+          //   startAdornment: (
+          //     <InputAdornment position="start">
+          //       <FlagIcon code={country.code} sx={{ width: 22, height: 22, borderRadius: '50%' }} />
+          //     </InputAdornment>
+          //   ),
+          // }),
         },
       };
 
@@ -172,18 +189,18 @@ export function CountrySelect({
   const renderValue = useCallback(
     (selected: unknown, getItemProps: AutocompleteRenderValueGetItemProps<Multiple>) =>
       (selected as Value[]).map((option, index) => {
-        const country = getCountry(option);
+        const country = getCountry(Number(option));
 
         return (
           <Chip
             {...getItemProps({ index })}
-            key={country.label}
-            label={country.label}
+            key={country.country_name}
+            label={country.country_name}
             size="small"
             variant="soft"
-            icon={
-              <FlagIcon code={country.code} sx={[{ width: 16, height: 16, borderRadius: '50%' }]} />
-            }
+            // icon={
+            //   <FlagIcon code={country.country_id} sx={[{ width: 16, height: 16, borderRadius: '50%' }]} />
+            // }
             {...slotProps?.chip}
           />
         );

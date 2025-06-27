@@ -21,7 +21,7 @@ export function RHFCountrySelect({ name, helperText, ...other }: RHFCountrySelec
         <CountrySelect
           id={`${name}-rhf-country-select`}
           value={field.value}
-          onChange={(event, newValue) => setValue(name, newValue, { shouldValidate: true })}
+          onChange={(event, newValue) => setValue(name, Number(newValue), { shouldValidate: true })}
           error={!!error}
           helperText={error?.message ?? helperText}
           {...other}
