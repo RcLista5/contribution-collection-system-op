@@ -1,11 +1,11 @@
 // ----------------------------------------------------------------------
 
-import { kebabCase } from "es-toolkit";
+// import { kebabCase } from "es-toolkit";
 
 // import { _id, _postTitles } from "src/_mock";
 
 // const MOCK_ID = _id[1];
-const MOCK_TITLE = 'a';//_postTitles[2];
+//const MOCK_TITLE = 'a';//_postTitles[2];
 const MOCK_ID = 'e99f09a7-dd88-49d5-b1c8-1daf80c2d7b1';
 
 const ROOTS = {
@@ -18,17 +18,19 @@ const ROOTS = {
 export const paths = {
   faqs: '/faqs',
   minimalStore: 'https://mui.com/store/items/minimal-dashboard/',
-   product: {
+  product: {
     root: `/product`,
     checkout: `/product/checkout`,
     details: (id: string) => `/product/${id}`,
     demo: { details: `/product/${MOCK_ID}` },
   },
-  post: {
-    root: `/post`,
-    details: (title: string) => `/post/${kebabCase(title)}`,
-    demo: { details: `/post/${kebabCase(MOCK_TITLE)}` },
+  contributor: {
+    root: `/contributor`,
+    checkout: `/contributor/checkout`,
+    details: (id: string) => `/contributor/${id}`,
+    demo: { details: `/contributor/${MOCK_ID}` },
   },
+
   // AUTH
   auth: {
     amplify: {
@@ -77,6 +79,16 @@ export const paths = {
       demo: {
         details: `${ROOTS.DASHBOARD}/product/${MOCK_ID}`,
         edit: `${ROOTS.DASHBOARD}/product/${MOCK_ID}/edit`,
+      },
+    },
+    contributor: {
+      root: `${ROOTS.DASHBOARD}/contributor`,
+      new: `${ROOTS.DASHBOARD}/contributor/new`,
+      details: (id: string) => `${ROOTS.DASHBOARD}/contributor/${id}`,
+      edit: (id: string) => `${ROOTS.DASHBOARD}/contributor/${id}/edit`,
+      demo: {
+        details: `${ROOTS.DASHBOARD}/contributor/${MOCK_ID}`,
+        edit: `${ROOTS.DASHBOARD}/contributor/${MOCK_ID}/edit`,
       },
     },
   },

@@ -96,4 +96,19 @@ export const navData: NavSectionProps['data'] = [
       },
     ],
   },
+  {
+    items: [
+      {
+        title: 'Aportantes',
+        path: paths.dashboard.contributor.root,
+        icon: ICONS.product,
+        children: [
+          { title: 'List', path: paths.dashboard.contributor.root },
+          { title: 'Details', path: paths.dashboard.contributor.demo.details },
+          { title: 'Create', path: paths.dashboard.contributor.new },
+          { title: 'Edit', path: paths.dashboard.contributor.demo.edit },
+        ],
+      },
+    ],
+  },
 ];
