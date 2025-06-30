@@ -36,14 +36,14 @@ export default async function Page({ params }: Props) {
  *
  * NOTE: Remove all "generateStaticParams()" functions if not using static exports.
  */
-export async function generateStaticParams() {
-  const res = await axios.get(endpoints.contributor.list);
-  console.log("res",res)
-  const data: IContributorItem[] = CONFIG.isStaticExport
-    ? res.data.products
-    : res.data.products.slice(0, 1);
+// export async function generateStaticParams() {
+//   const res = await axios.get(endpoints.contributor.list);
+//   console.log("res",res)
+//   const data: IContributorItem[] = CONFIG.isStaticExport
+//     ? res.data.products
+//     : res.data.products.slice(0, 1);
 
-  return data.map((contributor: IContributorItem) => ({
-    id: contributor.id,
-  }));
-}
+//   return data.map((contributor: IContributorItem) => ({
+//     id: contributor.contributor_id,
+//   }));
+// }

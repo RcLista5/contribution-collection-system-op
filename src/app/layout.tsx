@@ -6,6 +6,8 @@ import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
 
 import { CONFIG } from 'src/global-config';
+import { detectLanguage } from 'src/locales/server';
+import { I18nProvider, LocalizationProvider } from 'src/locales';
 import { themeConfig, ThemeProvider, primary as primaryColor } from 'src/theme';
 
 import { ProgressBar } from 'src/components/progress-bar';
@@ -41,13 +43,17 @@ type RootLayoutProps = {
 async function getAppConfig() {
   if (CONFIG.isStaticExport) {
     return {
+      lang: 'en',
+      i18nLang: undefined,
       cookieSettings: undefined,
       dir: defaultSettings.direction,
     };
   } else {
-    const [settings] = await Promise.all([detectSettings()]);
+    const [lang, settings] = await Promise.all([detectLanguage(), detectSettings()]);
 
     return {
+      lang,
+      i18nLang: lang,
       cookieSettings: settings,
       dir: settings.direction,
     };
@@ -65,26 +71,29 @@ export default async function RootLayout({ children }: RootLayoutProps) {
           attribute={themeConfig.cssVariables.colorSchemeSelector}
           defaultMode={themeConfig.defaultMode}
         />
-
-        <AuthProvider>
-          <SettingsProvider
-            cookieSettings={appConfig.cookieSettings}
-            defaultSettings={defaultSettings}
-          >
-            <AppRouterCacheProvider options={{ key: 'css' }}>
-              <ThemeProvider
-                modeStorageKey={themeConfig.modeStorageKey}
-                defaultMode={themeConfig.defaultMode}
-              >
-                <MotionLazy>
-                  <ProgressBar />
-                  <SettingsDrawer defaultSettings={defaultSettings} />
-                  {children}
-                </MotionLazy>
-              </ThemeProvider>
-            </AppRouterCacheProvider>
-          </SettingsProvider>
-        </AuthProvider>
+        <I18nProvider lang={appConfig.i18nLang}>
+          <AuthProvider>
+            <SettingsProvider
+              cookieSettings={appConfig.cookieSettings}
+              defaultSettings={defaultSettings}
+            >
+              <LocalizationProvider>
+                <AppRouterCacheProvider options={{ key: 'css' }}>
+                  <ThemeProvider
+                    modeStorageKey={themeConfig.modeStorageKey}
+                    defaultMode={themeConfig.defaultMode}
+                  >
+                    <MotionLazy>
+                      <ProgressBar />
+                      <SettingsDrawer defaultSettings={defaultSettings} />
+                      {children}
+                    </MotionLazy>
+                  </ThemeProvider>
+                </AppRouterCacheProvider>
+              </LocalizationProvider>
+            </SettingsProvider>
+          </AuthProvider>
+        </I18nProvider>
       </body>
     </html>
   );

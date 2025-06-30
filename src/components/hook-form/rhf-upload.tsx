@@ -35,7 +35,7 @@ export function RHFUploadAvatar({ name, slotProps, ...other }: RHFUploadProps) {
           <Box {...slotProps?.wrapper}>
             <UploadAvatar value={field.value} error={!!error} onDrop={onDrop} {...other} />
 
-            <HelperText errorMessage={error?.message} sx={{ textAlign: 'center' }} />
+            <HelperText errorMessage={error?.message} sx={{ textAlign: 'center', display:'block' }} />
           </Box>
         );
       }}

@@ -11,14 +11,12 @@ const generateProvincesByCountry = (country_id: number, count = 10): IProvince[]
   }));
 
 // Ejemplo: crear 100 provincias distribuidas en 10 países
-const provinces: IProvince[] = countries.flatMap((country) =>
+export const provinces: IProvince[] = countries.flatMap((country) =>
   generateProvincesByCountry(country.country_id, 10)
 );
 
-export const getProvincesByCountryId = (country_id: number): IProvince[] =>{
-  console.log("provinces",provinces)
- const a = provinces.filter((province) => province.country_id === country_id);
- console.log("provincesRE:",a)
- return a;
-}
+export const getProvincesByCountryId = (country_id: number): IProvince[] =>
+  provinces.filter((province) => province.country_id === country_id);
+
+
 

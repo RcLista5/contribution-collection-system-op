@@ -1,4 +1,4 @@
-import type { IContributorItem } from 'src/types/contributor';
+import type { ICollectionItem } from 'src/types/collection';
 
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
@@ -21,18 +21,18 @@ import { useCheckoutContext } from '../checkout/context';
 // ----------------------------------------------------------------------
 
 type Props = {
-  contributor: IContributorItem;
+  collection: ICollectionItem;
   detailsHref: string;
 };
 
-export function ContributorItem({ contributor, detailsHref }: Props) {
+export function CollectionItem({ collection, detailsHref }: Props) {
   const { onAddToCart } = useCheckoutContext();
 
   const { id, name, coverUrl, price, colors, available, sizes, priceSale, newLabel, saleLabel } =
-    contributor;
+    collection;
 
   const handleAddCart = async () => {
-    const newContributor = {
+    const newCollection = {
       id,
       name,
       coverUrl,
@@ -43,7 +43,7 @@ export function ContributorItem({ contributor, detailsHref }: Props) {
       quantity: 1,
     };
     try {
-      onAddToCart(newContributor);
+      onAddToCart(newCollection);
     } catch (error) {
       console.error(error);
     }

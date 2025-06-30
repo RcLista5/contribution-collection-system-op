@@ -60,6 +60,8 @@ export function RHFSelect({
       render={({ field, fieldState: { error } }) => (
         <TextField
           {...field}
+          onChange={(e) => field.onChange(Number(e.target.value))} // 👈 convierte a número
+          value={field.value ?? ''}
           select
           fullWidth
           error={!!error}
@@ -148,7 +150,7 @@ export function RHFMultiSelect({
                 const selectedItems = options.filter((item) =>
                   (selected as string[]).includes(item.value)
                 );
-
+                console.log("selectedItems",selectedItems)
                 if (!selectedItems.length && placeholder) {
                   return <Box sx={{ color: 'text.disabled' }}>{placeholder}</Box>;
                 }

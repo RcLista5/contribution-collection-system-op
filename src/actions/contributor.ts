@@ -5,6 +5,7 @@ import useSWR from 'swr';
 import { useMemo } from 'react';
 
 import { fetcher, endpoints } from 'src/lib/axios';
+import { getAllContributors } from 'src/providers/supabase/contributor-provider';
 
 // ----------------------------------------------------------------------
 
@@ -18,22 +19,40 @@ const swrOptions: SWRConfiguration = {
 
 
 
+// export function useGetContributors() {
+//   const url = endpoints.contributor.list;
+//   const { data, isLoading, error, isValidating } = useSWR<ContributorsData>(url, fetcher, {
+//     ...swrOptions,
+//   });
+//   const memoizedValue = useMemo(
+//     () => ({
+//       contributors: data?.products || [],
+//       contributorsLoading: isLoading,
+//       contributorsError: error,
+//       contributorsValidating: isValidating,
+//       contributorsEmpty: !isLoading && !isValidating && !data?.products.length,
+//     }),
+//     [data?.products, error, isLoading, isValidating]
+//   );
+
+//   return memoizedValue;
+// }
 export function useGetContributors() {
-  const url = endpoints.contributor.list;
-  console.log("url:",url)
-  const { data, isLoading, error, isValidating } = useSWR<ContributorsData>(url, fetcher, {
-    ...swrOptions,
-  });
-console.log("data1:",data)
+   const url = endpoints.contributor.list;
+  const { data, error, isLoading, isValidating } = useSWR(
+    url, // clave única para cache
+    getAllContributors
+  );
+
   const memoizedValue = useMemo(
     () => ({
-      contributors: data?.products || [],
+      contributors: data || [],
       contributorsLoading: isLoading,
       contributorsError: error,
       contributorsValidating: isValidating,
-      contributorsEmpty: !isLoading && !isValidating && !data?.products.length,
+      contributorsEmpty: !isLoading && !isValidating && !data?.length,
     }),
-    [data?.products, error, isLoading, isValidating]
+    [data, error, isLoading, isValidating]
   );
 
   return memoizedValue;
@@ -79,7 +98,7 @@ export function useSearchContributors(query: string) {
     ...swrOptions,
     keepPreviousData: true,
   });
-
+  console.log("useSearchContributors")
   const memoizedValue = useMemo(
     () => ({
       searchResults: data?.results || [],

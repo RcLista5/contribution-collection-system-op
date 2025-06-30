@@ -7,12 +7,11 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import { ContributorCreateEditForm } from '../contributor-create-edit-form';
-
 // ----------------------------------------------------------------------
 
 export function ContributorCreateView() {
   return (
-    <DashboardContent>
+    <DashboardContent >
       <CustomBreadcrumbs
         heading="Create a new contributor"
         links={[

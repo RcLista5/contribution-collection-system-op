@@ -18,7 +18,7 @@ type Props = {
 
 export function ContributorEditView({ contributor }: Props) {
   return (
-    <DashboardContent>
+    <DashboardContent >
       <CustomBreadcrumbs
         heading="Edit"
         backHref={paths.dashboard.contributor.root}

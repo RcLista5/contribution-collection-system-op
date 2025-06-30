@@ -86,4 +86,9 @@ export const endpoints = {
     details: '/api/product/details',
     search: '/api/product/search',
   },
+  collection: {
+    list: '/api/product/list',
+    details: '/api/product/details',
+    search: '/api/product/search',
+  },
 } as const;

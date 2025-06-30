@@ -1,30 +1,46 @@
 import type { IContributorItem } from 'src/types/contributor';
 
 import { z as zod } from 'zod';
-import { useCallback } from 'react';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 import { useBoolean } from 'minimal-shared/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, useFormContext, useWatch } from 'react-hook-form';
+import { isValidPhoneNumber, isPossiblePhoneNumber } from 'react-phone-number-input/input';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
-import Switch from '@mui/material/Switch';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
+import MenuItem from '@mui/material/MenuItem';
 import Collapse from '@mui/material/Collapse';
 import IconButton from '@mui/material/IconButton';
 import CardHeader from '@mui/material/CardHeader';
 import Typography from '@mui/material/Typography';
-import FormControlLabel from '@mui/material/FormControlLabel';
 
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
+import { fData } from 'src/utils/format-number';
+
+import { createContributor } from 'src/providers/supabase/contributor-provider';
+
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
+
+
+const OPTIONS_TYPE_AFFILIATION = [
+  { value: 1, label: 'Option 1' },
+  { value: 2, label: 'Option 2' },
+  { value: 3, label: 'Option 3' },
+  { value: 4, label: 'Option 4' },
+  { value: 5, label: 'Option 5' },
+  { value: 6, label: 'Option 6' },
+  { value: 7, label: 'Option 7' },
+  { value: 8, label: 'Option 8' },
+];
 // import InputAdornment from '@mui/material/InputAdornment';
 
 // import {
@@ -40,59 +56,76 @@ import { Form, Field, schemaHelper } from 'src/components/hook-form';
 export type ContributorCreateSchemaType = zod.infer<typeof ContributorCreateSchema>;
 
 export const ContributorCreateSchema = zod.object({
-  contributor_id: zod.string(), // Add this field to the schema
-  contributor_number: zod.string(), // Add this field to the schema
-  birth_country_id: zod.number().nullable(), // Add this field to the schema
-  birth_province_id: zod.number().nullable(), // Add this field to the schema
-  birth_county_id: zod.number().nullable(), // Add this field to the schema
-  contributor_section: zod.any().nullable(), // Add this field to the schema
-  catalog_status: zod.boolean(), // Add this field to the schema
-  residence_country_id: zod.number().nullable(), // Add this field to the schema
-  residence_county_id: zod.number().nullable(), // Add this field to the schema
-  contributor_type_id: zod.number().nullable(), // Add this field to the schema
-  residence_province_id: zod.number().nullable(), // Add this field to the schema
-  national_id: zod.string(), // Add this field to the schema
-  first_name: zod.string(), // Add this field to the schema
-  middle_name: zod.string().optional(), // Add this field to the schema
-  last_name: zod.string(), // Add this field to the schema
-  second_last_name: zod.string().optional(), // Add this field to the schema
-  affiliation_year: zod.number(), // Add this field to the schema
-  address: zod.string().optional(), // Add this field to the schema
-  phone_number: zod.string().optional(), // Add this field to the schema
-  mobile_number: zod.string().optional(), // Add this field to the schema
-  email: zod.string().email().optional(), // Add this field to the schema
-  // name: zod.string().min(1, { message: 'Name is required!' }),
-  // description: schemaHelper
-  //   .editor({ message: 'Description is required!' })
-  //   .min(100, { message: 'Description must be at least 100 characters' }),
-  // images: schemaHelper.files({ message: 'Images is required!' }),
-  // code: zod.string().min(1, { message: 'Contributor code is required!' }),
-  // sku: zod.string().min(1, { message: 'Contributor sku is required!' }),
-  // quantity: schemaHelper.nullableInput(
-  //   zod.number({ coerce: true }).min(1, { message: 'Quantity is required!' }),
-  //   {
-  //     // message for null value
-  //     message: 'Quantity is required!',
-  //   }
-  // ),
-  // colors: zod.string().array().min(1, { message: 'Choose at least one option!' }),
-  // sizes: zod.string().array().min(1, { message: 'Choose at least one option!' }),
-  // tags: zod.string().array().min(2, { message: 'Must have at least 2 items!' }),
-  // gender: zod.array(zod.string()).min(1, { message: 'Choose at least one option!' }),
-  // price: schemaHelper.nullableInput(
-  //   zod.number({ coerce: true }).min(1, { message: 'Price is required!' }),
-  //   {
-  //     // message for null value
-  //     message: 'Price is required!',
-  //   }
-  // ),
-  // // Not required
-  // category: zod.string(),
-  // subDescription: zod.string(),
-  // taxes: zod.number({ coerce: true }).nullable(),
-  // priceSale: zod.number({ coerce: true }).nullable(),
-  // saleLabel: zod.object({ enabled: zod.boolean(), content: zod.string() }),
-  // newLabel: zod.object({ enabled: zod.boolean(), content: zod.string() }),
+  contributor_id: zod.number().nullable(),
+  contributor_number: zod.string(),
+  photo: schemaHelper.file({ message: 'Foto requerida!' }),
+  contributor_dni: zod.string().min(1, { message: 'DNI requerido!' }),
+  contributor_type_id: schemaHelper.nullableInput(
+    zod.number().min(1, { message: 'Tipo de aportante requerido!' }),
+    {
+      message: 'Tipo de aportante requerido!',
+    }
+  ),
+  affiliation_year: schemaHelper.nullableInput(
+    zod.number().min(1, { message: 'Año de afialiación requerido!' }),
+    {
+      message: 'Año de afialiación requerido!',
+    }
+  ),
+  birth_date: schemaHelper.date({ message: { required: 'Fecha de nacimiento es requerida!' } }),
+  birth_country_id: schemaHelper.nullableInput(
+    zod.number().min(1, { message: 'País de nacimiento es requerido!' }),
+    {
+      message: 'País de nacimiento es requerido!',
+    }
+  ),
+  birth_province_id: schemaHelper.nullableInput(
+    zod.number().min(1, { message: 'Cantón de nacimiento es requerido!' }),
+    {
+      message: 'Cantón de nacimiento es requerido!',
+    }
+  ),
+  birth_county_id: schemaHelper.nullableInput(
+    zod.number().min(1, { message: 'Provincia de nacimiento requerido!' }),
+    {
+      message: 'Provincia de nacimiento requerido!',
+    }
+  ),
+  residence_country_id: schemaHelper.nullableInput(
+    zod.number().min(1, { message: 'País de residencia es requerido!' }),
+    {
+      message: 'País de residencia es requerido!',
+    }
+  ),
+  residence_province_id: schemaHelper.nullableInput(
+    zod.number().min(1, { message: 'Provincia de residencia es requerido!' }),
+    {
+      message: 'Provincia de residencia es requerido!',
+    }
+  ),
+  residence_county_id: schemaHelper.nullableInput(
+    zod.number().min(1, { message: 'Cantón de residencia requerido!' }),
+    {
+      message: 'Cantón de residencia requerido!',
+    }
+  ),
+  first_name: zod.string().min(1, { message: 'Primer nombre es requerido!' }),
+  middle_name: zod.string().optional(),
+  last_name: zod.string().min(1, { message: 'Primer apellido es requerido!' }),
+  second_last_name: zod.string().optional(),
+  address: zod.string().min(1, { message: 'Dirección es requerida!' }),
+  phone_number: schemaHelper.phoneNumber({ isValid: isPossiblePhoneNumber,message: {
+      required: 'Teléfono requerido!',
+      invalid_type: 'Teléfono inválido!',
+    }}).optional(),
+  mobile_number: schemaHelper.phoneNumber({ isValid: isValidPhoneNumber ,message: {
+      required: 'Celular requerido!',
+      invalid_type: 'Celular inválido!',
+}}),
+  email: zod
+    .string()
+    .min(1, { message: 'Correo electrónico es requerido!' })
+    .email({ message: 'Correo electrónico debe ser válido!' }),
 });
 
 // ----------------------------------------------------------------------
@@ -104,43 +137,25 @@ type Props = {
 export function ContributorCreateEditForm({ currentContributor }: Props) {
   const router = useRouter();
 
-  const openDetails = useBoolean(true);
-  // const openProperties = useBoolean(true);
-  // const openPricing = useBoolean(true);
-
-  // const [includeTaxes, setIncludeTaxes] = useState(false);
+  const openPersonal = useBoolean(true);
+  const openAffiliation = useBoolean(true);
+  const openBirth = useBoolean(true);
+  const openResidence = useBoolean(true);
+  const openContact = useBoolean(true);
 
   const defaultValues: ContributorCreateSchemaType = {
-    // name: '',
-    // description: '',
-    // subDescription: '',
-    // images: [],
-    // /********/
-    // code: '',
-    // sku: '',
-    // price: null,
-    // taxes: null,
-    // priceSale: null,
-    // quantity: null,
-    // tags: [],
-    // gender: [],
-    // category: PRODUCT_CATEGORY_GROUP_OPTIONS[0].classify[1],
-    // colors: [],
-    // sizes: [],
-    // newLabel: { enabled: false, content: '' },
-    // saleLabel: { enabled: false, content: '' },
-    contributor_id: '',
+    contributor_id: null,
     contributor_number: '',
-    contributor_section: null,
-    catalog_status: true,
-    national_id: '',
+    contributor_dni: '',
+    photo: '',
     first_name: '',
     middle_name: '',
     last_name: '',
     second_last_name: '',
     contributor_type_id: null,
-    affiliation_year: new Date().getFullYear(),
-    birth_country_id: null, // Ensure this field is included in defaultValues
+    affiliation_year: null,
+    birth_date: null,
+    birth_country_id: null,
     birth_province_id: null,
     birth_county_id: null,
     residence_country_id: null,
@@ -155,39 +170,48 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const methods = useForm<ContributorCreateSchemaType>({
     resolver: zodResolver(ContributorCreateSchema),
     defaultValues,
-    values: currentContributor
-      ? {
-          ...currentContributor,
-          middle_name: currentContributor.middle_name ?? undefined,
-          second_last_name: currentContributor.second_last_name ?? undefined,
-        }
-      : undefined,
+    values: currentContributor,
+    // ? {
+    //     ...currentContributor,
+    //     middle_name: currentContributor.middle_name ?? undefined,
+    //     second_last_name: currentContributor.second_last_name ?? undefined,
+    //   }
+    // : undefined,
   });
 
   const {
-    control,
     reset,
     watch,
     setValue,
     handleSubmit,
-    formState: { isSubmitting },
+    formState: { isSubmitting, errors },
   } = methods;
-
+console.log("errors",errors);
   const values = watch();
-  // const selectedCountry = watch('birth_country_id');
-  // const selectedCountry = useWatch({ control, name: 'birth_country_id' });
+  // useEffect(() => {
+  //   methods.setValue('birth_province_id', null);
+  // }, [values.birth_country_id, methods]);
 
-  console.log('selectedCountry', values.birth_country_id);
-  console.log('selectedCountry', values.birth_country_id, typeof values.birth_country_id);
+  useEffect(() => {
+    methods.setValue('birth_county_id', null);
+  }, [values.birth_country_id, methods]);
+
   const onSubmit = handleSubmit(async (data) => {
-    const updatedData = {
-      ...data,
-      //taxes: includeTaxes ? defaultValues.taxes : data.taxes,
-    };
+    console.info('DATA0:');
+    // Only include contributor_id if it's a number, otherwise omit it
+    const { contributor_id, ...restData } = data;
+    const updatedData = contributor_id != null
+      ? { ...restData, contributor_id }
+      : { ...restData };
 
     try {
+      console.info('DATA1:',updatedData);
+      await createContributor(updatedData as IContributorItem);
       await new Promise((resolve) => setTimeout(resolve, 500));
+
+      console.info('DATA1:');
       reset();
+      console.info('DATA1:');
       toast.success(currentContributor ? 'Update success!' : 'Create success!');
       router.push(paths.dashboard.contributor.root);
       console.info('DATA', updatedData);
@@ -195,18 +219,6 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
       console.error(error);
     }
   });
-
-  // const handleRemoveFile = useCallback(
-  //   (inputFile: File | string) => {
-  //     const filtered = values.images && values.images?.filter((file) => file !== inputFile);
-  //     setValue('images', filtered);
-  //   },
-  //   [setValue, values.images]
-  // );
-
-  // const handleRemoveAllFiles = useCallback(() => {
-  //   setValue('images', [], { shouldValidate: true });
-  // }, [setValue]);
 
   const renderCollapseButton = (value: boolean, onToggle: () => void) => (
     <IconButton onClick={onToggle}>
@@ -219,40 +231,67 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
       <CardHeader
         title="Datos personales"
         // subheader="Title, short description, image..."
-        action={renderCollapseButton(openDetails.value, openDetails.onToggle)}
+        action={renderCollapseButton(openPersonal.value, openPersonal.onToggle)}
         sx={{ mb: 3 }}
       />
 
-      <Collapse in={openDetails.value}>
+      <Collapse in={openPersonal.value}>
         <Divider />
         <Card sx={{ p: 3 }}>
           <Grid container spacing={2}>
-            <Grid size={{ xs: 12, md: 12 }}>
-              <Box
-                sx={{
-                  rowGap: 2,
-                  columnGap: 2,
-                  display: 'grid',
-                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
-                }}
-              >
-                <Field.Text name="contributor_dni" label="ID del aportante" />
-              </Box>
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Card sx={{ pt: 3, pb: 3, px: 3 }}>
+                <Box sx={{ mb: 3 }}>
+                  <Field.UploadAvatar
+                    name="photo"
+                    maxSize={3145728}
+                    helperText={
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          mt: 3,
+                          mx: 'auto',
+                          display: 'block',
+                          textAlign: 'center',
+                          color: 'text.disabled',
+                        }}
+                      >
+                        Permitido *.jpeg, *.jpg, *.png, *.gif
+                        <br /> Tamaño máximo de {fData(3145728)}
+                      </Typography>
+                    }
+                  />
+                </Box>
+              </Card>
             </Grid>
-            <Grid size={{ xs: 12, md: 12 }}>
-              <Box
-                sx={{
-                  rowGap: 2,
-                  columnGap: 2,
-                  display: 'grid',
-                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
-                }}
-              >
-                <Field.Text name="first_name" label="Primer nombre" />
-                <Field.Text name="middle_name" label="Segundo nombre (opcional)" />
-                <Field.Text name="last_name" label="Primer apellido" />
-                <Field.Text name="second_last_name" label="Segundo apellido (opcional)" />
-              </Box>
+            <Grid size={{ xs: 12, md: 8 }}>
+              <Grid size={{ xs: 12, md: 12 }} pb={2}>
+                <Box
+                  sx={{
+                    rowGap: 2,
+                    columnGap: 2,
+                    display: 'grid',
+                    gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                  }}
+                >
+                  <Field.Text name="contributor_dni" label="DNI del aportante" />
+                </Box>
+              </Grid>
+              <Grid size={{ xs: 12, md: 12 }}>
+                <Box
+                  sx={{
+                    rowGap: 2,
+                    columnGap: 2,
+                    display: 'grid',
+                    gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                  }}
+                >
+                  <Field.Text  name="first_name" label="Primer nombre" />
+                  <Field.Text name="middle_name" label="Segundo nombre (opcional)" />
+                  <Field.Text name="last_name" label="Primer apellido" />
+                  <Field.Text name="second_last_name" label="Segundo apellido (opcional)" />
+                </Box>
+              </Grid>
             </Grid>
           </Grid>
         </Card>
@@ -262,13 +301,12 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const renderAffiliation = () => (
     <Card>
       <CardHeader
-        title="Datos Afiliación"
-        // subheader="Title, short description, image..."
-        action={renderCollapseButton(openDetails.value, openDetails.onToggle)}
+        title="Datos afiliación"
+        action={renderCollapseButton(openAffiliation.value, openAffiliation.onToggle)}
         sx={{ mb: 3 }}
       />
 
-      <Collapse in={openDetails.value}>
+      <Collapse in={openAffiliation.value}>
         <Divider />
         <Card sx={{ p: 3 }}>
           <Grid container spacing={2}>
@@ -281,13 +319,25 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
                   gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
                 }}
               >
-                {/* <Field.CountrySelect
-                  fullWidth
-                  name="contributor_type_id"
-                  label="Country"
-                  placeholder="Choose a country"
-                /> */}
-                <Field.Text name="middle_name" label="Segundo nombre (opcional)" />
+                <Field.Select name="contributor_type_id" label="Tipo de aportante">
+                  <Divider sx={{ borderStyle: 'dashed' }} />
+                  {OPTIONS_TYPE_AFFILIATION.map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Field.Select>
+                <Field.Select name="affiliation_year" label="Año de afiliación">
+                  <Divider sx={{ borderStyle: 'dashed' }} />
+                  {[...Array(100)].map((_, i) => {
+                    const y = new Date().getFullYear() - i;
+                    return (
+                      <MenuItem key={y} value={y}>
+                        {y}
+                      </MenuItem>
+                    );
+                  })}
+                </Field.Select>
               </Box>
             </Grid>
           </Grid>
@@ -300,11 +350,61 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
       <CardHeader
         title="Datos de nacimiento "
         // subheader="Title, short description, image..."
-        action={renderCollapseButton(openDetails.value, openDetails.onToggle)}
+        action={renderCollapseButton(openBirth.value, openBirth.onToggle)}
         sx={{ mb: 3 }}
       />
 
-      <Collapse in={openDetails.value}>
+      <Collapse in={openBirth.value}>
+        <Divider />
+        <Card sx={{ p: 3 }}>
+          <Grid container spacing={3}>
+            <Grid size={{ xs: 12, md: 12 }}>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Field.DatePicker name="birth_date" label="Fecha de nacimiento" format='DD/MM/YYYY' />
+                <Field.CountrySelect
+                  key={values.birth_country_id}
+                  fullWidth
+                  name="birth_country_id"
+                  label="País de nacimiento"
+                  placeholder="Seleccione un país"
+                />
+                <Field.ProvinceSelect
+                  fullWidth
+                  name="birth_province_id"
+                  label="Provincia de nacimiento"
+                  country_id={values.birth_country_id!}
+                  placeholder="Seleccione una provincia"
+                />
+                <Field.CountySelect
+                  fullWidth
+                  name="birth_county_id"
+                  label="Cantón de nacimiento"
+                  province_id={values.birth_province_id!}
+                  placeholder="Seleccione un cantón"
+                />
+              </Box>
+            </Grid>
+          </Grid>
+        </Card>
+      </Collapse>
+    </Card>
+  );
+  const renderResidence = () => (
+    <Card>
+      <CardHeader
+        title="Datos de residencia "
+        action={renderCollapseButton(openResidence.value, openResidence.onToggle)}
+        sx={{ mb: 3 }}
+      />
+
+      <Collapse in={openResidence.value}>
         <Divider />
         <Card sx={{ p: 3 }}>
           <Grid container spacing={3}>
@@ -318,276 +418,65 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
                 }}
               >
                 <Field.CountrySelect
+                  key={values.residence_country_id}
                   fullWidth
-                  name="birth_country_id"
-                  label="País"
-                  placeholder="Choose a country"
+                  name="residence_country_id"
+                  label="País de residencia"
+                  placeholder="Seleccione un país"
                 />
                 <Field.ProvinceSelect
                   fullWidth
-                  name="birth_province_id"
-                  label="Provincia"
-                  country_id={values.birth_country_id!}
-                  placeholder="Choose a country"
+                  name="residence_province_id"
+                  label="Provincia de residencia"
+                  country_id={values.residence_country_id!}
+                  placeholder="Seleccione una provincia"
+                />
+                <Field.CountySelect
+                  fullWidth
+                  name="residence_county_id"
+                  label="Cantón de residencia"
+                  province_id={values.residence_province_id!}
+                  placeholder="Seleccione un cantón"
                 />
               </Box>
             </Grid>
+          </Grid>
+        </Card>
+      </Collapse>
+    </Card>
+  );
+  const renderContact = () => (
+    <Card>
+      <CardHeader
+        title="Datos de contacto"
+        action={renderCollapseButton(openContact.value, openContact.onToggle)}
+        sx={{ mb: 3 }}
+      />
+
+      <Collapse in={openContact.value}>
+        <Divider />
+        <Card sx={{ p: 3 }}>
+          <Grid container spacing={3}>
             <Grid size={{ xs: 12, md: 12 }}>
               <Box
                 sx={{
-                  rowGap: 3,
+                  rowGap: 2,
                   columnGap: 2,
                   display: 'grid',
                   gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
                 }}
               >
-                <Field.Text name="first_name" label="Primer nombre" />
-                <Field.Text name="middle_name" label="Segundo nombre (opcional)" />
-                <Field.Text name="last_name" label="Primer apellido" />
-                <Field.Text name="second_last_name" label="Segundo apellido (opcional)" />
-
-                <Field.Phone name="phoneNumber" label="Phone number" defaultCountry="US" />
-
-                {/* <Field.CountrySelect
-                  fullWidth
-                  name="country"
-                  label="Country"
-                  placeholder="Choose a country"
-                /> */}
-
-                <Field.Text name="state" label="State/region" />
-                <Field.Text name="city" label="City" />
-                <Field.Text name="address" label="Address" />
-                <Field.Text name="zipCode" label="Zip/code" />
-                <Field.Text name="company" label="Company" />
-                <Field.Text name="role" label="Role" />
+                <Field.Text name="address" label="Dirección" />
+                <Field.Phone name="phone_number" label="Teléfono" placeholder="Número de teléfono" defaultCountry="EC" />
+                <Field.Phone name="mobile_number" label="Celular" placeholder="Número de celular" defaultCountry="EC" />
+                <Field.Text name="email" label="Correo eléctronico" />
               </Box>
             </Grid>
           </Grid>
         </Card>
-        <Stack spacing={3} sx={{ p: 3 }}>
-          <Field.Text name="subDescription" label="Sub description" multiline rows={4} />
-
-          <Stack spacing={1.5}>
-            <Typography variant="subtitle2">Content</Typography>
-            <Field.Editor name="description" sx={{ maxHeight: 480 }} />
-          </Stack>
-
-          <Stack spacing={1.5}>
-            <Typography variant="subtitle2">Images</Typography>
-            <Field.Upload
-              multiple
-              thumbnail
-              name="images"
-              maxSize={3145728}
-              //onRemove={handleRemoveFile}
-              //onRemoveAll={handleRemoveAllFiles}
-              onUpload={() => console.info('ON UPLOAD')}
-            />
-          </Stack>
-        </Stack>
       </Collapse>
     </Card>
   );
-
-  // const renderProperties = () => (
-  //   <Card>
-  //     <CardHeader
-  //       title="Properties"
-  //       subheader="Additional functions and attributes..."
-  //       action={renderCollapseButton(openProperties.value, openProperties.onToggle)}
-  //       sx={{ mb: 3 }}
-  //     />
-
-  //     <Collapse in={openProperties.value}>
-  //       <Divider />
-
-  //       <Stack spacing={3} sx={{ p: 3 }}>
-  //         <Box
-  //           sx={{
-  //             rowGap: 3,
-  //             columnGap: 2,
-  //             display: 'grid',
-  //             gridTemplateColumns: { xs: 'repeat(1, 1fr)', md: 'repeat(2, 1fr)' },
-  //           }}
-  //         >
-  //           <Field.Text name="code" label="Contributor code" />
-
-  //           <Field.Text name="sku" label="Contributor SKU" />
-
-  //           <Field.Text
-  //             name="quantity"
-  //             label="Quantity"
-  //             placeholder="0"
-  //             type="number"
-  //             slotProps={{ inputLabel: { shrink: true } }}
-  //           />
-
-  //           <Field.Select
-  //             name="category"
-  //             label="Category"
-  //             slotProps={{
-  //               select: { native: true },
-  //               inputLabel: { shrink: true },
-  //             }}
-  //           >
-  //             {PRODUCT_CATEGORY_GROUP_OPTIONS.map((category) => (
-  //               <optgroup key={category.group} label={category.group}>
-  //                 {category.classify.map((classify) => (
-  //                   <option key={classify} value={classify}>
-  //                     {classify}
-  //                   </option>
-  //                 ))}
-  //               </optgroup>
-  //             ))}
-  //           </Field.Select>
-
-  //           <Field.MultiSelect
-  //             checkbox
-  //             name="colors"
-  //             label="Colors"
-  //             options={PRODUCT_COLOR_NAME_OPTIONS}
-  //           />
-
-  //           <Field.MultiSelect checkbox name="sizes" label="Sizes" options={PRODUCT_SIZE_OPTIONS} />
-  //         </Box>
-
-  //         <Field.Autocomplete
-  //           name="tags"
-  //           label="Tags"
-  //           placeholder="+ Tags"
-  //           multiple
-  //           freeSolo
-  //           disableCloseOnSelect
-  //           options={_tags.map((option) => option)}
-  //           getOptionLabel={(option) => option}
-  //           slotProps={{
-  //             chip: { color: 'info' },
-  //           }}
-  //         />
-
-  //         <Stack spacing={1}>
-  //           <Typography variant="subtitle2">Gender</Typography>
-  //           <Field.MultiCheckbox
-  //             row
-  //             name="gender"
-  //             options={PRODUCT_GENDER_OPTIONS}
-  //             sx={{ gap: 2 }}
-  //           />
-  //         </Stack>
-
-  //         <Divider sx={{ borderStyle: 'dashed' }} />
-
-  //         <Box sx={{ gap: 3, display: 'flex', alignItems: 'center' }}>
-  //           <Field.Switch name="saleLabel.enabled" label={null} sx={{ m: 0 }} />
-  //           <Field.Text
-  //             name="saleLabel.content"
-  //             label="Sale label"
-  //             fullWidth
-  //             disabled={!values.saleLabel.enabled}
-  //           />
-  //         </Box>
-
-  //         <Box sx={{ gap: 3, display: 'flex', alignItems: 'center' }}>
-  //           <Field.Switch name="newLabel.enabled" label={null} sx={{ m: 0 }} />
-  //           <Field.Text
-  //             name="newLabel.content"
-  //             label="New label"
-  //             fullWidth
-  //             disabled={!values.newLabel.enabled}
-  //           />
-  //         </Box>
-  //       </Stack>
-  //     </Collapse>
-  //   </Card>
-  // );
-
-  // const renderPricing = () => (
-  //   <Card>
-  //     <CardHeader
-  //       title="Pricing"
-  //       subheader="Price related inputs"
-  //       action={renderCollapseButton(openPricing.value, openPricing.onToggle)}
-  //       sx={{ mb: 3 }}
-  //     />
-
-  //     <Collapse in={openPricing.value}>
-  //       <Divider />
-
-  //       <Stack spacing={3} sx={{ p: 3 }}>
-  //         <Field.Text
-  //           name="price"
-  //           label="Regular price"
-  //           placeholder="0.00"
-  //           type="number"
-  //           slotProps={{
-  //             inputLabel: { shrink: true },
-  //             input: {
-  //               startAdornment: (
-  //                 <InputAdornment position="start" sx={{ mr: 0.75 }}>
-  //                   <Box component="span" sx={{ color: 'text.disabled' }}>
-  //                     $
-  //                   </Box>
-  //                 </InputAdornment>
-  //               ),
-  //             },
-  //           }}
-  //         />
-
-  //         <Field.Text
-  //           name="priceSale"
-  //           label="Sale price"
-  //           placeholder="0.00"
-  //           type="number"
-  //           slotProps={{
-  //             inputLabel: { shrink: true },
-  //             input: {
-  //               startAdornment: (
-  //                 <InputAdornment position="start" sx={{ mr: 0.75 }}>
-  //                   <Box component="span" sx={{ color: 'text.disabled' }}>
-  //                     $
-  //                   </Box>
-  //                 </InputAdornment>
-  //               ),
-  //             },
-  //           }}
-  //         />
-
-  //         <FormControlLabel
-  //           control={
-  //             <Switch
-  //               id="toggle-taxes"
-  //               checked={includeTaxes}
-  //               onChange={handleChangeIncludeTaxes}
-  //             />
-  //           }
-  //           label="Price includes taxes"
-  //         />
-
-  //         {!includeTaxes && (
-  //           <Field.Text
-  //             name="taxes"
-  //             label="Tax (%)"
-  //             placeholder="0.00"
-  //             type="number"
-  //             slotProps={{
-  //               inputLabel: { shrink: true },
-  //               input: {
-  //                 startAdornment: (
-  //                   <InputAdornment position="start" sx={{ mr: 0.75 }}>
-  //                     <Box component="span" sx={{ color: 'text.disabled' }}>
-  //                       %
-  //                     </Box>
-  //                   </InputAdornment>
-  //                 ),
-  //               },
-  //             }}
-  //           />
-  //         )}
-  //       </Stack>
-  //     </Collapse>
-  //   </Card>
-  // );
 
   const renderActions = () => (
     <Box
@@ -598,13 +487,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         alignItems: 'center',
       }}
     >
-      <FormControlLabel
-        label="Publish"
-        control={<Switch defaultChecked slotProps={{ input: { id: 'publish-switch' } }} />}
-        sx={{ pl: 3, flexGrow: 1 }}
-      />
-
-      <Button type="submit" variant="contained" size="large" loading={isSubmitting}>
+      <Button sx={{ ml: 'auto' }} type="submit" variant="contained" size="large" loading={isSubmitting}>
         {!currentContributor ? 'Create contributor' : 'Save changes'}
       </Button>
     </Box>
@@ -612,12 +495,12 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
 
   return (
     <Form methods={methods} onSubmit={onSubmit}>
-      <Stack spacing={{ xs: 3, md: 5 }} sx={{ mx: 'auto', maxWidth: { xs: 720, xl: 880 } }}>
+      <Stack spacing={{ xs: 2, md: 4 }} sx={{ mx: 'auto' }}>
         {renderPersonal()}
         {renderAffiliation()}
         {renderBirth()}
-
-        {/* {renderPricing()}  */}
+        {renderResidence()}
+        {renderContact()}
         {renderActions()}
       </Stack>
     </Form>

@@ -13,15 +13,11 @@ import Chip from '@mui/material/Chip';
 import TextField from '@mui/material/TextField';
 import { filledInputClasses } from '@mui/material/FilledInput';
 import { outlinedInputClasses } from '@mui/material/OutlinedInput';
+import { inputAdornmentClasses } from '@mui/material/InputAdornment';
 import Autocomplete, { autocompleteClasses } from '@mui/material/Autocomplete';
-import InputAdornment, { inputAdornmentClasses } from '@mui/material/InputAdornment';
 
 import { getProvincesByCountryId } from 'src/_mock/_provinces';
-// import { provinces } from 'src/assets/data';
 
-import { FlagIcon } from '../flag-icon';
-
-// ----------------------------------------------------------------------
 
 type Value = string;
 type Multiple = boolean | undefined;
@@ -40,7 +36,7 @@ export type ProvinceSelectProps = AutocompleteBaseProps &
     TextFieldProps,
     'label' | 'error' | 'variant' | 'helperText' | 'placeholder' | 'hiddenLabel'
   > & {
-    country_id: number; // 👈 Agregado aquí
+    country_id: number;
     displayValue?: 'province_name' | 'province_id';
     slotProps?: AutocompleteBaseProps['slotProps'] & {
       chip?: Partial<ChipProps>;
@@ -62,41 +58,27 @@ export function ProvinceSelect({
   country_id,
   ...other
 }: ProvinceSelectProps) {
-  console.log('country_id', country_id);
   const provinces = getProvincesByCountryId(country_id);
-  console.log('provinces', provinces);
   const uniqueId = useId();
 
-  const options = useMemo(() => provinces.map((c) => c.province_id.toString()), []);
+const options = useMemo(
+  () => provinces.map((c) => c.province_id.toString()),
+  [provinces]
+);
 
-  // const options = useMemo(
-  //   () => provinces.map((province) => (displayValue === 'province_id' ? Number(province.province_id) : Number(province.province_id))),
-  //   [displayValue]
-  // );
+  const getProvince = useCallback(
+    (inputValue: number) =>
+      provinces.find(
+        (province) =>
+          province.province_name === String(inputValue) || province.province_id === inputValue
+      ) ?? {
+        province_id: '',
+        province_name: '',
+        province_status: '',
+      },
+    [provinces]
+  );
 
-  // const getProvince = (inputValue: string) =>
-  //   provinces.find(
-  //     (province) =>
-  //       province.province_name === inputValue || String(province.province_id) === inputValue
-  //   ) ?? {
-  //     province_id: '',
-  //     province_name: '',
-  //     province_status: '',
-  //   };
-  const getProvince = (inputValue: number) =>
-    provinces.find(
-      (province) =>
-        province.province_name === String(inputValue) || province.province_id === inputValue || province.province_id === inputValue
-    ) ?? {
-      province_id: '',
-      province_name: '',
-      province_status: '',
-    };
-
-  // const getOptionLabel = useCallback(
-  //   (option: Value) => (displayValue === 'province_id' ? String(getProvince(option).province_id) : option),
-  //   [displayValue]
-  // );
 
   const getOptionLabel = useCallback(
     (option: string) => {
@@ -111,30 +93,17 @@ export function ProvinceSelect({
 
       const { key, ...otherProps } = props;
       const province = getProvince(Number(option));
-      console.log("key",key)
       return (
         <li key={key} {...otherProps}>
-          {/* <FlagIcon
-            code={province.code}
-            sx={{
-              mr: 1,
-              width: 22,
-              height: 22,
-              borderRadius: '50%',
-            }}
-          /> */}
           {province.province_name}
         </li>
       );
     },
-    []
+    [getProvince]
   );
 
   const renderInput = useCallback(
     (params: AutocompleteRenderInputParams) => {
-      const province = getProvince(Number(params.inputProps.value));
-      const hasAdornment = !multiple && !!province.province_id;
-
       const textFieldStyles: SxProps<Theme> = {
         [`& .${inputAdornmentClasses.root}`]: {
           ml: 0.5,
@@ -214,7 +183,7 @@ export function ProvinceSelect({
           />
         );
       }),
-    [slotProps?.chip]
+    [getProvince, slotProps?.chip]
   );
 
   return (

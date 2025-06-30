@@ -10,3 +10,10 @@ export interface IProvince {
   province_status: boolean;
   country_id: number;
 }
+
+export interface ICounty {
+  county_id: number;
+  county_name: string;
+  county_status: boolean;
+  province_id: number;
+}

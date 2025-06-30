@@ -3,7 +3,7 @@ import type { IDateValue } from './common';
 // ----------------------------------------------------------------------
 
 export type ContributorsData = {
-  products: IContributorItem[];
+  contributors: IContributorItem[];
 };
 
 export type IContributorFilters = {
@@ -15,8 +15,8 @@ export type IContributorFilters = {
 };
 
 export type IContributorTableFilters = {
-  stock: string[];
-  publish: string[];
+  first_name: string[];
+  last_name: string[];
 };
 
 export type IContributorReview = {
@@ -32,18 +32,17 @@ export type IContributorReview = {
 };
 
 export interface IContributorItem {
-  contributor_id: string;
+  contributor_id: number;
   contributor_number: string;
-  contributor_section: number;
-  catalog_status: boolean;
-  national_id: string;
+  contributor_dni: string;
+  photo: string;
   first_name: string;
-  middle_name: string | null | undefined;
+  middle_name: string;
   last_name: string;
-  second_last_name: string| null;
+  second_last_name: string;
   contributor_type_id: number;
   affiliation_year: number;
-  birth_date: string;
+  birth_date: number;
   birth_country_id: number;
   birth_province_id: number;
   birth_county_id: number;
@@ -55,43 +54,3 @@ export interface IContributorItem {
   mobile_number: string;
   email: string;
 }
-// export type IContributorItem = {
-//   id: string;
-//   sku: string;
-//   name: string;
-//   code: string;
-//   price: number;
-//   taxes: number;
-//   tags: string[];
-//   sizes: string[];
-//   publish: string;
-//   gender: string[];
-//   coverUrl: string;
-//   images: string[];
-//   colors: string[];
-//   quantity: number;
-//   category: string;
-//   available: number;
-//   totalSold: number;
-//   description: string;
-//   totalRatings: number;
-//   totalReviews: number;
-//   createdAt: IDateValue;
-//   inventoryType: string;
-//   subDescription: string;
-//   priceSale: number | null;
-//   reviews: IContributorReview[];
-//   newLabel: {
-//     content: string;
-//     enabled: boolean;
-//   };
-//   saleLabel: {
-//     content: string;
-//     enabled: boolean;
-//   };
-//   ratings: {
-//     name: string;
-//     starCount: number;
-//     reviewCount: number;
-//   }[];
-// };

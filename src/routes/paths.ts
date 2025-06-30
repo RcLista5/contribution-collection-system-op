@@ -91,5 +91,15 @@ export const paths = {
         edit: `${ROOTS.DASHBOARD}/contributor/${MOCK_ID}/edit`,
       },
     },
+    collection: {
+      root: `${ROOTS.DASHBOARD}/contributor`,
+      new: `${ROOTS.DASHBOARD}/collection/new`,
+      details: (id: string) => `${ROOTS.DASHBOARD}/contributor/${id}`,
+      edit: (id: string) => `${ROOTS.DASHBOARD}/contributor/${id}/edit`,
+      demo: {
+        details: `${ROOTS.DASHBOARD}/contributor/${MOCK_ID}`,
+        edit: `${ROOTS.DASHBOARD}/contributor/${MOCK_ID}/edit`,
+      },
+    },
   },
 };

@@ -62,8 +62,8 @@ export function ContributorListView() {
   });
 
   const filters = useSetState<IContributorTableFilters>({
-    publish: [],
-    stock: [],
+    first_name: [],
+    last_name: [],
   });
 
   const [columnVisibilityModel, setColumnVisibilityModel] =
@@ -80,13 +80,13 @@ export function ContributorListView() {
     filters: filters.state,
   });
 
-  const handleDeleteRow = useCallback((id: string) => {
-    setTableData((prev) => prev.filter((row) => row.id !== id));
+  const handleDeleteRow = useCallback((id: number) => {
+    setTableData((prev) => prev.filter((row) => row.contributor_id !== id));
     toast.success('Delete success!');
   }, []);
 
   const handleDeleteRows = useCallback(() => {
-    setTableData((prev) => prev.filter((row) => !selectedRows.ids.has(row.id)));
+    setTableData((prev) => prev.filter((row) => !selectedRows.ids.has(row.contributor_id)));
     toast.success('Delete success!');
   }, [selectedRows.ids]);
 
@@ -155,6 +155,7 @@ export function ContributorListView() {
             disableRowSelectionOnClick
             rows={dataFiltered}
             columns={columns}
+            getRowId={(row) => row.contributor_id}
             loading={contributorsLoading}
             getRowHeight={() => 'auto'}
             pageSizeOptions={[5, 10, 20, { value: -1, label: 'All' }]}
@@ -205,7 +206,7 @@ export function ContributorListView() {
 // ----------------------------------------------------------------------
 
 type UseGetColumnsProps = {
-  onDeleteRow: (id: string) => void;
+  onDeleteRow: (id: number) => void;
 };
 
 const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
@@ -214,12 +215,12 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
   const columns: GridColDef[] = useMemo(
     () => [
       {
-        field: 'category',
+        field: 'contributor_type_id',
         headerName: 'Category',
         filterable: false,
       },
       {
-        field: 'name',
+        field: 'first_name',
         headerName: 'Contributor',
         flex: 1,
         minWidth: 360,
@@ -232,37 +233,37 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
         ),
       },
       {
-        field: 'createdAt',
+        field: 'affiliation_year',
         headerName: 'Create at',
         width: 160,
         renderCell: (params) => <RenderCellCreatedAt params={params} />,
       },
-      {
-        field: 'inventoryType',
-        headerName: 'Stock',
-        width: 160,
-        type: 'singleSelect',
-        filterable: false,
-        valueOptions: PRODUCT_STOCK_OPTIONS,
-        renderCell: (params) => <RenderCellStock params={params} />,
-      },
-      {
-        field: 'price',
-        headerName: 'Price',
-        width: 120,
-        editable: true,
-        renderCell: (params) => <RenderCellPrice params={params} />,
-      },
-      {
-        field: 'publish',
-        headerName: 'Publish',
-        width: 120,
-        type: 'singleSelect',
-        editable: true,
-        filterable: false,
-        valueOptions: PUBLISH_OPTIONS,
-        renderCell: (params) => <RenderCellPublish params={params} />,
-      },
+      // {
+      //   field: 'inventoryType',
+      //   headerName: 'Stock',
+      //   width: 160,
+      //   type: 'singleSelect',
+      //   filterable: false,
+      //   valueOptions: PRODUCT_STOCK_OPTIONS,
+      //   renderCell: (params) => <RenderCellStock params={params} />,
+      // },
+      // {
+      //   field: 'price',
+      //   headerName: 'Price',
+      //   width: 120,
+      //   editable: true,
+      //   renderCell: (params) => <RenderCellPrice params={params} />,
+      // },
+      // {
+      //   field: 'publish',
+      //   headerName: 'Publish',
+      //   width: 120,
+      //   type: 'singleSelect',
+      //   editable: true,
+      //   filterable: false,
+      //   valueOptions: PUBLISH_OPTIONS,
+      //   renderCell: (params) => <RenderCellPublish params={params} />,
+      // },
       {
         type: 'actions',
         field: 'actions',
@@ -310,14 +311,14 @@ type ApplyFilterProps = {
 };
 
 function applyFilter({ inputData, filters }: ApplyFilterProps) {
-  const { stock, publish } = filters;
+  const { first_name, last_name } = filters;
 
-  if (stock.length) {
-    inputData = inputData.filter((contributor) => stock.includes(contributor.inventoryType));
+  if (first_name.length) {
+    inputData = inputData.filter((contributor) => first_name.includes(contributor.first_name));
   }
 
-  if (publish.length) {
-    inputData = inputData.filter((contributor) => publish.includes(contributor.publish));
+  if (last_name.length) {
+    inputData = inputData.filter((contributor) => last_name.includes(contributor.last_name));
   }
 
   return inputData;
