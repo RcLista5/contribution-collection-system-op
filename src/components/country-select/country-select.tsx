@@ -41,7 +41,7 @@ export type CountrySelectProps = AutocompleteBaseProps &
     TextFieldProps,
     'label' | 'error' | 'variant' | 'helperText' | 'placeholder' | 'hiddenLabel'
   > & {
-    displayValue?: 'country_name' | 'country_id';
+    displayValue?: 'name' | 'country_id';
     slotProps?: AutocompleteBaseProps['slotProps'] & {
       chip?: Partial<ChipProps>;
       textField?: Partial<TextFieldProps>;
@@ -52,11 +52,11 @@ export type CountrySelectProps = AutocompleteBaseProps &
   const getCountry = (inputValue: number) =>
     countries.find(
       (country) =>
-        country.country_name === String(inputValue) || country.country_id === inputValue
+        country.name === String(inputValue) || country.country_id === inputValue
     ) ?? {
       country_id: '',
-      country_name: '',
-      country_status: '',
+      name: '',
+      status: '',
     };
 
 export function CountrySelect({
@@ -69,14 +69,14 @@ export function CountrySelect({
   helperText,
   hiddenLabel,
   placeholder,
-  displayValue = 'country_name',
+  displayValue = 'name',
   ...other
 }: CountrySelectProps) {
   const uniqueId = useId();
 
 
   // const options = useMemo(
-  //   () => countries.map((country) => (displayValue === 'country_id' ? Number(country.country_id) : country.country_name)),
+  //   () => countries.map((country) => (displayValue === 'country_id' ? Number(country.country_id) : country.name)),
   //   [displayValue]
   // );
   // const options = useMemo(() => countries.map((c) => c.country_id.toString()), [countries]);
@@ -86,18 +86,18 @@ const options = useMemo(
 );
   // const getOptionLabel = (option: string) => {
   //   const match = countries.find((c) => c.country_id.toString() === option.toString());
-  //   return match?.country_name ?? '';
+  //   return match?.name ?? '';
   // };
   const getOptionLabel = useCallback(
     (option: string) => {
       const match = countries.find((c) => c.country_id.toString() === option.toString());
-      return match?.country_name ?? '';
+      return match?.name ?? '';
     },
     []
   );
 
   // const getOptionLabel = useCallback(
-  //   (option: Value) => (displayValue === 'country_id' ? getCountry(option).country_name : option),
+  //   (option: Value) => (displayValue === 'country_id' ? getCountry(option).name : option),
   //   [displayValue]
   // );
 
@@ -117,7 +117,7 @@ const options = useMemo(
               borderRadius: '50%',
             }}
           /> */}
-          {country.country_name}
+          {country.name}
         </li>
       );
     },
@@ -197,8 +197,8 @@ const options = useMemo(
         return (
           <Chip
             {...getItemProps({ index })}
-            key={country.country_name}
-            label={country.country_name}
+            key={country.name}
+            label={country.name}
             size="small"
             variant="soft"
             // icon={

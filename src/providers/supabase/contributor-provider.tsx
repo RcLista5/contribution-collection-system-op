@@ -114,7 +114,7 @@ export const createContributor = async (
 };
 
 
-export const getAllContributors = async () => {
+export const getAllContributors = async (): Promise<IContributor[]> => {
   try {
     const { data: contributors, error } = await supabase
       .from('contributors')

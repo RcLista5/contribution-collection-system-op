@@ -24,6 +24,7 @@ import { useRouter } from 'src/routes/hooks';
 
 import { fData } from 'src/utils/format-number';
 
+import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 import { createContributor } from 'src/providers/supabase/contributor-provider';
 
 import { toast } from 'src/components/snackbar';
@@ -31,16 +32,16 @@ import { Iconify } from 'src/components/iconify';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
 
-const OPTIONS_TYPE_AFFILIATION = [
-  { value: 1, label: 'Option 1' },
-  { value: 2, label: 'Option 2' },
-  { value: 3, label: 'Option 3' },
-  { value: 4, label: 'Option 4' },
-  { value: 5, label: 'Option 5' },
-  { value: 6, label: 'Option 6' },
-  { value: 7, label: 'Option 7' },
-  { value: 8, label: 'Option 8' },
-];
+// const OPTIONS_TYPE_AFFILIATION = [
+//   { value: 1, label: 'Option 1' },
+//   { value: 2, label: 'Option 2' },
+//   { value: 3, label: 'Option 3' },
+//   { value: 4, label: 'Option 4' },
+//   { value: 5, label: 'Option 5' },
+//   { value: 6, label: 'Option 6' },
+//   { value: 7, label: 'Option 7' },
+//   { value: 8, label: 'Option 8' },
+// ];
 // import InputAdornment from '@mui/material/InputAdornment';
 
 // import {
@@ -54,6 +55,10 @@ const OPTIONS_TYPE_AFFILIATION = [
 // ----------------------------------------------------------------------
 
 export type ContributorCreateSchemaType = zod.infer<typeof ContributorCreateSchema>;
+const catalogs = await getCatalogByParents(['TIPO_APORTANTE']);
+const OPTIONS_TYPE_AFFILIATION = catalogs.find((item) => item.parent_activity_mnemonic =='TIPO_APORTANTE')?.catalogs ?? [];
+
+console.log("attt",OPTIONS_TYPE_AFFILIATION)
 
 export const ContributorCreateSchema = zod.object({
   contributor_id: zod.number().nullable(),
@@ -322,8 +327,8 @@ console.log("errors",errors);
                 <Field.Select name="contributor_type_id" label="Tipo de aportante">
                   <Divider sx={{ borderStyle: 'dashed' }} />
                   {OPTIONS_TYPE_AFFILIATION.map((option) => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
+                    <MenuItem key={option.catalog_id} value={option.catalog_id}>
+                      {option.activity_name}
                     </MenuItem>
                   ))}
                 </Field.Select>

@@ -25,7 +25,7 @@ export function ContributorEditView({ contributor }: Props) {
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
           { name: 'Contributor', href: paths.dashboard.contributor.root },
-          { name: contributor?.name },
+          { name: contributor?.first_name },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />

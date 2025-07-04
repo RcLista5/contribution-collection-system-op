@@ -5,11 +5,13 @@ import type { AuthState } from '../../types';
 import { useSetState } from 'minimal-shared/hooks';
 import { useMemo, useEffect, useCallback } from 'react';
 
+import { supabase } from 'src/lib/supabase';
 import axios, { endpoints } from 'src/lib/axios';
 
 import { JWT_STORAGE_KEY } from './constant';
 import { AuthContext } from '../auth-context';
 import { setSession, isValidToken } from './utils';
+
 
 // ----------------------------------------------------------------------
 
@@ -28,8 +30,14 @@ export function AuthProvider({ children }: Props) {
 
   const checkUserSession = useCallback(async () => {
     try {
+      // const email = 'e.du.ingcharles@hotmail.com';
+      // const password = '123456789';
+      // const { error } = await supabase.auth.signUp({ email, password });
+      // if (error)
+      //   alert(error.message);
+      // alert('Verifica tu correo para confirmar el registro');
+      // console.log('AuthProvider checkUserSession', checkUserSession);
       const accessToken = sessionStorage.getItem(JWT_STORAGE_KEY);
-
       if (accessToken && isValidToken(accessToken)) {
         setSession(accessToken);
 
