@@ -34,6 +34,7 @@ export function isValidToken(accessToken: string) {
   }
 
   try {
+    console.log("isValidToken",isValidToken)
     const decoded = jwtDecode(accessToken);
 
     if (!decoded || !('exp' in decoded)) {
@@ -71,6 +72,7 @@ export function tokenExpired(exp: number) {
 
 export async function setSession(accessToken: string | null) {
   try {
+    console.log("setSession",setSession)
     if (accessToken) {
       sessionStorage.setItem(JWT_STORAGE_KEY, accessToken);
 

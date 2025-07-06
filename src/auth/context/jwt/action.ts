@@ -1,5 +1,6 @@
 'use client';
 
+import { supabase } from 'src/lib/supabase';
 import axios, { endpoints } from 'src/lib/axios';
 
 import { setSession } from './utils';
@@ -25,16 +26,19 @@ export type SignUpParams = {
 export const signInWithPassword = async ({ email, password }: SignInParams): Promise<void> => {
   try {
     const params = { email, password };
-
-    const res = await axios.post(endpoints.auth.signIn, params);
-
-    const { accessToken } = res.data;
-
-    if (!accessToken) {
-      throw new Error('Access token not found in response');
+    console.log('signInWithPassword', signInWithPassword);
+    //const res = await axios.post(endpoints.auth.signIn, params);
+    const { data, error } = await supabase.auth.signInWithPassword(params);
+    console.log('Access data:', data);
+    // const { accessToken } = res.data;
+    if (data?.session) {
+      const accessToken = data.session.access_token;
+      console.log('Access Token:', accessToken);
+      if (!accessToken) {
+        throw new Error('Access token not found in response');
+      }
+      setSession(accessToken);
     }
-
-    setSession(accessToken);
   } catch (error) {
     console.error('Error during sign in:', error);
     throw error;

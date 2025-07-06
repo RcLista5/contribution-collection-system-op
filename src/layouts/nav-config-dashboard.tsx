@@ -80,4 +80,50 @@ export const navData: NavSectionProps['data'] = [
       },
     ],
   },
+  {
+    // subheader: 'Aportantes',
+    items: [
+      {
+        title: 'Product',
+        path: paths.dashboard.product.root,
+        icon: ICONS.product,
+        children: [
+          { title: 'List', path: paths.dashboard.product.root },
+          { title: 'Details', path: paths.dashboard.product.demo.details },
+          { title: 'Create', path: paths.dashboard.product.new },
+          { title: 'Edit', path: paths.dashboard.product.demo.edit },
+        ],
+      },
+    ],
+  },
+  {
+    items: [
+      {
+        title: 'Aportantes',
+        path: paths.dashboard.contributor.root,
+        icon: ICONS.product,
+        children: [
+          { title: 'List', path: paths.dashboard.contributor.root },
+          { title: 'Details', path: paths.dashboard.contributor.demo.details },
+          { title: 'Create', path: paths.dashboard.contributor.new },
+          { title: 'Edit', path: paths.dashboard.contributor.demo.edit },
+        ],
+      },
+    ],
+  },
+  {
+    items: [
+      {
+        title: 'Aportes',
+        path: paths.dashboard.collection.root,
+        icon: ICONS.product,
+        children: [
+          { title: 'List', path: paths.dashboard.contributor.root },
+          { title: 'Details', path: paths.dashboard.contributor.demo.details },
+          { title: 'Create', path: paths.dashboard.collection.new },
+          { title: 'Edit', path: paths.dashboard.contributor.demo.edit },
+        ],
+      },
+    ],
+  },
 ];
