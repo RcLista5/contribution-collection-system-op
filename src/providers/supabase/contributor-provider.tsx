@@ -38,14 +38,14 @@ export interface IContributor {
   contributor_id: number;
   contributor_number: string;
   contributor_dni: string;
-  photo: string;
+  photo: File;
   first_name: string;
   middle_name: string;
   last_name: string;
   second_last_name: string;
   contributor_type_id: number;
   affiliation_year: number;
-  birth_date: number;
+  birth_date: string;
   birth_country_id: number;
   birth_province_id: number;
   birth_county_id: number;
@@ -56,39 +56,45 @@ export interface IContributor {
   phone_number: string;
   mobile_number: string;
   email: string;
+  user_id: string;
+}
+export interface IContributorDetails extends IContributor {
+  contributor_type_description: string;
+  photo_url: string;
 }
 export const createContributor = async (
-  contributor: IContributorItem,
-  //files: File[]
+  contributor: IContributorItem
+  // files: File[]
 ): Promise<IContributor> => {
-  console.log('contributor', contributor);
+  // console.log('contributor', contributor);
   try {
-    //let imageUrl = contributor.photo ?? null;
+    const file = contributor.photo ?? null;
+    let fotoUrl = contributor.photo.name ?? '';
     // Subir imagen si existe
-    // if (files.length > 0) {
-    //   const file = files[0];
-    //   const fileName = `contributors/${Date.now()}_${file.name}`;
-    //   // Subir archivo
-    //   const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file);
-    //   if (uploadError) throw uploadError;
-    //   // Obtener URL pública
-    //   const {
-    //     data: { publicUrl },
-    //   } = supabase.storage.from('media').getPublicUrl(fileName);
-    //   imageUrl = publicUrl;
-    // }
+    if (file) {
+      const fileName = `contributors/${Date.now()}_${file.name}`;
+      // Subir archivo
+      const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file);
+      if (uploadError) throw uploadError;
+      // Obtener URL pública
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from('media').getPublicUrl(fileName);
+      fotoUrl = publicUrl;
+    }
+    console.log('publicUrl', fotoUrl);
     // Preparar el JSON completo
     const contributorData = {
       ...contributor,
-      catalog_status: true,
-      birth_country_id: 1,
-      birth_province_id: 1,
-      birth_county_id: 1,
-      residence_country_id: 1,
-      residence_province_id: 1,
-      residence_county_id: 1,
-      contributor_type_id: 2,
-      // image_url: imageUrl,
+      // catalog_status: true,
+      // birth_country_id: 1,
+      // birth_province_id: 1,
+      // birth_county_id: 1,
+      // residence_country_id: 1,
+      // residence_province_id: 1,
+      // residence_county_id: 1,
+      // contributor_type_id: 2,
+      photo_url: fotoUrl,
       // city_id: contributor.city_id,
       // opening_hours: contributor.opening_hours.map((oh) => ({
       //   day_week_id: oh.day_week_id,
@@ -99,6 +105,7 @@ export const createContributor = async (
       // })),
     };
     // Llamar a la función PostgreSQL
+    console.log('contributorData', contributorData);
     const { data, error } = await supabase
       .rpc('fn_create_contributor', {
         p_contributor_json: contributorData,
@@ -113,16 +120,16 @@ export const createContributor = async (
   }
 };
 
-
-export const getAllContributors = async (): Promise<IContributor[]> => {
+export const getAllContributors = async (): Promise<IContributorDetails[]> => {
   try {
     const { data: contributors, error } = await supabase
-      .from('contributors')
-      .select('*')
-      .eq('status', true);
+      .from('contributors_with_catalog')
+      .select('*');
+    // .eq('status', true);
     if (error) {
       throw error;
     }
+    console.log('contributors', contributors);
     return contributors || [];
   } catch (error) {
     console.error('Error fetching contributors:', error);

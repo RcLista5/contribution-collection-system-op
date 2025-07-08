@@ -1,6 +1,6 @@
-import { _mock } from 'src/_mock';
-
 // To get the user from the <AuthContext/>, you can use
+
+import { _mock } from 'src/_mock';
 
 // Change:
 // import { useMockedUser } from 'src/auth/hooks';
@@ -13,6 +13,7 @@ import { _mock } from 'src/_mock';
 // ----------------------------------------------------------------------
 
 export function useMockedUser() {
+  // return useSelector((state: RootState) => state.auth.user);
   const user = {
     id: '8864c717-587d-472a-929a-8e5f298024da-0',
     displayName: 'Jaydon Frankie',
@@ -28,6 +29,5 @@ export function useMockedUser() {
     role: 'admin',
     isPublic: true,
   };
-
   return { user };
 }

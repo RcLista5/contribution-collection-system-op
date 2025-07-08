@@ -35,7 +35,7 @@ export interface IContributorItem {
   contributor_id: number;
   contributor_number: string;
   contributor_dni: string;
-  photo: string;
+  photo: File;
   first_name: string;
   middle_name: string;
   last_name: string;
@@ -53,4 +53,5 @@ export interface IContributorItem {
   phone_number: string;
   mobile_number: string;
   email: string;
+  user_id: string;
 }

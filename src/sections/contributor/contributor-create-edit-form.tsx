@@ -19,7 +19,6 @@ import IconButton from '@mui/material/IconButton';
 import CardHeader from '@mui/material/CardHeader';
 import Typography from '@mui/material/Typography';
 
-import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
 import { fData } from 'src/utils/format-number';
@@ -37,7 +36,7 @@ const catalogs = await getCatalogByParents(['TIPO_APORTANTE']);
 
 const OPTIONS_TYPE_AFFILIATION =
   catalogs.find((item) => item.parent_activity_mnemonic == 'TIPO_APORTANTE')?.catalogs ?? [];
-
+console.info('OPTIONS_TYPE_AFFILIATION', OPTIONS_TYPE_AFFILIATION);
 export const ContributorCreateSchema = zod
   .object({
     contributor_id: zod.number().nullable(),
@@ -173,6 +172,7 @@ export const ContributorCreateSchema = zod
       .string()
       .min(1, { message: 'Correo electrónico requerido!' })
       .email({ message: 'Correo electrónico debe ser válido!' }),
+    user_id: zod.string().min(1, { message: 'Usuario requerido!' }),
   })
   .superRefine((values, ctx) => {
     const selectedCountryResidence = countries.find(
@@ -225,7 +225,7 @@ type Props = {
 
 export function ContributorCreateEditForm({ currentContributor }: Props) {
   const router = useRouter();
-
+  //const { user } = useMockedUser();
   const openPersonal = useBoolean(true);
   const openAffiliation = useBoolean(true);
   const openBirth = useBoolean(true);
@@ -254,6 +254,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     phone_number: '',
     mobile_number: '',
     email: '',
+    user_id: '',
   };
 
   const methods = useForm<ContributorCreateSchemaType>({
@@ -296,19 +297,21 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const onSubmit = handleSubmit(async (data) => {
     console.info('DATA0:');
     // Only include contributor_id if it's a number, otherwise omit it
+    const user_id = '7e739550-b39d-4572-84c5-7e23688bca80';
     const { contributor_id, ...restData } = data;
     const updatedData = contributor_id != null ? { ...restData, contributor_id } : { ...restData };
 
+    updatedData.user_id = user_id; // Add user_id to the data
     try {
       console.info('DATA1:', updatedData);
       await createContributor(updatedData as IContributorItem);
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      //await new Promise((resolve) => setTimeout(resolve, 500));
 
       console.info('DATA1:');
-      reset();
+      //reset();
       console.info('DATA1:');
       toast.success(currentContributor ? 'Update success!' : 'Create success!');
-      router.push(paths.dashboard.contributor.root);
+      //router.push(paths.dashboard.contributor.root);
       console.info('DATA', updatedData);
     } catch (error) {
       console.error(error);
@@ -662,7 +665,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         size="large"
         loading={isSubmitting}
       >
-        {!currentContributor ? 'Create contributor' : 'Save changes'}
+        {!currentContributor ? 'Guardar' : 'Save changes'}
       </Button>
     </Box>
   );

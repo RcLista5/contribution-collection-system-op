@@ -5,7 +5,8 @@ import type {
   GridRowSelectionModel,
   GridColumnVisibilityModel,
 } from '@mui/x-data-grid';
-import type { IContributorItem, IContributorTableFilters } from 'src/types/contributor';
+import type { IContributorTableFilters } from 'src/types/contributor';
+import type { IContributorDetails } from 'src/providers/supabase/contributor-provider';
 
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
 import { useMemo, useState, useEffect, useCallback } from 'react';
@@ -48,7 +49,7 @@ export function ContributorListView() {
   const toolbarOptions = useToolbarSettings();
   const { contributors, contributorsLoading } = useGetContributors();
   console.log('contributor', contributors);
-  const [tableData, setTableData] = useState<IContributorItem[]>(contributors);
+  const [tableData, setTableData] = useState<IContributorDetails[]>(contributors);
   const [selectedRows, setSelectedRows] = useState<GridRowSelectionModel>({
     type: 'include',
     ids: new Set(),
@@ -65,8 +66,6 @@ export function ContributorListView() {
   useEffect(() => {
     setTableData(contributors);
   }, [contributors]);
-
-  // const canReset = filters.state.publish.length > 0 || filters.state.stock.length > 0;
 
   const dataFiltered = applyFilter({
     inputData: tableData,
@@ -127,7 +126,7 @@ export function ContributorListView() {
               variant="contained"
               startIcon={<Iconify icon="mingcute:add-line" />}
             >
-              Add contributor
+              Añadir
             </Button>
           }
           sx={{ mb: { xs: 3, md: 5 } }}
@@ -208,32 +207,45 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
   const columns: GridColDef[] = useMemo(
     () => [
       {
-        field: 'contributor_type_id',
-        headerName: 'Category',
+        field: 'contributor_number',
+        headerName: 'Número',
         filterable: false,
+        minWidth: 150,
       },
       {
         field: 'first_name',
-        headerName: 'Contributor',
+        headerName: 'Aportante',
         flex: 1,
-        minWidth: 360,
+        minWidth: 200,
         hideable: false,
         renderCell: (params) => (
           <RenderCellContributor
             params={params}
-            href={paths.dashboard.contributor.details(params.row.id)}
+            href={paths.dashboard.contributor.details(params.row.contributor_id)}
           />
         ),
       },
       {
+        field: 'contributor_type_description',
+        headerName: 'Tipo de aportante',
+        width: 160,
+        filterable: false,
+      },
+
+      {
         field: 'affiliation_year',
         headerName: 'Año',
-        width: 160,
       },
       {
         field: 'created_at',
         headerName: 'Fecha de creación',
-        width: 160,
+        width: 120,
+        renderCell: (params) => <RenderCellCreatedAt params={params} />,
+      },
+      {
+        field: 'update_at',
+        headerName: 'Fecha de actualización',
+        width: 120,
         renderCell: (params) => <RenderCellCreatedAt params={params} />,
       },
       // {
@@ -275,21 +287,21 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
         getActions: (params) => [
           <CustomGridActionsCellItem
             showInMenu
-            label="View"
+            label="Ver"
             icon={<Iconify icon="solar:eye-bold" />}
-            href={paths.dashboard.contributor.details(params.row.id)}
+            href={paths.dashboard.contributor.details(params.row.contributor_id)}
           />,
           <CustomGridActionsCellItem
             showInMenu
-            label="Edit"
+            label="Editar"
             icon={<Iconify icon="solar:pen-bold" />}
-            href={paths.dashboard.contributor.edit(params.row.id)}
+            href={paths.dashboard.contributor.edit(params.row.contributor_id)}
           />,
           <CustomGridActionsCellItem
             showInMenu
-            label="Delete"
+            label="Eliminar"
             icon={<Iconify icon="solar:trash-bin-trash-bold" />}
-            onClick={() => onDeleteRow(params.row.id)}
+            onClick={() => onDeleteRow(params.row.contributor_id)}
             style={{ color: theme.vars.palette.error.main }}
           />,
         ],
@@ -304,7 +316,7 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
 // ----------------------------------------------------------------------
 
 type ApplyFilterProps = {
-  inputData: IContributorItem[];
+  inputData: IContributorDetails[];
   filters: IContributorTableFilters;
 };
 
