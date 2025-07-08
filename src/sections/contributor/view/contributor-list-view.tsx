@@ -18,7 +18,6 @@ import { DataGrid, gridClasses } from '@mui/x-data-grid';
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
-import { PRODUCT_STOCK_OPTIONS } from 'src/_mock';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useGetContributors } from 'src/actions/contributor';
 
@@ -30,13 +29,7 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
 
 // import { ContributorTableToolbar } from '../contributor-table-toolbar';
-import {
-  RenderCellStock,
-  RenderCellPrice,
-  RenderCellPublish,
-  RenderCellCreatedAt,
-  RenderCellContributor,
-} from '../contributor-table-row';
+import { RenderCellCreatedAt, RenderCellContributor } from '../contributor-table-row';
 
 // ----------------------------------------------------------------------
 
@@ -54,7 +47,7 @@ export function ContributorListView() {
   const confirmDialog = useBoolean();
   const toolbarOptions = useToolbarSettings();
   const { contributors, contributorsLoading } = useGetContributors();
-  console.log("contributor",contributors)
+  console.log('contributor', contributors);
   const [tableData, setTableData] = useState<IContributorItem[]>(contributors);
   const [selectedRows, setSelectedRows] = useState<GridRowSelectionModel>({
     type: 'include',
@@ -234,7 +227,12 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
       },
       {
         field: 'affiliation_year',
-        headerName: 'Create at',
+        headerName: 'Año',
+        width: 160,
+      },
+      {
+        field: 'created_at',
+        headerName: 'Fecha de creación',
         width: 160,
         renderCell: (params) => <RenderCellCreatedAt params={params} />,
       },

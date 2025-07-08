@@ -13,14 +13,13 @@ import Chip from '@mui/material/Chip';
 import TextField from '@mui/material/TextField';
 import { filledInputClasses } from '@mui/material/FilledInput';
 import { outlinedInputClasses } from '@mui/material/OutlinedInput';
+import { inputAdornmentClasses } from '@mui/material/InputAdornment';
 import Autocomplete, { autocompleteClasses } from '@mui/material/Autocomplete';
-import InputAdornment, { inputAdornmentClasses } from '@mui/material/InputAdornment';
 
 import { countries } from 'src/_mock/_countries';
 // import { countries } from 'src/assets/data';
 
 // import { FlagIcon } from '../flag-icon';
-
 
 // ----------------------------------------------------------------------
 
@@ -48,16 +47,14 @@ export type CountrySelectProps = AutocompleteBaseProps &
     };
   };
 
-
-  const getCountry = (inputValue: number) =>
-    countries.find(
-      (country) =>
-        country.name === String(inputValue) || country.country_id === inputValue
-    ) ?? {
-      country_id: '',
-      name: '',
-      status: '',
-    };
+const getCountry = (inputValue: number) =>
+  countries.find(
+    (country) => country.name === String(inputValue) || country.country_id === inputValue
+  ) ?? {
+    country_id: '',
+    name: '',
+    status: '',
+  };
 
 export function CountrySelect({
   id,
@@ -74,27 +71,23 @@ export function CountrySelect({
 }: CountrySelectProps) {
   const uniqueId = useId();
 
-
   // const options = useMemo(
   //   () => countries.map((country) => (displayValue === 'country_id' ? Number(country.country_id) : country.name)),
   //   [displayValue]
   // );
   // const options = useMemo(() => countries.map((c) => c.country_id.toString()), [countries]);
-const options = useMemo(
-  () => countries.map((c) => c.country_id.toString()),
-  [] // 👈 AGREGAR AQUÍ
-);
+  const options = useMemo(
+    () => countries.map((c) => c.country_id.toString()),
+    [] // 👈 AGREGAR AQUÍ
+  );
   // const getOptionLabel = (option: string) => {
   //   const match = countries.find((c) => c.country_id.toString() === option.toString());
   //   return match?.name ?? '';
   // };
-  const getOptionLabel = useCallback(
-    (option: string) => {
-      const match = countries.find((c) => c.country_id.toString() === option.toString());
-      return match?.name ?? '';
-    },
-    []
-  );
+  const getOptionLabel = useCallback((option: string) => {
+    const match = countries.find((c) => c.country_id.toString() === option.toString());
+    return match?.name ?? '';
+  }, []);
 
   // const getOptionLabel = useCallback(
   //   (option: Value) => (displayValue === 'country_id' ? getCountry(option).name : option),
@@ -107,7 +100,10 @@ const options = useMemo(
       const country = getCountry(Number(option));
 
       return (
-        <li key={key} {...otherProps}>
+        <li
+          key={key}
+          {...otherProps}
+        >
           {/* <FlagIcon
             code={country.code}
             sx={{

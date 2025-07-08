@@ -6,8 +6,9 @@ import type {
   AutocompleteRenderInputParams,
   AutocompleteRenderValueGetItemProps,
 } from '@mui/material/Autocomplete';
+import type { ICounty } from 'src/types/countries';
 
-import { useId, useMemo, useCallback } from 'react';
+import { useId, useMemo, useState, useEffect, useCallback } from 'react';
 
 import Chip from '@mui/material/Chip';
 import TextField from '@mui/material/TextField';
@@ -17,7 +18,6 @@ import { inputAdornmentClasses } from '@mui/material/InputAdornment';
 import Autocomplete, { autocompleteClasses } from '@mui/material/Autocomplete';
 
 import { getCountiesByProvinceId } from 'src/_mock/_counties';
-
 
 type Value = string;
 type Multiple = boolean | undefined;
@@ -37,7 +37,7 @@ export type CountySelectProps = AutocompleteBaseProps &
     'label' | 'error' | 'variant' | 'helperText' | 'placeholder' | 'hiddenLabel'
   > & {
     province_id: number;
-    displayValue?: 'county_name' | 'county_id';
+    displayValue?: 'name' | 'county_id';
     slotProps?: AutocompleteBaseProps['slotProps'] & {
       chip?: Partial<ChipProps>;
       textField?: Partial<TextFieldProps>;
@@ -58,22 +58,39 @@ export function CountySelect({
   province_id,
   ...other
 }: CountySelectProps) {
-  const counties = getCountiesByProvinceId(province_id);
+  const [counties, setCounties] = useState<ICounty[]>([]);
   const uniqueId = useId();
 
-const options = useMemo(
-  () => counties.map((c) => c.county_id.toString()),
-  [counties]
-);
+  useEffect(() => {
+    const fetchCounties = async () => {
+      try {
+        const response = await getCountiesByProvinceId(province_id);
+        setCounties(response); // o response.data, según la forma de la respuesta
+      } catch (erro) {
+        console.error('Error al cargar cantones:', erro);
+      }
+    };
+
+    if (province_id) {
+      fetchCounties();
+    } else {
+      setCounties([]);
+    }
+  }, [province_id]);
+
+  const options = useMemo(() => counties.map((c) => c.county_id.toString()), [counties]);
+  // const counties = getCountiesByProvinceId(province_id);
+  // const uniqueId = useId();
+
+  // const options = useMemo(() => counties.map((c) => c.county_id.toString()), [counties]);
 
   const getCounty = useCallback(
     (inputValue: number) =>
       counties.find(
-        (county) =>
-          county.county_name === String(inputValue) || county.county_id === inputValue
+        (county) => county.name === String(inputValue) || county.county_id === inputValue
       ) ?? {
         county_id: '',
-        county_name: '',
+        name: '',
         county_status: '',
       },
     [counties]
@@ -82,19 +99,21 @@ const options = useMemo(
   const getOptionLabel = useCallback(
     (option: string) => {
       const match = counties.find((c) => c.county_id.toString() === option.toString());
-      return match?.county_name ?? '';
+      return match?.name ?? '';
     },
     [counties]
   );
 
   const renderOption = useCallback(
     (props: React.HTMLAttributes<HTMLLIElement> & { key: any }, option: Value) => {
-
       const { key, ...otherProps } = props;
       const county = getCounty(Number(option));
       return (
-        <li key={key} {...otherProps}>
-          {county.county_name}
+        <li
+          key={key}
+          {...otherProps}
+        >
+          {county.name}
         </li>
       );
     },
@@ -167,12 +186,12 @@ const options = useMemo(
     (selected: unknown, getItemProps: AutocompleteRenderValueGetItemProps<Multiple>) =>
       (selected as Value[]).map((option, index) => {
         const county = getCounty(Number(option));
-        console.log("county",county)
+        console.log('county', county);
         return (
           <Chip
             {...getItemProps({ index })}
-            key={county.county_name}
-            label={county.county_name}
+            key={county.name}
+            label={county.name}
             size="small"
             variant="soft"
             // icon={

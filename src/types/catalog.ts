@@ -1,13 +1,12 @@
 export interface ICatalogItem {
   catalog_id: number;
-  activity_unit_code: number;
   parent_activity_code?: number | null;
-  parent_activity_mnemonic?: string | null
-  child_activity_mnemonic: string | null
+  parent_activity_mnemonic?: string | null;
+  child_activity_mnemonic: string;
   code: string;
   activity_name: string;
-  status: string;
-  value: string;
+  status: boolean;
+  value: string | null;
   observation?: string | null;
   created_at: Date;
   updated_at: Date;

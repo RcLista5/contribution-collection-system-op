@@ -42,7 +42,7 @@ export interface IContributorItem {
   second_last_name: string;
   contributor_type_id: number;
   affiliation_year: number;
-  birth_date: number;
+  birth_date: string;
   birth_country_id: number;
   birth_province_id: number;
   birth_county_id: number;

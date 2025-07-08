@@ -1,10 +1,10 @@
 import type { IContributorItem } from 'src/types/contributor';
 
 import { z as zod } from 'zod';
-import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useBoolean } from 'minimal-shared/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { parseISO, differenceInYears } from 'date-fns';
 import { isValidPhoneNumber, isPossiblePhoneNumber } from 'react-phone-number-input/input';
 
 import Box from '@mui/material/Box';
@@ -24,6 +24,7 @@ import { useRouter } from 'src/routes/hooks';
 
 import { fData } from 'src/utils/format-number';
 
+import { countries } from 'src/_mock/_countries';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 import { createContributor } from 'src/providers/supabase/contributor-provider';
 
@@ -31,107 +32,190 @@ import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
-
-// const OPTIONS_TYPE_AFFILIATION = [
-//   { value: 1, label: 'Option 1' },
-//   { value: 2, label: 'Option 2' },
-//   { value: 3, label: 'Option 3' },
-//   { value: 4, label: 'Option 4' },
-//   { value: 5, label: 'Option 5' },
-//   { value: 6, label: 'Option 6' },
-//   { value: 7, label: 'Option 7' },
-//   { value: 8, label: 'Option 8' },
-// ];
-// import InputAdornment from '@mui/material/InputAdornment';
-
-// import {
-//   //_tags,
-//   // PRODUCT_SIZE_OPTIONS,
-//   // PRODUCT_GENDER_OPTIONS,
-//   // PRODUCT_COLOR_NAME_OPTIONS,
-//   PRODUCT_CATEGORY_GROUP_OPTIONS,
-// } from 'src/_mock';
-
-// ----------------------------------------------------------------------
-
 export type ContributorCreateSchemaType = zod.infer<typeof ContributorCreateSchema>;
 const catalogs = await getCatalogByParents(['TIPO_APORTANTE']);
-const OPTIONS_TYPE_AFFILIATION = catalogs.find((item) => item.parent_activity_mnemonic =='TIPO_APORTANTE')?.catalogs ?? [];
 
-console.log("attt",OPTIONS_TYPE_AFFILIATION)
+const OPTIONS_TYPE_AFFILIATION =
+  catalogs.find((item) => item.parent_activity_mnemonic == 'TIPO_APORTANTE')?.catalogs ?? [];
 
-export const ContributorCreateSchema = zod.object({
-  contributor_id: zod.number().nullable(),
-  contributor_number: zod.string(),
-  photo: schemaHelper.file({ message: 'Foto requerida!' }),
-  contributor_dni: zod.string().min(1, { message: 'DNI requerido!' }),
-  contributor_type_id: schemaHelper.nullableInput(
-    zod.number().min(1, { message: 'Tipo de aportante requerido!' }),
-    {
-      message: 'Tipo de aportante requerido!',
+export const ContributorCreateSchema = zod
+  .object({
+    contributor_id: zod.number().nullable(),
+    contributor_number: zod.string(),
+    photo: schemaHelper.file({ message: 'Foto requerida!' }),
+    // contributor_dni: zod.string().min(1, { message: 'DNI requerido!' }),
+    contributor_dni: zod
+      .string({
+        required_error: 'DNI del aportante requerido!',
+        invalid_type_error: ' DNI del aportante debe ser una cadena de texto',
+      })
+      .min(1, { message: 'DNI del aportante requerido!' })
+      .regex(/^\d{10}$/, {
+        message: 'El DNI del aportante debe tener exactamente 10 dígitos numéricos',
+      }),
+    contributor_type_id: schemaHelper.nullableInput(
+      zod.number().min(1, { message: 'Tipo de aportante requerido!' }),
+      {
+        message: 'Tipo de aportante requerido!',
+      }
+    ),
+    affiliation_year: schemaHelper.nullableInput(
+      zod.number().min(1, { message: 'Año de afialiación requerido!' }),
+      {
+        message: 'Año de afialiación requerido!',
+      }
+    ),
+    // Fecha de nacimiento
+    birth_date: zod.string().refine(
+      (value) => {
+        const birthDate = parseISO(value);
+        return differenceInYears(new Date(), birthDate) >= 18;
+      },
+      {
+        message: 'Debe ser mayor de edad (mínimo 18 años)',
+      }
+    ),
+    //birth_date: schemaHelper.date({ message: { required: 'Fecha de nacimiento es requerida!' } }),
+    // birth_country_id: schemaHelper.nullableInput(
+    //   zod.number().min(1, { message: 'País de nacimiento es requerido!' }),
+    //   {
+    //     message: 'País de nacimiento es requerido!',
+    //   }
+    // ),
+    // birth_province_id: schemaHelper.nullableInput(
+    //   zod.number().min(1, { message: 'Cantón de nacimiento es requerido!' }),
+    //   {
+    //     message: 'Cantón de nacimiento es requerido!',
+    //   }
+    // ),
+    // birth_county_id: schemaHelper.nullableInput(
+    //   zod.number().min(1, { message: 'Provincia de nacimiento requerido!' }),
+    //   {
+    //     message: 'Provincia de nacimiento requerido!',
+    //   }
+    // ),
+    residence_country_id: zod.number().gt(0, 'País de residencia requerido!'),
+    residence_province_id: zod.number().optional(),
+    residence_county_id: zod.number().optional(),
+    // País y ubicación de nacimiento
+    birth_country_id: zod.number().gt(0, 'País de nacimiento requerido!'),
+    birth_province_id: zod.number().optional(),
+    birth_county_id: zod.number().optional(),
+    // residence_country_id: zod
+    //   .number({
+    //     required_error: 'El país de residencia es obligatorio',
+    //     invalid_type_error: 'El país de residencia es requerido!',
+    //   })
+    //   .refine((val) => val > 0, {
+    //     message: 'El país de residencia es requerido!',
+    //   }),
+
+    // residence_province_id: zod
+    //   .number({
+    //     required_error: 'La provincia es obligatoria',
+    //     invalid_type_error: 'Debe seleccionar una provincia válida',
+    //   })
+    //   .refine((val) => val > 0, {
+    //     message: 'Debe seleccionar una provincia válida',
+    //   })
+    //   .optional(), // Solo se requerirá si residence_country_id es Ecuador
+
+    // residence_county_id: zod
+    //   .number({
+    //     required_error: 'El cantón es obligatorio',
+    //     invalid_type_error: 'Debe seleccionar un cantón válido',
+    //   })
+    //   .refine((val) => val > 0, {
+    //     message: 'Debe seleccionar un cantón válido',
+    //   })
+    //   .optional(),
+    // residence_country_id: schemaHelper.nullableInput(
+    //   zod.number().min(1, { message: 'País de residencia es requerido!' }),
+    //   {
+    //     message: 'País de residencia es requerido!',
+    //   }
+    // ),
+
+    // residence_province_id: schemaHelper.nullableInput(
+    //   zod.number().min(1, { message: 'Provincia de residencia es requerido!' }),
+    //   {
+    //     message: 'Provincia de residencia es requerido!',
+    //   }
+    // ),
+    // residence_county_id: schemaHelper.nullableInput(
+    //   zod.number().min(1, { message: 'Cantón de residencia requerido!' }),
+    //   {
+    //     message: 'Cantón de residencia requerido!',
+    //   }
+    // ),
+    first_name: zod.string().min(1, { message: 'Primer nombre requerido!' }),
+    middle_name: zod.string().optional(),
+    last_name: zod.string().min(1, { message: 'Primer apellido requerido!' }),
+    second_last_name: zod.string().optional(),
+    address: zod.string().min(1, { message: 'Dirección requerida!' }),
+    phone_number: schemaHelper
+      .phoneNumber({
+        isValid: isPossiblePhoneNumber,
+        message: {
+          required: 'Teléfono requerido!',
+          invalid_type: 'Teléfono inválido!',
+        },
+      })
+      .optional(),
+    mobile_number: schemaHelper.phoneNumber({
+      isValid: isValidPhoneNumber,
+      message: {
+        required: 'Celular requerido!',
+        invalid_type: 'Celular inválido!',
+      },
+    }),
+    email: zod
+      .string()
+      .min(1, { message: 'Correo electrónico requerido!' })
+      .email({ message: 'Correo electrónico debe ser válido!' }),
+  })
+  .superRefine((values, ctx) => {
+    const selectedCountryResidence = countries.find(
+      (c) => c.country_id === values.residence_country_id
+    );
+    const isEcuadorResidence = selectedCountryResidence?.name === 'Ecuador';
+    if (isEcuadorResidence) {
+      if (!values.residence_province_id || values.residence_province_id <= 0) {
+        ctx.addIssue({
+          code: zod.ZodIssueCode.custom,
+          message: 'Provincia de residencia requerida!',
+          path: ['residence_province_id'],
+        });
+      }
+
+      if (!values.residence_county_id || values.residence_county_id <= 0) {
+        ctx.addIssue({
+          code: zod.ZodIssueCode.custom,
+          message: 'Cantón de residencia requerido!',
+          path: ['residence_county_id'],
+        });
+      }
     }
-  ),
-  affiliation_year: schemaHelper.nullableInput(
-    zod.number().min(1, { message: 'Año de afialiación requerido!' }),
-    {
-      message: 'Año de afialiación requerido!',
+    // Validar provincia/cantón solo si país de nacimiento es Ecuador
+    const birthCountry = countries.find((c) => c.country_id === values.birth_country_id);
+    const isEcuadorBirth = birthCountry?.name === 'Ecuador';
+    if (isEcuadorBirth) {
+      if (!values.birth_province_id || values.birth_province_id <= 0) {
+        ctx.addIssue({
+          code: zod.ZodIssueCode.custom,
+          path: ['birth_province_id'],
+          message: 'Provincia de nacimiento requerida!',
+        });
+      }
+      if (!values.birth_county_id || values.birth_county_id <= 0) {
+        ctx.addIssue({
+          code: zod.ZodIssueCode.custom,
+          path: ['birth_county_id'],
+          message: 'Cantón de nacimiento requerido!',
+        });
+      }
     }
-  ),
-  birth_date: schemaHelper.date({ message: { required: 'Fecha de nacimiento es requerida!' } }),
-  birth_country_id: schemaHelper.nullableInput(
-    zod.number().min(1, { message: 'País de nacimiento es requerido!' }),
-    {
-      message: 'País de nacimiento es requerido!',
-    }
-  ),
-  birth_province_id: schemaHelper.nullableInput(
-    zod.number().min(1, { message: 'Cantón de nacimiento es requerido!' }),
-    {
-      message: 'Cantón de nacimiento es requerido!',
-    }
-  ),
-  birth_county_id: schemaHelper.nullableInput(
-    zod.number().min(1, { message: 'Provincia de nacimiento requerido!' }),
-    {
-      message: 'Provincia de nacimiento requerido!',
-    }
-  ),
-  residence_country_id: schemaHelper.nullableInput(
-    zod.number().min(1, { message: 'País de residencia es requerido!' }),
-    {
-      message: 'País de residencia es requerido!',
-    }
-  ),
-  residence_province_id: schemaHelper.nullableInput(
-    zod.number().min(1, { message: 'Provincia de residencia es requerido!' }),
-    {
-      message: 'Provincia de residencia es requerido!',
-    }
-  ),
-  residence_county_id: schemaHelper.nullableInput(
-    zod.number().min(1, { message: 'Cantón de residencia requerido!' }),
-    {
-      message: 'Cantón de residencia requerido!',
-    }
-  ),
-  first_name: zod.string().min(1, { message: 'Primer nombre es requerido!' }),
-  middle_name: zod.string().optional(),
-  last_name: zod.string().min(1, { message: 'Primer apellido es requerido!' }),
-  second_last_name: zod.string().optional(),
-  address: zod.string().min(1, { message: 'Dirección es requerida!' }),
-  phone_number: schemaHelper.phoneNumber({ isValid: isPossiblePhoneNumber,message: {
-      required: 'Teléfono requerido!',
-      invalid_type: 'Teléfono inválido!',
-    }}).optional(),
-  mobile_number: schemaHelper.phoneNumber({ isValid: isValidPhoneNumber ,message: {
-      required: 'Celular requerido!',
-      invalid_type: 'Celular inválido!',
-}}),
-  email: zod
-    .string()
-    .min(1, { message: 'Correo electrónico es requerido!' })
-    .email({ message: 'Correo electrónico debe ser válido!' }),
-});
+  });
 
 // ----------------------------------------------------------------------
 
@@ -159,13 +243,13 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     second_last_name: '',
     contributor_type_id: null,
     affiliation_year: null,
-    birth_date: null,
-    birth_country_id: null,
-    birth_province_id: null,
-    birth_county_id: null,
-    residence_country_id: null,
-    residence_province_id: null,
-    residence_county_id: null,
+    birth_date: '',
+    birth_country_id: 0,
+    birth_province_id: 0,
+    birth_county_id: 0,
+    residence_country_id: 0,
+    residence_province_id: 0,
+    residence_county_id: 0,
     address: '',
     phone_number: '',
     mobile_number: '',
@@ -191,26 +275,32 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     handleSubmit,
     formState: { isSubmitting, errors },
   } = methods;
-console.log("errors",errors);
+  console.log('errors', errors);
   const values = watch();
+  const selectedCountryResidence = countries.find(
+    (c) => c.country_id === values.residence_country_id
+  );
+  const isEcuadorResidence = selectedCountryResidence?.name === 'Ecuador';
+
+  const selectedCountryBirth = countries.find((c) => c.country_id === values.birth_country_id);
+  const isEcuadorBirth = selectedCountryBirth?.name === 'Ecuador';
+
   // useEffect(() => {
   //   methods.setValue('birth_province_id', null);
   // }, [values.birth_country_id, methods]);
 
-  useEffect(() => {
-    methods.setValue('birth_county_id', null);
-  }, [values.birth_country_id, methods]);
+  // useEffect(() => {
+  //   methods.setValue('birth_county_id', null);
+  // }, [values.birth_country_id, methods]);
 
   const onSubmit = handleSubmit(async (data) => {
     console.info('DATA0:');
     // Only include contributor_id if it's a number, otherwise omit it
     const { contributor_id, ...restData } = data;
-    const updatedData = contributor_id != null
-      ? { ...restData, contributor_id }
-      : { ...restData };
+    const updatedData = contributor_id != null ? { ...restData, contributor_id } : { ...restData };
 
     try {
-      console.info('DATA1:',updatedData);
+      console.info('DATA1:', updatedData);
       await createContributor(updatedData as IContributorItem);
       await new Promise((resolve) => setTimeout(resolve, 500));
 
@@ -243,7 +333,10 @@ console.log("errors",errors);
       <Collapse in={openPersonal.value}>
         <Divider />
         <Card sx={{ p: 3 }}>
-          <Grid container spacing={2}>
+          <Grid
+            container
+            spacing={2}
+          >
             <Grid size={{ xs: 12, md: 4 }}>
               <Card sx={{ pt: 3, pb: 3, px: 3 }}>
                 <Box sx={{ mb: 3 }}>
@@ -270,7 +363,10 @@ console.log("errors",errors);
               </Card>
             </Grid>
             <Grid size={{ xs: 12, md: 8 }}>
-              <Grid size={{ xs: 12, md: 12 }} pb={2}>
+              <Grid
+                size={{ xs: 12, md: 12 }}
+                pb={2}
+              >
                 <Box
                   sx={{
                     rowGap: 2,
@@ -279,7 +375,10 @@ console.log("errors",errors);
                     gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
                   }}
                 >
-                  <Field.Text name="contributor_dni" label="DNI del aportante" />
+                  <Field.Text
+                    name="contributor_dni"
+                    label="DNI del aportante"
+                  />
                 </Box>
               </Grid>
               <Grid size={{ xs: 12, md: 12 }}>
@@ -291,10 +390,22 @@ console.log("errors",errors);
                     gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
                   }}
                 >
-                  <Field.Text  name="first_name" label="Primer nombre" />
-                  <Field.Text name="middle_name" label="Segundo nombre (opcional)" />
-                  <Field.Text name="last_name" label="Primer apellido" />
-                  <Field.Text name="second_last_name" label="Segundo apellido (opcional)" />
+                  <Field.Text
+                    name="first_name"
+                    label="Primer nombre"
+                  />
+                  <Field.Text
+                    name="middle_name"
+                    label="Segundo nombre (opcional)"
+                  />
+                  <Field.Text
+                    name="last_name"
+                    label="Primer apellido"
+                  />
+                  <Field.Text
+                    name="second_last_name"
+                    label="Segundo apellido (opcional)"
+                  />
                 </Box>
               </Grid>
             </Grid>
@@ -314,7 +425,10 @@ console.log("errors",errors);
       <Collapse in={openAffiliation.value}>
         <Divider />
         <Card sx={{ p: 3 }}>
-          <Grid container spacing={2}>
+          <Grid
+            container
+            spacing={2}
+          >
             <Grid size={{ xs: 12, md: 12 }}>
               <Box
                 sx={{
@@ -324,20 +438,32 @@ console.log("errors",errors);
                   gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
                 }}
               >
-                <Field.Select name="contributor_type_id" label="Tipo de aportante">
+                <Field.Select
+                  name="contributor_type_id"
+                  label="Tipo de aportante"
+                >
                   <Divider sx={{ borderStyle: 'dashed' }} />
                   {OPTIONS_TYPE_AFFILIATION.map((option) => (
-                    <MenuItem key={option.catalog_id} value={option.catalog_id}>
+                    <MenuItem
+                      key={option.catalog_id}
+                      value={option.catalog_id}
+                    >
                       {option.activity_name}
                     </MenuItem>
                   ))}
                 </Field.Select>
-                <Field.Select name="affiliation_year" label="Año de afiliación">
+                <Field.Select
+                  name="affiliation_year"
+                  label="Año de afiliación"
+                >
                   <Divider sx={{ borderStyle: 'dashed' }} />
                   {[...Array(100)].map((_, i) => {
                     const y = new Date().getFullYear() - i;
                     return (
-                      <MenuItem key={y} value={y}>
+                      <MenuItem
+                        key={y}
+                        value={y}
+                      >
                         {y}
                       </MenuItem>
                     );
@@ -362,7 +488,10 @@ console.log("errors",errors);
       <Collapse in={openBirth.value}>
         <Divider />
         <Card sx={{ p: 3 }}>
-          <Grid container spacing={3}>
+          <Grid
+            container
+            spacing={3}
+          >
             <Grid size={{ xs: 12, md: 12 }}>
               <Box
                 sx={{
@@ -372,7 +501,11 @@ console.log("errors",errors);
                   gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
                 }}
               >
-                <Field.DatePicker name="birth_date" label="Fecha de nacimiento" format='DD/MM/YYYY' />
+                <Field.DatePicker
+                  name="birth_date"
+                  label="Fecha de nacimiento"
+                  format="DD/MM/YYYY"
+                />
                 <Field.CountrySelect
                   key={values.birth_country_id}
                   fullWidth
@@ -380,20 +513,24 @@ console.log("errors",errors);
                   label="País de nacimiento"
                   placeholder="Seleccione un país"
                 />
-                <Field.ProvinceSelect
-                  fullWidth
-                  name="birth_province_id"
-                  label="Provincia de nacimiento"
-                  country_id={values.birth_country_id!}
-                  placeholder="Seleccione una provincia"
-                />
-                <Field.CountySelect
-                  fullWidth
-                  name="birth_county_id"
-                  label="Cantón de nacimiento"
-                  province_id={values.birth_province_id!}
-                  placeholder="Seleccione un cantón"
-                />
+                {isEcuadorBirth && (
+                  <>
+                    <Field.ProvinceSelect
+                      fullWidth
+                      name="birth_province_id"
+                      label="Provincia de nacimiento"
+                      country_id={values.birth_country_id!}
+                      placeholder="Seleccione una provincia"
+                    />
+                    <Field.CountySelect
+                      fullWidth
+                      name="birth_county_id"
+                      label="Cantón de nacimiento"
+                      province_id={values.birth_province_id!}
+                      placeholder="Seleccione un cantón"
+                    />
+                  </>
+                )}
               </Box>
             </Grid>
           </Grid>
@@ -412,7 +549,10 @@ console.log("errors",errors);
       <Collapse in={openResidence.value}>
         <Divider />
         <Card sx={{ p: 3 }}>
-          <Grid container spacing={3}>
+          <Grid
+            container
+            spacing={3}
+          >
             <Grid size={{ xs: 12, md: 12 }}>
               <Box
                 sx={{
@@ -429,20 +569,24 @@ console.log("errors",errors);
                   label="País de residencia"
                   placeholder="Seleccione un país"
                 />
-                <Field.ProvinceSelect
-                  fullWidth
-                  name="residence_province_id"
-                  label="Provincia de residencia"
-                  country_id={values.residence_country_id!}
-                  placeholder="Seleccione una provincia"
-                />
-                <Field.CountySelect
-                  fullWidth
-                  name="residence_county_id"
-                  label="Cantón de residencia"
-                  province_id={values.residence_province_id!}
-                  placeholder="Seleccione un cantón"
-                />
+                {isEcuadorResidence && (
+                  <>
+                    <Field.ProvinceSelect
+                      fullWidth
+                      name="residence_province_id"
+                      label="Provincia de residencia"
+                      country_id={values.residence_country_id!}
+                      placeholder="Seleccione una provincia"
+                    />
+                    <Field.CountySelect
+                      fullWidth
+                      name="residence_county_id"
+                      label="Cantón de residencia"
+                      province_id={values.residence_province_id!}
+                      placeholder="Seleccione un cantón"
+                    />
+                  </>
+                )}
               </Box>
             </Grid>
           </Grid>
@@ -461,7 +605,10 @@ console.log("errors",errors);
       <Collapse in={openContact.value}>
         <Divider />
         <Card sx={{ p: 3 }}>
-          <Grid container spacing={3}>
+          <Grid
+            container
+            spacing={3}
+          >
             <Grid size={{ xs: 12, md: 12 }}>
               <Box
                 sx={{
@@ -471,10 +618,26 @@ console.log("errors",errors);
                   gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
                 }}
               >
-                <Field.Text name="address" label="Dirección" />
-                <Field.Phone name="phone_number" label="Teléfono" placeholder="Número de teléfono" defaultCountry="EC" />
-                <Field.Phone name="mobile_number" label="Celular" placeholder="Número de celular" defaultCountry="EC" />
-                <Field.Text name="email" label="Correo eléctronico" />
+                <Field.Text
+                  name="address"
+                  label="Dirección"
+                />
+                <Field.Phone
+                  name="phone_number"
+                  label="Teléfono"
+                  placeholder="Número de teléfono"
+                  defaultCountry="EC"
+                />
+                <Field.Phone
+                  name="mobile_number"
+                  label="Celular"
+                  placeholder="Número de celular"
+                  defaultCountry="EC"
+                />
+                <Field.Text
+                  name="email"
+                  label="Correo eléctronico"
+                />
               </Box>
             </Grid>
           </Grid>
@@ -492,15 +655,27 @@ console.log("errors",errors);
         alignItems: 'center',
       }}
     >
-      <Button sx={{ ml: 'auto' }} type="submit" variant="contained" size="large" loading={isSubmitting}>
+      <Button
+        sx={{ ml: 'auto' }}
+        type="submit"
+        variant="contained"
+        size="large"
+        loading={isSubmitting}
+      >
         {!currentContributor ? 'Create contributor' : 'Save changes'}
       </Button>
     </Box>
   );
 
   return (
-    <Form methods={methods} onSubmit={onSubmit}>
-      <Stack spacing={{ xs: 2, md: 4 }} sx={{ mx: 'auto' }}>
+    <Form
+      methods={methods}
+      onSubmit={onSubmit}
+    >
+      <Stack
+        spacing={{ xs: 2, md: 4 }}
+        sx={{ mx: 'auto' }}
+      >
         {renderPersonal()}
         {renderAffiliation()}
         {renderBirth()}
