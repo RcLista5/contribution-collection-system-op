@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 import { CONFIG } from 'src/global-config';
 
-import { CollectionCreateView } from 'src/sections/collection/view';
+import { CollectionCreateView } from 'src/sections/contribution/view';
 
 
 // ----------------------------------------------------------------------

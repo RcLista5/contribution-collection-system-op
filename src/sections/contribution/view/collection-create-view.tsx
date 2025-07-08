@@ -16,7 +16,7 @@ export function CollectionCreateView() {
         heading="Create a new collection"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Collection', href: paths.dashboard.collection.root },
+          { name: 'Collection', href: paths.dashboard.carnetization.root },
           { name: 'Create' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}

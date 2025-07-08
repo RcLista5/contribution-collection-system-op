@@ -5,7 +5,7 @@
   "description": "Next Starter & TypeScript",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 8083 --turbopack",
+    "dev": "next dev -p 8083",
     "start": "next start -p 8083",
     "build": "next build",
     "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
@@ -37,6 +37,7 @@
     "@fontsource/barlow": "^5.2.6",
     "@hookform/resolvers": "^5.1.1",
     "@iconify/react": "^6.0.0",
+    "@mui/icons-material": "^7.2.0",
     "@mui/lab": "^7.0.0-beta.14",
     "@mui/material": "^7.1.2",
     "@mui/material-nextjs": "^7.1.1",
