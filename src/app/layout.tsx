@@ -46,7 +46,6 @@ async function getAppConfig() {
       lang: 'en',
       i18nLang: undefined,
       cookieSettings: undefined,
-      dir: defaultSettings.direction,
     };
   } else {
     const [lang, settings] = await Promise.all([detectLanguage(), detectSettings()]);
@@ -55,7 +54,6 @@ async function getAppConfig() {
       lang,
       i18nLang: lang,
       cookieSettings: settings,
-      dir: settings.direction,
     };
   }
 }
@@ -64,7 +62,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   const appConfig = await getAppConfig();
 
   return (
-    <html lang="en" dir={appConfig.dir} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body>
         <InitColorSchemeScript
           modeStorageKey={themeConfig.modeStorageKey}

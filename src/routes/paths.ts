@@ -18,7 +18,7 @@ const ROOTS = {
 
 export const paths = {
   faqs: '/faqs',
-  minimalStore: 'https://mui.com/store/items/minimal-dashboard/',
+  splenderCode: 'https://www.splendercode.com/',
   product: {
     root: `/product`,
     checkout: `/product/checkout`,

@@ -77,14 +77,14 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
       ]}
     >
       {data.map((option) => {
-        const rootLabel = pathname.includes('/dashboard') ? 'Home' : 'Dashboard';
+        const rootLabel = pathname.includes('/dashboard') ? 'Inicio' : 'Dashboard';
         const rootHref = pathname.includes('/dashboard') ? '/' : paths.dashboard.root;
 
         return (
           <MenuItem key={option.label}>
             <Link
               component={RouterLink}
-              href={option.label === 'Home' ? rootHref : option.href}
+              href={option.label === 'Inicio' ? rootHref : option.href}
               color="inherit"
               underline="none"
               onClick={onClose}
@@ -102,7 +102,7 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
               {option.icon}
 
               <Box component="span" sx={{ ml: 2 }}>
-                {option.label === 'Home' ? rootLabel : option.label}
+                {option.label === 'Inicio' ? rootLabel : option.label}
               </Box>
 
               {option.info && (
@@ -206,9 +206,6 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
 
           {renderList()}
 
-          <Box sx={{ px: 2.5, py: 3 }}>
-            <UpgradeBlock />
-          </Box>
         </Scrollbar>
 
         <Box sx={{ p: 2.5 }}>

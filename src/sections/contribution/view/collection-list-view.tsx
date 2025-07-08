@@ -73,20 +73,19 @@ export function CollectionListView() {
     setTableData(collections);
   }, [collections]);
 
-  // const canReset = filters.state.publish.length > 0 || filters.state.stock.length > 0;
 
   const dataFiltered = applyFilter({
     inputData: tableData,
     filters: filters.state,
   });
 
-  const handleDeleteRow = useCallback((id: string) => {
-    setTableData((prev) => prev.filter((row) => row.id !== id));
+  const handleDeleteRow = useCallback((id: number) => {
+    setTableData((prev) => prev.filter((row) => row.collection_id !== id));
     toast.success('Delete success!');
   }, []);
 
   const handleDeleteRows = useCallback(() => {
-    setTableData((prev) => prev.filter((row) => !selectedRows.ids.has(row.id)));
+    setTableData((prev) => prev.filter((row) => !selectedRows.ids.has(row.collection_id)));
     toast.success('Delete success!');
   }, [selectedRows.ids]);
 
@@ -121,20 +120,20 @@ export function CollectionListView() {
     <>
       <DashboardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
         <CustomBreadcrumbs
-          heading="List"
+          heading="Listar"
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'Collection', href: paths.dashboard.collection.root },
-            { name: 'List' },
+            { name: 'Aportes', href: paths.dashboard.contribution.root },
+            { name: 'Listar' },
           ]}
           action={
             <Button
               component={RouterLink}
-              href={paths.dashboard.collection.new}
+              href={paths.dashboard.contribution.new}
               variant="contained"
               startIcon={<Iconify icon="mingcute:add-line" />}
             >
-              Add collection
+              Crear
             </Button>
           }
           sx={{ mb: { xs: 3, md: 5 } }}
@@ -205,7 +204,7 @@ export function CollectionListView() {
 // ----------------------------------------------------------------------
 
 type UseGetColumnsProps = {
-  onDeleteRow: (id: string) => void;
+  onDeleteRow: (id: number) => void;
 };
 
 const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
@@ -227,7 +226,7 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
         renderCell: (params) => (
           <RenderCellCollection
             params={params}
-            href={paths.dashboard.collection.details(params.row.id)}
+            href={paths.dashboard.contribution.edit(params.row.id)}
           />
         ),
       },
@@ -278,13 +277,13 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
             showInMenu
             label="View"
             icon={<Iconify icon="solar:eye-bold" />}
-            href={paths.dashboard.collection.details(params.row.id)}
+            href={paths.dashboard.contribution.edit(params.row.id)}
           />,
           <CustomGridActionsCellItem
             showInMenu
             label="Edit"
             icon={<Iconify icon="solar:pen-bold" />}
-            href={paths.dashboard.collection.edit(params.row.id)}
+            href={paths.dashboard.contribution.edit(params.row.id)}
           />,
           <CustomGridActionsCellItem
             showInMenu
@@ -313,11 +312,11 @@ function applyFilter({ inputData, filters }: ApplyFilterProps) {
   const { stock, publish } = filters;
 
   if (stock.length) {
-    inputData = inputData.filter((collection) => stock.includes(collection.inventoryType));
+    inputData = inputData.filter((collection) => stock.includes(String(collection.contribution_amount)));
   }
 
   if (publish.length) {
-    inputData = inputData.filter((collection) => publish.includes(collection.publish));
+    inputData = inputData.filter((collection) => publish.includes(String(collection.contribution_amount)));
   }
 
   return inputData;
