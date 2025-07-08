@@ -2,6 +2,7 @@ import type { ICollectionItem } from 'src/types/collection';
 
 import { z as zod } from 'zod';
 import { useForm } from 'react-hook-form';
+import {  useState, useEffect } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -19,6 +20,8 @@ import CardHeader from '@mui/material/CardHeader';
 
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
+
+import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
@@ -124,6 +127,19 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
 
   const openCollection = useBoolean(true);
 
+  const [catalogs, setCatalogs] = useState<any[]>([]);
+  const [loadingCatalogs, setLoadingCatalogs] = useState(true);
+
+  useEffect(() => {
+    getCatalogByParents(['TIPO_APORTANTE', 'ACTIVIDAD_ECONOMICA', 'EMPRESA_INSTITUCION', 'CARGOS', 'TIPO_APORTE', 'TIPO_ARCHIVO']).then((data) => {
+      setCatalogs(data);
+      setLoadingCatalogs(false);
+    });
+  }, []);
+
+  const OPTIONS_TYPE_AFFILIATION = catalogs.find((item) => item.parent_activity_mnemonic =='TIPO_APORTANTE')?.catalogs ?? [];
+  
+  console.log("catalog",catalogs, OPTIONS_TYPE_AFFILIATION);
   // const openProperties = useBoolean(true);
   // const openPricing = useBoolean(true);
 
@@ -153,10 +169,8 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   const {
     reset,
     watch,
-    setValue,
     handleSubmit,
     formState: { isSubmitting, errors },
-    control,
   } = methods;
   console.log('errors', errors);
   const values = watch();
@@ -174,7 +188,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
       reset();
       console.info('DATA1:');
       toast.success(currentCollection ? 'Update success!' : 'Create success!');
-      router.push(paths.dashboard.collection.root);
+      router.push(paths.dashboard.contribution.root);
       console.info('DATA', updatedData);
     } catch (error) {
       console.error(error);
