@@ -4,17 +4,17 @@ import { primary, secondary } from '../core/palette';
 
 // ----------------------------------------------------------------------
 
-export type ThemeColorPreset = 'preset3';
+export type ThemeColorPreset = 'default' | 'preset3';
 
 export const primaryColorPresets: Record<ThemeColorPreset, PaletteColorNoChannels> = {
-  // default: {
-  //   lighter: primary.lighter,
-  //   light: primary.light,
-  //   main: primary.main,
-  //   dark: primary.dark,
-  //   darker: primary.darker,
-  //   contrastText: primary.contrastText,
-  // },
+  default: {
+    lighter: primary.lighter,
+    light: primary.light,
+    main: primary.main,
+    dark: primary.dark,
+    darker: primary.darker,
+    contrastText: primary.contrastText,
+  },
   // preset1: {
   //   lighter: '#CCF4FE',
   //   light: '#68CDF9',
@@ -58,14 +58,14 @@ export const primaryColorPresets: Record<ThemeColorPreset, PaletteColorNoChannel
 };
 
 export const secondaryColorPresets: Record<ThemeColorPreset, PaletteColorNoChannels> = {
-  // default: {
-  //   lighter: secondary.lighter,
-  //   light: secondary.light,
-  //   main: secondary.main,
-  //   dark: secondary.dark,
-  //   darker: secondary.darker,
-  //   contrastText: secondary.contrastText,
-  // },
+  default: {
+    lighter: secondary.lighter,
+    light: secondary.light,
+    main: secondary.main,
+    dark: secondary.dark,
+    darker: secondary.darker,
+    contrastText: secondary.contrastText,
+  },
   // preset1: {
   //   lighter: '#CAFDEB',
   //   light: '#61F4D9',
