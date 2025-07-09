@@ -1,13 +1,9 @@
- import type { ICountry } from "src/types/countries";
+import { getCountries } from 'src/providers/supabase/country-provider';
 
-// import { getCountries } from "src/providers/supabase/country-provider";
+// export const countries: ICountry[] = Array.from({ length: 10 }, (_, i) => ({
+//   country_id: i + 1,
+//   name: `Country ${i + 1}`,
+//   status: Math.random() > 0.1, // 90% activos
+// }));
 
-
-export const countries: ICountry[] = Array.from({ length: 10 }, (_, i) => ({
-  country_id: i + 1,
-  name: `Country ${i + 1}`,
-  status: Math.random() > 0.1, // 90% activos
-}));
-
-
-// export const countries = await getCountries();
+export const countries = await getCountries();

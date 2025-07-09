@@ -62,13 +62,17 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   const appConfig = await getAppConfig();
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      suppressHydrationWarning
+    >
       <body>
         <InitColorSchemeScript
           modeStorageKey={themeConfig.modeStorageKey}
           attribute={themeConfig.cssVariables.colorSchemeSelector}
           defaultMode={themeConfig.defaultMode}
         />
+        {/* <ReduxProvider store={store}> */}
         <I18nProvider lang={appConfig.i18nLang}>
           <AuthProvider>
             <SettingsProvider
@@ -92,6 +96,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
             </SettingsProvider>
           </AuthProvider>
         </I18nProvider>
+        {/* </ReduxProvider> */}
       </body>
     </html>
   );

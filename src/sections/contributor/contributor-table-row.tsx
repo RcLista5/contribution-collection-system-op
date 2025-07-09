@@ -9,10 +9,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 
 import { RouterLink } from 'src/routes/components';
 
-import { fCurrency } from 'src/utils/format-number';
 import { fTime, fDate } from 'src/utils/format-time';
-
-import { Label } from 'src/components/label';
 
 // ----------------------------------------------------------------------
 
@@ -20,24 +17,31 @@ type ParamsProps = {
   params: GridCellParams;
 };
 
-export function RenderCellPrice({ params }: ParamsProps) {
-  return fCurrency(params.row.price);
-}
+// export function RenderCellPrice({ params }: ParamsProps) {
+//   return fCurrency(params.row.price);
+// }
 
-export function RenderCellPublish({ params }: ParamsProps) {
-  return (
-    <Label variant="soft" color={params.row.publish === 'published' ? 'info' : 'default'}>
-      {params.row.publish}
-    </Label>
-  );
-}
+// export function RenderCellPublish({ params }: ParamsProps) {
+//   return (
+//     <Label
+//       variant="soft"
+//       color={params.row.publish === 'published' ? 'info' : 'default'}
+//     >
+//       {params.row.publish}
+//     </Label>
+//   );
+// }
 
 export function RenderCellCreatedAt({ params }: ParamsProps) {
+  console.log('params.row.create_at', params.row.created_at);
   return (
     <Box sx={{ gap: 0.5, display: 'flex', flexDirection: 'column' }}>
-      <span>{fDate(params.row.createdAt)}</span>
-      <Box component="span" sx={{ typography: 'caption', color: 'text.secondary' }}>
-        {fTime(params.row.createdAt)}
+      <span>{fDate(params.row.created_at)}</span>
+      <Box
+        component="span"
+        sx={{ typography: 'caption', color: 'text.secondary' }}
+      >
+        {fTime(params.row.created_at)}
       </Box>
     </Box>
   );
@@ -74,19 +78,23 @@ export function RenderCellContributor({ params, href }: ParamsProps & { href: st
       }}
     >
       <Avatar
-        alt={params.row.name}
-        src={params.row.coverUrl}
+        alt={params.row.first_name}
+        src={params.row.photo_url}
         variant="rounded"
         sx={{ width: 64, height: 64 }}
       />
 
       <ListItemText
         primary={
-          <Link component={RouterLink} href={href} color="inherit">
-            {params.row.name}
+          <Link
+            component={RouterLink}
+            href={href}
+            color="inherit"
+          >
+            {params.row.first_name} {params.row.last_name}
           </Link>
         }
-        secondary={params.row.category}
+        secondary={params.row.contributor_dni}
         slotProps={{
           primary: { noWrap: true },
           secondary: { sx: { color: 'text.disabled' } },
