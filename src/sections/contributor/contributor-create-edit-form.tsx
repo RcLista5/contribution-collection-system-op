@@ -19,6 +19,7 @@ import IconButton from '@mui/material/IconButton';
 import CardHeader from '@mui/material/CardHeader';
 import Typography from '@mui/material/Typography';
 
+import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
 import { fData } from 'src/utils/format-number';
@@ -36,7 +37,6 @@ const catalogs = await getCatalogByParents(['TIPO_APORTANTE']);
 
 const OPTIONS_TYPE_AFFILIATION =
   catalogs.find((item) => item.parent_activity_mnemonic == 'TIPO_APORTANTE')?.catalogs ?? [];
-console.info('OPTIONS_TYPE_AFFILIATION', OPTIONS_TYPE_AFFILIATION);
 export const ContributorCreateSchema = zod
   .object({
     contributor_id: zod.number().nullable(),
@@ -74,79 +74,12 @@ export const ContributorCreateSchema = zod
         message: 'Debe ser mayor de edad (mínimo 18 años)',
       }
     ),
-    //birth_date: schemaHelper.date({ message: { required: 'Fecha de nacimiento es requerida!' } }),
-    // birth_country_id: schemaHelper.nullableInput(
-    //   zod.number().min(1, { message: 'País de nacimiento es requerido!' }),
-    //   {
-    //     message: 'País de nacimiento es requerido!',
-    //   }
-    // ),
-    // birth_province_id: schemaHelper.nullableInput(
-    //   zod.number().min(1, { message: 'Cantón de nacimiento es requerido!' }),
-    //   {
-    //     message: 'Cantón de nacimiento es requerido!',
-    //   }
-    // ),
-    // birth_county_id: schemaHelper.nullableInput(
-    //   zod.number().min(1, { message: 'Provincia de nacimiento requerido!' }),
-    //   {
-    //     message: 'Provincia de nacimiento requerido!',
-    //   }
-    // ),
     residence_country_id: zod.number().gt(0, 'País de residencia requerido!'),
     residence_province_id: zod.number().optional(),
     residence_county_id: zod.number().optional(),
-    // País y ubicación de nacimiento
     birth_country_id: zod.number().gt(0, 'País de nacimiento requerido!'),
     birth_province_id: zod.number().optional(),
     birth_county_id: zod.number().optional(),
-    // residence_country_id: zod
-    //   .number({
-    //     required_error: 'El país de residencia es obligatorio',
-    //     invalid_type_error: 'El país de residencia es requerido!',
-    //   })
-    //   .refine((val) => val > 0, {
-    //     message: 'El país de residencia es requerido!',
-    //   }),
-
-    // residence_province_id: zod
-    //   .number({
-    //     required_error: 'La provincia es obligatoria',
-    //     invalid_type_error: 'Debe seleccionar una provincia válida',
-    //   })
-    //   .refine((val) => val > 0, {
-    //     message: 'Debe seleccionar una provincia válida',
-    //   })
-    //   .optional(), // Solo se requerirá si residence_country_id es Ecuador
-
-    // residence_county_id: zod
-    //   .number({
-    //     required_error: 'El cantón es obligatorio',
-    //     invalid_type_error: 'Debe seleccionar un cantón válido',
-    //   })
-    //   .refine((val) => val > 0, {
-    //     message: 'Debe seleccionar un cantón válido',
-    //   })
-    //   .optional(),
-    // residence_country_id: schemaHelper.nullableInput(
-    //   zod.number().min(1, { message: 'País de residencia es requerido!' }),
-    //   {
-    //     message: 'País de residencia es requerido!',
-    //   }
-    // ),
-
-    // residence_province_id: schemaHelper.nullableInput(
-    //   zod.number().min(1, { message: 'Provincia de residencia es requerido!' }),
-    //   {
-    //     message: 'Provincia de residencia es requerido!',
-    //   }
-    // ),
-    // residence_county_id: schemaHelper.nullableInput(
-    //   zod.number().min(1, { message: 'Cantón de residencia requerido!' }),
-    //   {
-    //     message: 'Cantón de residencia requerido!',
-    //   }
-    // ),
     first_name: zod.string().min(1, { message: 'Primer nombre requerido!' }),
     middle_name: zod.string().optional(),
     last_name: zod.string().min(1, { message: 'Primer apellido requerido!' }),
@@ -276,8 +209,8 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     handleSubmit,
     formState: { isSubmitting, errors },
   } = methods;
-  console.log('errors', errors);
   const values = watch();
+
   const selectedCountryResidence = countries.find(
     (c) => c.country_id === values.residence_country_id
   );
@@ -285,14 +218,6 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
 
   const selectedCountryBirth = countries.find((c) => c.country_id === values.birth_country_id);
   const isEcuadorBirth = selectedCountryBirth?.name === 'Ecuador';
-
-  // useEffect(() => {
-  //   methods.setValue('birth_province_id', null);
-  // }, [values.birth_country_id, methods]);
-
-  // useEffect(() => {
-  //   methods.setValue('birth_county_id', null);
-  // }, [values.birth_country_id, methods]);
 
   const onSubmit = handleSubmit(async (data) => {
     console.info('DATA0:');
@@ -303,15 +228,17 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
 
     updatedData.user_id = user_id; // Add user_id to the data
     try {
-      console.info('DATA1:', updatedData);
+      // console.info('DATA1:', data.);
       await createContributor(updatedData as IContributorItem);
       //await new Promise((resolve) => setTimeout(resolve, 500));
 
-      console.info('DATA1:');
-      //reset();
-      console.info('DATA1:');
-      toast.success(currentContributor ? 'Update success!' : 'Create success!');
-      //router.push(paths.dashboard.contributor.root);
+      reset();
+      toast.success(
+        currentContributor
+          ? 'Aportante actualizado exitosamente!'
+          : 'Aportante creado exitosamente!'
+      );
+      router.push(paths.dashboard.contributor.root);
       console.info('DATA', updatedData);
     } catch (error) {
       console.error(error);

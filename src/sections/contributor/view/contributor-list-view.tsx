@@ -5,8 +5,8 @@ import type {
   GridRowSelectionModel,
   GridColumnVisibilityModel,
 } from '@mui/x-data-grid';
-import type { IContributorTableFilters } from 'src/types/contributor';
-import type { IContributorDetails } from 'src/providers/supabase/contributor-provider';
+import type { IContributorDetails, IContributorTableFilters } from 'src/types/contributor';
+// import type { IContributorDetails } from 'src/providers/supabase/contributor-provider';
 
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
 import { useMemo, useState, useEffect, useCallback } from 'react';

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import type { IContributorItem } from 'src/types/contributor';
+import type { RootState } from 'src/store';
+
+import { useSelector } from 'react-redux';
 
 import { CONFIG } from 'src/global-config';
-import axios, { endpoints } from 'src/lib/axios';
-import { getContributor } from 'src/actions/contributor-ssr';
 
 import { ContributorEditView } from 'src/sections/contributor/view';
 
@@ -15,10 +15,11 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-export default async function Page({ params }: Props) {
-  const { id } = await params;
-
-  const { contributor } = await getContributor(id);
+export default function Page({ params }: Props) {
+  const contributor = useSelector((state: RootState) => state.contributor.contributorData);
+  // const { id } = await params;
+  // console.log('params:', params);
+  // const { contributor } = await getContributor(id);
 
   return <ContributorEditView contributor={contributor} />;
 }
@@ -36,15 +37,15 @@ export default async function Page({ params }: Props) {
  *
  * NOTE: Remove all "generateStaticParams()" functions if not using static exports.
  */
-export async function generateStaticParams() {
-  console.log("res1-->:", endpoints.contributor.list)
-  const res = await axios.get(endpoints.contributor.list);
-  console.log("res1:", res)
-  const data: IContributorItem[] = CONFIG.isStaticExport
-    ? res.data.products
-    : res.data.products.slice(0, 1);
+// export async function generateStaticParams() {
+//   console.log('res1-->:', endpoints.contributor.list);
+//   const res = await axios.get(endpoints.contributor.list);
+//   console.log('res1:', res);
+//   const data: IContributorItem[] = CONFIG.isStaticExport
+//     ? res.data.products
+//     : res.data.products.slice(0, 1);
 
-  return data.map((contributor) => ({
-    id: contributor.id,
-  }));
-}
+//   return data.map((contributor) => ({
+//     id: contributor.id,
+//   }));
+// }
