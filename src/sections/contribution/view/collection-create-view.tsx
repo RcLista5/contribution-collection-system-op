@@ -13,11 +13,11 @@ export function CollectionCreateView() {
   return (
     <DashboardContent >
       <CustomBreadcrumbs
-        heading="Create a new collection"
+        heading="Crear aporte"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Collection', href: paths.dashboard.carnetization.root },
-          { name: 'Create' },
+          { name: 'Aportes', href: paths.dashboard.carnetization.root },
+          { name: 'Crear' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
