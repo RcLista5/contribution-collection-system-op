@@ -1,15 +1,37 @@
 // ----------------------------------------------------------------------
 
+// import { kebabCase } from "es-toolkit";
+
+// import { _id, _postTitles } from "src/_mock";
+
+// const MOCK_ID = _id[1];
+//const MOCK_TITLE = 'a';//_postTitles[2];
+const MOCK_ID = 'e99f09a7-dd88-49d5-b1c8-1daf80c2d7b1';
+
 const ROOTS = {
   AUTH: '/auth',
   DASHBOARD: '/dashboard',
+  DASHBOARD_ADMIN: '/dashboard/admin',
 };
 
 // ----------------------------------------------------------------------
 
 export const paths = {
   faqs: '/faqs',
-  minimalStore: 'https://mui.com/store/items/minimal-dashboard/',
+  splenderCode: 'https://www.splendercode.com/',
+  product: {
+    root: `/product`,
+    checkout: `/product/checkout`,
+    details: (id: string) => `/product/${id}`,
+    demo: { details: `/product/${MOCK_ID}` },
+  },
+  contributor: {
+    root: `/contributor`,
+    checkout: `/contributor/checkout`,
+    details: (id: string) => `/contributor/${id}`,
+    demo: { details: `/contributor/${MOCK_ID}` },
+  },
+
   // AUTH
   auth: {
     amplify: {
@@ -43,12 +65,32 @@ export const paths = {
   // DASHBOARD
   dashboard: {
     root: ROOTS.DASHBOARD,
-    two: `${ROOTS.DASHBOARD}/two`,
-    three: `${ROOTS.DASHBOARD}/three`,
-    group: {
-      root: `${ROOTS.DASHBOARD}/group`,
-      five: `${ROOTS.DASHBOARD}/group/five`,
-      six: `${ROOTS.DASHBOARD}/group/six`,
+    account: `${ROOTS.DASHBOARD}/account`,
+    principal: `${ROOTS.DASHBOARD}/principal`,
+    users: {
+      root: `${ROOTS.DASHBOARD_ADMIN}/users`,
+      new: `${ROOTS.DASHBOARD_ADMIN}/users/new`,
+      edit: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/users/${id}/edit`,
+    },
+    contribution: {
+      root: `${ROOTS.DASHBOARD_ADMIN}/contribution`,
+      new: `${ROOTS.DASHBOARD_ADMIN}/contribution/new`,
+      edit: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contribution/${id}/edit`,
+    },
+    carnetization: {
+      root: `${ROOTS.DASHBOARD_ADMIN}/carnetization`,
+      new: `${ROOTS.DASHBOARD_ADMIN}/carnetization/new`,
+      edit: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/carnetization/${id}/edit`,
+    },
+    contributor: {
+      root: `${ROOTS.DASHBOARD_ADMIN}/contributor`,
+      new: `${ROOTS.DASHBOARD_ADMIN}/contributor/new`,
+      details: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contributor/${id}`,
+      edit: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contributor/${id}/edit`,
+      demo: {
+        details: `${ROOTS.DASHBOARD_ADMIN}/contributor/${MOCK_ID}`,
+        edit: `${ROOTS.DASHBOARD_ADMIN}/contributor/${MOCK_ID}/edit`,
+      },
     },
   },
 };

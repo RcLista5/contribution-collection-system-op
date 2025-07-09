@@ -31,7 +31,7 @@ export type ConfigValue = {
 };
 
 // ----------------------------------------------------------------------
-
+console.log('URL:', process.env.NEXT_PUBLIC_SUPABASE_URL);
 export const CONFIG: ConfigValue = {
   appName: 'Minimal UI',
   appVersion: packageJson.version,
@@ -43,7 +43,7 @@ export const CONFIG: ConfigValue = {
    * @method jwt | amplify | firebase | supabase | auth0
    */
   auth: {
-    method: 'jwt',
+    method: 'supabase',
     skip: false,
     redirectPath: paths.dashboard.root,
   },

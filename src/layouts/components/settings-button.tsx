@@ -20,14 +20,13 @@ export function SettingsButton({ sx, ...other }: IconButtonProps) {
       whileTap={varTap(0.96)}
       whileHover={varHover(1.04)}
       transition={transitionTap()}
-      aria-label="Settings button"
+      aria-label="Configuración de la aplicación"
       onClick={settings.onToggleDrawer}
       sx={[{ p: 0, width: 40, height: 40 }, ...(Array.isArray(sx) ? sx : [sx])]}
       {...other}
     >
       <Badge color="error" variant="dot" invisible={!settings.canReset}>
         <SvgIcon>
-          {/** https://icon-sets.iconify.design/solar/settings-bold-duotone/ */}
           <m.path
             fill="currentColor"
             fillRule="evenodd"

@@ -1,0 +1,325 @@
+'use client';
+
+import type {
+  GridColDef,
+  GridRowSelectionModel,
+  GridColumnVisibilityModel,
+} from '@mui/x-data-grid';
+import type { IContributorItem, IContributorTableFilters } from 'src/types/contributor';
+
+import { useBoolean, useSetState } from 'minimal-shared/hooks';
+import { useMemo, useState, useEffect, useCallback } from 'react';
+
+import Card from '@mui/material/Card';
+import Button from '@mui/material/Button';
+import { useTheme } from '@mui/material/styles';
+import { DataGrid, gridClasses } from '@mui/x-data-grid';
+
+import { paths } from 'src/routes/paths';
+import { RouterLink } from 'src/routes/components';
+
+import { PRODUCT_STOCK_OPTIONS } from 'src/_mock';
+import { DashboardContent } from 'src/layouts/dashboard';
+import { useGetContributors } from 'src/actions/contributor';
+
+import { toast } from 'src/components/snackbar';
+import { Iconify } from 'src/components/iconify';
+import { EmptyContent } from 'src/components/empty-content';
+import { ConfirmDialog } from 'src/components/custom-dialog';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
+
+// import { ContributorTableToolbar } from '../contributor-table-toolbar';
+import {
+  RenderCellStock,
+  RenderCellPrice,
+  RenderCellPublish,
+  RenderCellCreatedAt,
+  RenderCellContributor,
+} from '../contributor-table-row';
+
+// ----------------------------------------------------------------------
+
+const PUBLISH_OPTIONS = [
+  { value: 'published', label: 'Published' },
+  { value: 'draft', label: 'Draft' },
+];
+
+const HIDE_COLUMNS = { category: false };
+const HIDE_COLUMNS_TOGGLABLE = ['category', 'actions'];
+
+// ----------------------------------------------------------------------
+
+export function ContributorListView() {
+  const confirmDialog = useBoolean();
+  const toolbarOptions = useToolbarSettings();
+  const { contributors, contributorsLoading } = useGetContributors();
+  console.log("contributor",contributors)
+  const [tableData, setTableData] = useState<IContributorItem[]>(contributors);
+  const [selectedRows, setSelectedRows] = useState<GridRowSelectionModel>({
+    type: 'include',
+    ids: new Set(),
+  });
+
+  const filters = useSetState<IContributorTableFilters>({
+    first_name: [],
+    last_name: [],
+  });
+
+  const [columnVisibilityModel, setColumnVisibilityModel] =
+    useState<GridColumnVisibilityModel>(HIDE_COLUMNS);
+
+  useEffect(() => {
+    setTableData(contributors);
+  }, [contributors]);
+
+  // const canReset = filters.state.publish.length > 0 || filters.state.stock.length > 0;
+
+  const dataFiltered = applyFilter({
+    inputData: tableData,
+    filters: filters.state,
+  });
+
+  const handleDeleteRow = useCallback((id: number) => {
+    setTableData((prev) => prev.filter((row) => row.contributor_id !== id));
+    toast.success('Delete success!');
+  }, []);
+
+  const handleDeleteRows = useCallback(() => {
+    setTableData((prev) => prev.filter((row) => !selectedRows.ids.has(row.contributor_id)));
+    toast.success('Delete success!');
+  }, [selectedRows.ids]);
+
+  const columns = useGetColumns({ onDeleteRow: handleDeleteRow });
+
+  const renderConfirmDialog = () => (
+    <ConfirmDialog
+      open={confirmDialog.value}
+      onClose={confirmDialog.onFalse}
+      title="Delete"
+      content={
+        <>
+          Are you sure want to delete <strong> {selectedRows.ids.size} </strong> items?
+        </>
+      }
+      action={
+        <Button
+          variant="contained"
+          color="error"
+          onClick={() => {
+            handleDeleteRows();
+            confirmDialog.onFalse();
+          }}
+        >
+          Delete
+        </Button>
+      }
+    />
+  );
+
+  return (
+    <>
+      <DashboardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+        <CustomBreadcrumbs
+          heading="List"
+          links={[
+            { name: 'Dashboard', href: paths.dashboard.root },
+            { name: 'Contributor', href: paths.dashboard.contributor.root },
+            { name: 'List' },
+          ]}
+          action={
+            <Button
+              component={RouterLink}
+              href={paths.dashboard.contributor.new}
+              variant="contained"
+              startIcon={<Iconify icon="mingcute:add-line" />}
+            >
+              Add contributor
+            </Button>
+          }
+          sx={{ mb: { xs: 3, md: 5 } }}
+        />
+
+        <Card
+          sx={{
+            minHeight: 640,
+            flexGrow: { md: 1 },
+            display: { md: 'flex' },
+            height: { xs: 800, md: '1px' },
+            flexDirection: { md: 'column' },
+          }}
+        >
+          <DataGrid
+            {...toolbarOptions.settings}
+            checkboxSelection
+            disableRowSelectionOnClick
+            rows={dataFiltered}
+            columns={columns}
+            getRowId={(row) => row.contributor_id}
+            loading={contributorsLoading}
+            getRowHeight={() => 'auto'}
+            pageSizeOptions={[5, 10, 20, { value: -1, label: 'All' }]}
+            initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
+            columnVisibilityModel={columnVisibilityModel}
+            onColumnVisibilityModelChange={(newModel) => setColumnVisibilityModel(newModel)}
+            onRowSelectionModelChange={(newSelectionModel) => setSelectedRows(newSelectionModel)}
+            slots={{
+              noRowsOverlay: () => <EmptyContent />,
+              noResultsOverlay: () => <EmptyContent title="No results found" />,
+              // toolbar: () => (
+              //   <ContributorTableToolbar
+              //     filters={filters}
+              //     canReset={canReset}
+              //     filteredResults={dataFiltered.length}
+              //     selectedRowCount={selectedRows.ids.size}
+              //     onOpenConfirmDeleteRows={confirmDialog.onTrue}
+              //     options={{ stocks: PRODUCT_STOCK_OPTIONS, publishs: PUBLISH_OPTIONS }}
+              //     /********/
+              //     settings={toolbarOptions.settings}
+              //     onChangeSettings={toolbarOptions.onChangeSettings}
+              //   />
+              // ),
+            }}
+            slotProps={{
+              columnsManagement: {
+                getTogglableColumns: () =>
+                  columns
+                    .filter((col) => !HIDE_COLUMNS_TOGGLABLE.includes(col.field))
+                    .map((col) => col.field),
+              },
+            }}
+            sx={{
+              [`& .${gridClasses.cell}`]: {
+                display: 'flex',
+                alignItems: 'center',
+              },
+            }}
+          />
+        </Card>
+      </DashboardContent>
+
+      {renderConfirmDialog()}
+    </>
+  );
+}
+
+// ----------------------------------------------------------------------
+
+type UseGetColumnsProps = {
+  onDeleteRow: (id: number) => void;
+};
+
+const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
+  const theme = useTheme();
+
+  const columns: GridColDef[] = useMemo(
+    () => [
+      {
+        field: 'contributor_type_id',
+        headerName: 'Category',
+        filterable: false,
+      },
+      {
+        field: 'first_name',
+        headerName: 'Contributor',
+        flex: 1,
+        minWidth: 360,
+        hideable: false,
+        renderCell: (params) => (
+          <RenderCellContributor
+            params={params}
+            href={paths.dashboard.contributor.details(params.row.id)}
+          />
+        ),
+      },
+      {
+        field: 'affiliation_year',
+        headerName: 'Create at',
+        width: 160,
+        renderCell: (params) => <RenderCellCreatedAt params={params} />,
+      },
+      // {
+      //   field: 'inventoryType',
+      //   headerName: 'Stock',
+      //   width: 160,
+      //   type: 'singleSelect',
+      //   filterable: false,
+      //   valueOptions: PRODUCT_STOCK_OPTIONS,
+      //   renderCell: (params) => <RenderCellStock params={params} />,
+      // },
+      // {
+      //   field: 'price',
+      //   headerName: 'Price',
+      //   width: 120,
+      //   editable: true,
+      //   renderCell: (params) => <RenderCellPrice params={params} />,
+      // },
+      // {
+      //   field: 'publish',
+      //   headerName: 'Publish',
+      //   width: 120,
+      //   type: 'singleSelect',
+      //   editable: true,
+      //   filterable: false,
+      //   valueOptions: PUBLISH_OPTIONS,
+      //   renderCell: (params) => <RenderCellPublish params={params} />,
+      // },
+      {
+        type: 'actions',
+        field: 'actions',
+        headerName: ' ',
+        width: 64,
+        align: 'right',
+        headerAlign: 'right',
+        sortable: false,
+        filterable: false,
+        disableColumnMenu: true,
+        getActions: (params) => [
+          <CustomGridActionsCellItem
+            showInMenu
+            label="View"
+            icon={<Iconify icon="solar:eye-bold" />}
+            href={paths.dashboard.contributor.details(params.row.id)}
+          />,
+          <CustomGridActionsCellItem
+            showInMenu
+            label="Edit"
+            icon={<Iconify icon="solar:pen-bold" />}
+            href={paths.dashboard.contributor.edit(params.row.id)}
+          />,
+          <CustomGridActionsCellItem
+            showInMenu
+            label="Delete"
+            icon={<Iconify icon="solar:trash-bin-trash-bold" />}
+            onClick={() => onDeleteRow(params.row.id)}
+            style={{ color: theme.vars.palette.error.main }}
+          />,
+        ],
+      },
+    ],
+    [onDeleteRow, theme.vars.palette.error.main]
+  );
+
+  return columns;
+};
+
+// ----------------------------------------------------------------------
+
+type ApplyFilterProps = {
+  inputData: IContributorItem[];
+  filters: IContributorTableFilters;
+};
+
+function applyFilter({ inputData, filters }: ApplyFilterProps) {
+  const { first_name, last_name } = filters;
+
+  if (first_name.length) {
+    inputData = inputData.filter((contributor) => first_name.includes(contributor.first_name));
+  }
+
+  if (last_name.length) {
+    inputData = inputData.filter((contributor) => last_name.includes(contributor.last_name));
+  }
+
+  return inputData;
+}

@@ -5,23 +5,21 @@ import { Iconify } from 'src/components/iconify';
 // ----------------------------------------------------------------------
 
 export const _account: AccountDrawerProps['data'] = [
-  { label: 'Home', href: '/', icon: <Iconify icon="solar:home-angle-bold-duotone" /> },
+  { label: 'Inicio', href: '/dashboard', icon: <Iconify icon="solar:home-angle-bold-duotone" /> },
   {
-    label: 'Profile',
-    href: '#',
+    label: 'Cuenta',
+    href: '/dashboard/admin/account',
     icon: <Iconify icon="custom:profile-duotone" />,
   },
   {
-    label: 'Projects',
-    href: '#',
+    label: 'Carnetización',
+    href: '/dashboard/admin/carnetization',
     icon: <Iconify icon="solar:notes-bold-duotone" />,
-    info: '3',
   },
   {
-    label: 'Subscription',
-    href: '#',
-    icon: <Iconify icon="custom:invoice-duotone" />,
+    label: 'Aportantes',
+    href: '/dashboard/admin/contributor',
+    icon: <Iconify icon="solar:user-plus-bold" />,
   },
-  { label: 'Security', href: '#', icon: <Iconify icon="solar:shield-keyhole-bold-duotone" /> },
-  { label: 'Account settings', href: '#', icon: <Iconify icon="solar:settings-bold-duotone" /> },
+  { label: 'Aportes', href: '/dashboard/admin/contribution', icon: <Iconify icon="solar:wad-of-money-bold" /> },
 ];

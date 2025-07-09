@@ -67,7 +67,7 @@ export const schemaHelper = {
       if (val === null || val === undefined) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
-          message: options?.message ?? 'Field is required!',
+          message: options?.message ?? 'Campo requerido!',
         });
         return val;
       }
@@ -79,7 +79,7 @@ export const schemaHelper = {
    */
   boolean: (props?: { message: string }) =>
     zod.boolean().refine((val) => val, {
-      message: props?.message ?? 'Field is required!',
+      message: props?.message ?? 'Campo requerido!',
     }),
   /**
    * Slider
@@ -90,7 +90,7 @@ export const schemaHelper = {
       .number()
       .array()
       .refine((data) => data[0] >= props?.min && data[1] <= props?.max, {
-        message: props.message ?? `Range must be between ${props?.min} and ${props?.max}`,
+        message: props.message ?? `El valor debe estar entre ${props?.min} y ${props?.max}`,
       }),
   /**
    * File
@@ -109,6 +109,7 @@ export const schemaHelper = {
       }
 
       return data;
+
     }),
   /**
    * Files
@@ -117,7 +118,7 @@ export const schemaHelper = {
   files: (props?: { message: string; minFiles?: number }) =>
     zod.array(zod.custom<File | string>()).transform((data, ctx) => {
       const minFiles = props?.minFiles ?? 2;
-
+      console.log("a")
       if (!data.length) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,

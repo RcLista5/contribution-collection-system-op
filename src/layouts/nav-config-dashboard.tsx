@@ -1,46 +1,25 @@
 import type { NavSectionProps } from 'src/components/nav-section';
 
+import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
+import PeopleRoundedIcon from '@mui/icons-material/PeopleRounded';
+import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
+import PriceCheckRoundedIcon from '@mui/icons-material/PriceCheckRounded';
+import AccountBoxRoundedIcon from '@mui/icons-material/AccountBoxRounded';
+import ContactEmergencyRoundedIcon from '@mui/icons-material/ContactEmergencyRounded';
+
 import { paths } from 'src/routes/paths';
 
 import { CONFIG } from 'src/global-config';
 
-import { Label } from 'src/components/label';
 import { SvgColor } from 'src/components/svg-color';
 
-// ----------------------------------------------------------------------
-
-const icon = (name: string) => (
-  <SvgColor src={`${CONFIG.assetsDir}/assets/icons/navbar/${name}.svg`} />
-);
-
 const ICONS = {
-  job: icon('ic-job'),
-  blog: icon('ic-blog'),
-  chat: icon('ic-chat'),
-  mail: icon('ic-mail'),
-  user: icon('ic-user'),
-  file: icon('ic-file'),
-  lock: icon('ic-lock'),
-  tour: icon('ic-tour'),
-  order: icon('ic-order'),
-  label: icon('ic-label'),
-  blank: icon('ic-blank'),
-  kanban: icon('ic-kanban'),
-  folder: icon('ic-folder'),
-  course: icon('ic-course'),
-  params: icon('ic-params'),
-  banking: icon('ic-banking'),
-  booking: icon('ic-booking'),
-  invoice: icon('ic-invoice'),
-  product: icon('ic-product'),
-  calendar: icon('ic-calendar'),
-  disabled: icon('ic-disabled'),
-  external: icon('ic-external'),
-  subpaths: icon('ic-subpaths'),
-  menuItem: icon('ic-menu-item'),
-  ecommerce: icon('ic-ecommerce'),
-  analytics: icon('ic-analytics'),
-  dashboard: icon('ic-dashboard'),
+  carnet: <ContactEmergencyRoundedIcon />,
+  contributor: <PersonAddRoundedIcon />,
+  contribution: <PriceCheckRoundedIcon />,
+  principal: <HomeRoundedIcon />,
+  account: <AccountBoxRoundedIcon />,
+  users: <PeopleRoundedIcon />,
 };
 
 // ----------------------------------------------------------------------
@@ -50,32 +29,66 @@ export const navData: NavSectionProps['data'] = [
    * Overview
    */
   {
-    subheader: 'Overview',
+    subheader: 'Principal',
     items: [
-      {
-        title: 'One',
-        path: paths.dashboard.root,
-        icon: ICONS.dashboard,
-        info: <Label>v{CONFIG.appVersion}</Label>,
-      },
-      { title: 'Two', path: paths.dashboard.two, icon: ICONS.ecommerce },
-      { title: 'Three', path: paths.dashboard.three, icon: ICONS.analytics },
+      // {
+      //   title: 'Panel Principal',
+      //   path: paths.dashboard.root,
+      //   icon: ICONS.principal,
+      //   info: <Label>v{CONFIG.appVersion}</Label>,
+      // },
+      { title: 'Inicio', path: paths.dashboard.principal, icon: ICONS.principal },
+      { title: 'Cuenta', path: paths.dashboard.account, icon: ICONS.account },
     ],
   },
   /**
    * Management
    */
   {
-    subheader: 'Management',
+    subheader: 'Administración',
     items: [
       {
-        title: 'Group',
-        path: paths.dashboard.group.root,
-        icon: ICONS.user,
+        title: 'Usuarios',
+        path: paths.dashboard.users.root,
+        icon: ICONS.users,
         children: [
-          { title: 'Four', path: paths.dashboard.group.root },
-          { title: 'Five', path: paths.dashboard.group.five },
-          { title: 'Six', path: paths.dashboard.group.six },
+          { title: 'Listar', path: paths.dashboard.users.root },
+          // { title: 'Detalles', path: paths.dashboard.users.demo.details },
+          { title: 'Crear', path: paths.dashboard.users.new },
+          // { title: 'Editar', path: paths.dashboard.product.demo.edit },
+        ],
+      },
+       {
+        title: 'Carnetización',
+        path: paths.dashboard.carnetization.root,
+        icon: ICONS.carnet,
+        children: [
+          { title: 'Listar', path: paths.dashboard.carnetization.root },
+          // { title: 'Detalles', path: paths.dashboard.carnetization.demo.details },
+          { title: 'Crear', path: paths.dashboard.carnetization.new },
+          // { title: 'Editar', path: paths.dashboard.product.demo.edit },
+        ],
+      },
+       {
+        title: 'Aportantes',
+        path: paths.dashboard.contributor.root,
+        icon: ICONS.contributor,
+        children: [
+          { title: 'Listar', path: paths.dashboard.contributor.root },
+          // { title: 'Detalles', path: paths.dashboard.contributor.demo.details },
+          { title: 'Create', path: paths.dashboard.contributor.new },
+          // { title: 'Edit', path: paths.dashboard.contributor.demo.edit },
+        ],
+      },
+      {
+        title: 'Aportes',
+        path: paths.dashboard.contribution.root,
+        icon: ICONS.contribution,
+        children: [
+          { title: 'Listar', path: paths.dashboard.contribution.root },
+          // { title: 'Detalles', path: paths.dashboard.contribution.demo.details },
+          { title: 'Crear', path: paths.dashboard.contribution.new },
+          // { title: 'Editar', path: paths.dashboard.contributor.demo.edit },
         ],
       },
     ],
