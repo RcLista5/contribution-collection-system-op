@@ -12,13 +12,13 @@ import { I18nProvider, LocalizationProvider } from 'src/locales';
 import { themeConfig, ThemeProvider, primary as primaryColor } from 'src/theme';
 
 import { ProgressBar } from 'src/components/progress-bar';
-import { MotionLazy } from 'src/components/animate/motion-lazy';
 import { detectSettings } from 'src/components/settings/server';
+import { MotionLazy } from 'src/components/animate/motion-lazy';
+import { ClientProviders } from 'src/components/client-providers';
 import { SettingsDrawer, defaultSettings, SettingsProvider } from 'src/components/settings';
 
 import { AuthProvider } from 'src/auth/context/supabase';
 
-// ----------------------------------------------------------------------
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -67,13 +67,13 @@ export default async function RootLayout({ children }: RootLayoutProps) {
       lang="en"
       suppressHydrationWarning
     >
-      <body>
+       <body>
         <InitColorSchemeScript
           modeStorageKey={themeConfig.modeStorageKey}
           attribute={themeConfig.cssVariables.colorSchemeSelector}
           defaultMode={themeConfig.defaultMode}
         />
-        {/* <ReduxProvider store={store}> */}
+
         <I18nProvider lang={appConfig.i18nLang}>
           <ReduxProvider>
             <AuthProvider>
@@ -90,7 +90,9 @@ export default async function RootLayout({ children }: RootLayoutProps) {
                       <MotionLazy>
                         <ProgressBar />
                         <SettingsDrawer defaultSettings={defaultSettings} />
-                        {children}
+                          <ClientProviders>
+                            {children}
+                          </ClientProviders>
                       </MotionLazy>
                     </ThemeProvider>
                   </AppRouterCacheProvider>
@@ -99,7 +101,6 @@ export default async function RootLayout({ children }: RootLayoutProps) {
             </AuthProvider>
           </ReduxProvider>
         </I18nProvider>
-        {/* </ReduxProvider> */}
       </body>
     </html>
   );

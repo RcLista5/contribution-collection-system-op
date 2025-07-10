@@ -1,10 +1,11 @@
+import type { ICatalogs } from 'src/types/catalog';
 import type { ICollectionItem } from 'src/types/collection';
 
-import { z as zod } from 'zod';
-import { useForm, Controller } from 'react-hook-form';
-import {  useState, useEffect } from 'react';
 import dayjs from 'dayjs';
+import { z as zod } from 'zod';
+import { useState, useEffect } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import Box from '@mui/material/Box';
@@ -16,19 +17,20 @@ import Divider from '@mui/material/Divider';
 import MenuItem from '@mui/material/MenuItem';
 import Collapse from '@mui/material/Collapse';
 import { InputAdornment } from '@mui/material';
-import IconButton from '@mui/material/IconButton';
 import CardHeader from '@mui/material/CardHeader';
 
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
+import { useCollections, useCreateCollection, use } from 'src/hooks/use-collections';
+
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
-import { ContributorsAutocomplete } from './contributor-autocomplete';
 import { toast } from 'src/components/snackbar';
-import { Iconify } from 'src/components/iconify';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
-import { ICatalogItem, ICatalogs } from 'src/types/catalog';
+
+import { ContributorsAutocomplete } from './contributor-autocomplete';
+
 
 const OPTIONS_CONTRIBUTOR = [
   { id: 1, name: 'Myriam Rojas' },
@@ -41,12 +43,12 @@ export type CollectionCreateSchemaType = zod.infer<typeof CollectionCreateSchema
 
 export const CollectionCreateSchema = zod.object({
   collection_id: zod.number().nullable(),
-contributor_id: zod
-  .number({
-    required_error: 'Aportante requerido!',
-    invalid_type_error: 'Aportante inválido!',
-  })
-  .min(1, { message: 'Aportante requerido!' }),
+  contributor_id: zod
+    .number({
+      required_error: 'Aportante requerido!',
+      invalid_type_error: 'Aportante inválido!',
+    })
+    .min(1, { message: 'Aportante requerido!' }),
   collection_date: schemaHelper.date({
     message: { required: 'Fecha de recaudo requerida!' },
   }),
@@ -59,35 +61,35 @@ contributor_id: zod
   deposit_number: zod.string().min(1, { message: 'Número de depósito requerido!' }),
   //reference_crca: zod.string().min(6, { message: 'Número de CRCA requerido!' }),
   reference_crca: zod.string()
-  .transform((value) =>  value.replace(/_/g, ''))
- .superRefine((value, ctx) => {
-    if (value.length === 5) {
-      ctx.addIssue({
-        code: zod.ZodIssueCode.custom,
-        message: "Referencia CRCA requerido!",
-      });
-    } else if (value.length !== 9) {
-      ctx.addIssue({
-        code: zod.ZodIssueCode.custom,
-        message: "Referencia CRCA inválido!",
-      });
-    }
-  }),
-    reference_cing: zod.string()
-  .transform((value) =>  value.replace(/_/g, ''))
- .superRefine((value, ctx) => {
-    if (value.length === 5) {
-      ctx.addIssue({
-        code: zod.ZodIssueCode.custom,
-        message: "Referencia CING requerido!",
-      });
-    } else if (value.length !== 9) {
-      ctx.addIssue({
-        code: zod.ZodIssueCode.custom,
-        message: "Referencia CING inválido!",
-      });
-    }
-  }),
+    .transform((value) => value.replace(/_/g, ''))
+    .superRefine((value, ctx) => {
+      if (value.length === 5) {
+        ctx.addIssue({
+          code: zod.ZodIssueCode.custom,
+          message: "Referencia CRCA requerido!",
+        });
+      } else if (value.length !== 9) {
+        ctx.addIssue({
+          code: zod.ZodIssueCode.custom,
+          message: "Referencia CRCA inválido!",
+        });
+      }
+    }),
+  reference_cing: zod.string()
+    .transform((value) => value.replace(/_/g, ''))
+    .superRefine((value, ctx) => {
+      if (value.length === 5) {
+        ctx.addIssue({
+          code: zod.ZodIssueCode.custom,
+          message: "Referencia CING requerido!",
+        });
+      } else if (value.length !== 9) {
+        ctx.addIssue({
+          code: zod.ZodIssueCode.custom,
+          message: "Referencia CING inválido!",
+        });
+      }
+    }),
   // reference_cing: zod.string().min(1, { message: 'Número de CING requerido!' }),
   contribution_amount: schemaHelper.nullableInput(
     zod.number().min(0.01, { message: 'Valor del aporte requerido!' }),
@@ -129,6 +131,10 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
 
   const openCollection = useBoolean(true);
 
+  const { data: collections, isLoading } = useCollections();
+
+  const createMutation = useCreateCollection();
+
   const [catalogs, setCatalogs] = useState<ICatalogs[]>([]);
   const [loadingCatalogs, setLoadingCatalogs] = useState(true);
 
@@ -139,12 +145,12 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
     });
   }, []);
 
-  const OPTIONS_CONTRIBUTOR_TYPES = catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic =='TIPO_APORTE')?.catalogs ?? [];
-  const OPTIONS_ECONOMIC_ACTIVITIES = catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic =='ACTIVIDAD_ECONOMICA')?.catalogs ?? [];
-  const OPTIONS_INSTITUTIONS = catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic =='EMPRESA_INSTITUCION')?.catalogs ?? [];
-  const OPTIONS_ROLES = catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic =='CARGOS')?.catalogs ?? [];
+  const OPTIONS_CONTRIBUTOR_TYPES = catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'TIPO_APORTE')?.catalogs ?? [];
+  const OPTIONS_ECONOMIC_ACTIVITIES = catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'ACTIVIDAD_ECONOMICA')?.catalogs ?? [];
+  const OPTIONS_INSTITUTIONS = catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'EMPRESA_INSTITUCION')?.catalogs ?? [];
+  const OPTIONS_ROLES = catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'CARGOS')?.catalogs ?? [];
 
-  console.log("catalog",catalogs, OPTIONS_CONTRIBUTOR_TYPES);
+  console.log("catalog", catalogs, OPTIONS_CONTRIBUTOR_TYPES);
 
   const defaultValues: CollectionCreateSchemaType = {
     collection_id: null,
@@ -177,12 +183,14 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   const values = watch();
 
   const onSubmit = handleSubmit(async (data) => {
+    console.info('updatedData:', data);
+
     const updatedData = {
       ...data,
     };
+    console.info('updatedData:', updatedData);
 
     try {
-      console.info('DATA1:');
       await new Promise((resolve) => setTimeout(resolve, 500));
       console.info('DATA1:');
       reset();
@@ -195,107 +203,105 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
     }
   });
 
-  const renderCollection = () => {
-    return (
-      <Card>
-        <CardHeader
-          title="Datos del aporte"
-          sx={{ mb: 3 }} />
+  const renderCollection = () => (
+    <Card>
+      <CardHeader
+        title="Datos del aporte"
+        sx={{ mb: 3 }} />
 
-        <Collapse in={openCollection.value}>
-          <Divider />
-          <Card sx={{ p: 3 }}>
-            <Grid container spacing={2}>
-              <Grid size={{ xs: 12, md: 12 }}>
-                <Box
-                  sx={{
-                    rowGap: 2,
-                    columnGap: 2,
-                    display: 'grid',
-                    gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
-                  }}
-                >
-                 <Controller
-  name="contributor_id"
-  control={methods.control}
-  render={({ field }) => (
-    <ContributorsAutocomplete
-      contributors={OPTIONS_CONTRIBUTOR}
-      onSelect={(contributor) => field.onChange(contributor.id)}
-    />
-  )}
-/>
-                  <Field.DatePicker
-                    name="collection_date"
-                    maxDate={dayjs()}
-                    format="DD/MM/YYYY" />
-                  <Field.Select name="payment_type_id" label="Tipo de pago">
-                    <Divider sx={{ borderStyle: 'dashed' }} />
-                    {OPTIONS_PAYMENT_TYPES.map((option) => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.name}
-                      </MenuItem>
-                    ))}
-                  </Field.Select>
-                  <Field.InputMask name="reference_crca" label="Referencia CRCA" mask="CRCA-0000" />
-                  <Field.InputMask name="reference_cing" label="Referencia CING" mask="CING-0000" />
-                  <Field.Text
-                    name="contribution_amount"
-                    label="Valor del aporte"
-                    placeholder="0.00"
-                    type="number"
-                    slotProps={{
-                      inputLabel: { shrink: true },
-                      input: {
-                        startAdornment: (
-                          <InputAdornment position="start" sx={{ mr: 0.75 }}>
-                            <Box component="span" sx={{ color: 'text.disabled' }}>
-                              $
-                            </Box>
-                          </InputAdornment>
-                        ),
-                      },
-                    }} />
-                  <Field.Select name="contribution_type_id" label="Tipo de aporte">
-                    <Divider sx={{ borderStyle: 'dashed' }} />
-                    {OPTIONS_CONTRIBUTOR_TYPES.map((option) => (
-                      <MenuItem key={option.catalog_id} value={option.catalog_id}>
-                        {option.activity_name}
-                      </MenuItem>
-                    ))}
-                  </Field.Select>
-                  <Field.Select name="economic_activity_id" label="Actividad económica">
-                    <Divider sx={{ borderStyle: 'dashed' }} />
-                    {OPTIONS_ECONOMIC_ACTIVITIES.map((option) => (
-                      <MenuItem key={option.catalog_id} value={option.catalog_id}>
-                        {option.activity_name}
-                      </MenuItem>
-                    ))}
-                  </Field.Select>
-                  <Field.Select name="institution_id" label="Institución">
-                    <Divider sx={{ borderStyle: 'dashed' }} />
-                    {OPTIONS_INSTITUTIONS.map((option) => (
-                      <MenuItem key={option.catalog_id} value={option.catalog_id}>
-                        {option.activity_name}
-                      </MenuItem>
-                    ))}
-                  </Field.Select>
-                  <Field.Select name="role_id" label="Cargo">
-                    <Divider sx={{ borderStyle: 'dashed' }} />
-                    {OPTIONS_ROLES.map((option) => (
-                      <MenuItem key={option.catalog_id} value={option.catalog_id}>
-                        {option.activity_name}
-                      </MenuItem>
-                    ))}
-                  </Field.Select>
-                </Box>
-              </Grid>
+      <Collapse in={openCollection.value}>
+        <Divider />
+        <Card sx={{ p: 3 }}>
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, md: 12 }}>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Controller
+                  name="contributor_id"
+                  control={methods.control}
+                  render={({ field }) => (
+                    <ContributorsAutocomplete
+                      contributors={OPTIONS_CONTRIBUTOR}
+                      onSelect={(contributor) => field.onChange(contributor.id)}
+                    />
+                  )}
+                />
+                <Field.DatePicker
+                  name="collection_date"
+                  maxDate={dayjs()}
+                  format="DD/MM/YYYY" />
+                <Field.Select name="payment_type_id" label="Tipo de pago">
+                  <Divider sx={{ borderStyle: 'dashed' }} />
+                  {OPTIONS_PAYMENT_TYPES.map((option) => (
+                    <MenuItem key={option.id} value={option.id}>
+                      {option.name}
+                    </MenuItem>
+                  ))}
+                </Field.Select>
+                <Field.InputMask name="reference_crca" label="Referencia CRCA" mask="CRCA-0000" />
+                <Field.InputMask name="reference_cing" label="Referencia CING" mask="CING-0000" />
+                <Field.Text
+                  name="contribution_amount"
+                  label="Valor del aporte"
+                  placeholder="0.00"
+                  type="number"
+                  slotProps={{
+                    inputLabel: { shrink: true },
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start" sx={{ mr: 0.75 }}>
+                          <Box component="span" sx={{ color: 'text.disabled' }}>
+                            $
+                          </Box>
+                        </InputAdornment>
+                      ),
+                    },
+                  }} />
+                <Field.Select name="contribution_type_id" label="Tipo de aporte">
+                  <Divider sx={{ borderStyle: 'dashed' }} />
+                  {OPTIONS_CONTRIBUTOR_TYPES.map((option) => (
+                    <MenuItem key={option.catalog_id} value={option.catalog_id}>
+                      {option.activity_name}
+                    </MenuItem>
+                  ))}
+                </Field.Select>
+                <Field.Select name="economic_activity_id" label="Actividad económica">
+                  <Divider sx={{ borderStyle: 'dashed' }} />
+                  {OPTIONS_ECONOMIC_ACTIVITIES.map((option) => (
+                    <MenuItem key={option.catalog_id} value={option.catalog_id}>
+                      {option.activity_name}
+                    </MenuItem>
+                  ))}
+                </Field.Select>
+                <Field.Select name="institution_id" label="Institución">
+                  <Divider sx={{ borderStyle: 'dashed' }} />
+                  {OPTIONS_INSTITUTIONS.map((option) => (
+                    <MenuItem key={option.catalog_id} value={option.catalog_id}>
+                      {option.activity_name}
+                    </MenuItem>
+                  ))}
+                </Field.Select>
+                <Field.Select name="role_id" label="Cargo">
+                  <Divider sx={{ borderStyle: 'dashed' }} />
+                  {OPTIONS_ROLES.map((option) => (
+                    <MenuItem key={option.catalog_id} value={option.catalog_id}>
+                      {option.activity_name}
+                    </MenuItem>
+                  ))}
+                </Field.Select>
+              </Box>
             </Grid>
-          </Card>
-        </Collapse>
-      </Card>
-    );
-  };
+          </Grid>
+        </Card>
+      </Collapse>
+    </Card>
+  );
 
   const renderActions = () => (
     <Box
