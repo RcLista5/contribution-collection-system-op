@@ -1,7 +1,10 @@
+import type { ICatalogs } from 'src/types/catalog';
+import type { ICountry } from 'src/types/countries';
 import type { IContributorItem } from 'src/types/contributor';
 
 import { z as zod } from 'zod';
 import { useForm } from 'react-hook-form';
+import { useState, useEffect } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { parseISO, differenceInYears } from 'date-fns';
@@ -24,131 +27,13 @@ import { useRouter } from 'src/routes/hooks';
 
 import { fData } from 'src/utils/format-number';
 
-import { countries } from 'src/_mock/_countries';
+import { getCountries } from 'src/_mock/_countries';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
-import { createContributor } from 'src/providers/supabase/contributor-provider';
+import { createContributor, updateContributor } from 'src/providers/supabase/contributor-provider';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
-
-export type ContributorCreateSchemaType = zod.infer<typeof ContributorCreateSchema>;
-const catalogs = await getCatalogByParents(['TIPO_APORTANTE']);
-
-const OPTIONS_TYPE_AFFILIATION =
-  catalogs.find((item) => item.parent_activity_mnemonic == 'TIPO_APORTANTE')?.catalogs ?? [];
-export const ContributorCreateSchema = zod
-  .object({
-    contributor_id: zod.number().nullable(),
-    contributor_number: zod.string(),
-    photo: schemaHelper.file({ message: 'Foto requerida!' }),
-    // contributor_dni: zod.string().min(1, { message: 'DNI requerido!' }),
-    contributor_dni: zod
-      .string({
-        required_error: 'DNI del aportante requerido!',
-        invalid_type_error: ' DNI del aportante debe ser una cadena de texto',
-      })
-      .min(1, { message: 'DNI del aportante requerido!' })
-      .regex(/^\d{10}$/, {
-        message: 'El DNI del aportante debe tener exactamente 10 dígitos numéricos',
-      }),
-    contributor_type_id: schemaHelper.nullableInput(
-      zod.number().min(1, { message: 'Tipo de aportante requerido!' }),
-      {
-        message: 'Tipo de aportante requerido!',
-      }
-    ),
-    affiliation_year: schemaHelper.nullableInput(
-      zod.number().min(1, { message: 'Año de afialiación requerido!' }),
-      {
-        message: 'Año de afialiación requerido!',
-      }
-    ),
-    // Fecha de nacimiento
-    birth_date: zod.string().refine(
-      (value) => {
-        const birthDate = parseISO(value);
-        return differenceInYears(new Date(), birthDate) >= 18;
-      },
-      {
-        message: 'Debe ser mayor de edad (mínimo 18 años)',
-      }
-    ),
-    residence_country_id: zod.number().gt(0, 'País de residencia requerido!'),
-    residence_province_id: zod.number().optional(),
-    residence_county_id: zod.number().optional(),
-    birth_country_id: zod.number().gt(0, 'País de nacimiento requerido!'),
-    birth_province_id: zod.number().optional(),
-    birth_county_id: zod.number().optional(),
-    first_name: zod.string().min(1, { message: 'Primer nombre requerido!' }),
-    middle_name: zod.string().optional(),
-    last_name: zod.string().min(1, { message: 'Primer apellido requerido!' }),
-    second_last_name: zod.string().optional(),
-    address: zod.string().min(1, { message: 'Dirección requerida!' }),
-    phone_number: schemaHelper
-      .phoneNumber({
-        isValid: isPossiblePhoneNumber,
-        message: {
-          required: 'Teléfono requerido!',
-          invalid_type: 'Teléfono inválido!',
-        },
-      })
-      .optional(),
-    mobile_number: schemaHelper.phoneNumber({
-      isValid: isValidPhoneNumber,
-      message: {
-        required: 'Celular requerido!',
-        invalid_type: 'Celular inválido!',
-      },
-    }),
-    email: zod
-      .string()
-      .min(1, { message: 'Correo electrónico requerido!' })
-      .email({ message: 'Correo electrónico debe ser válido!' }),
-    user_id: zod.string().min(1, { message: 'Usuario requerido!' }),
-  })
-  .superRefine((values, ctx) => {
-    const selectedCountryResidence = countries.find(
-      (c) => c.country_id === values.residence_country_id
-    );
-    const isEcuadorResidence = selectedCountryResidence?.name === 'Ecuador';
-    if (isEcuadorResidence) {
-      if (!values.residence_province_id || values.residence_province_id <= 0) {
-        ctx.addIssue({
-          code: zod.ZodIssueCode.custom,
-          message: 'Provincia de residencia requerida!',
-          path: ['residence_province_id'],
-        });
-      }
-
-      if (!values.residence_county_id || values.residence_county_id <= 0) {
-        ctx.addIssue({
-          code: zod.ZodIssueCode.custom,
-          message: 'Cantón de residencia requerido!',
-          path: ['residence_county_id'],
-        });
-      }
-    }
-    // Validar provincia/cantón solo si país de nacimiento es Ecuador
-    const birthCountry = countries.find((c) => c.country_id === values.birth_country_id);
-    const isEcuadorBirth = birthCountry?.name === 'Ecuador';
-    if (isEcuadorBirth) {
-      if (!values.birth_province_id || values.birth_province_id <= 0) {
-        ctx.addIssue({
-          code: zod.ZodIssueCode.custom,
-          path: ['birth_province_id'],
-          message: 'Provincia de nacimiento requerida!',
-        });
-      }
-      if (!values.birth_county_id || values.birth_county_id <= 0) {
-        ctx.addIssue({
-          code: zod.ZodIssueCode.custom,
-          path: ['birth_county_id'],
-          message: 'Cantón de nacimiento requerido!',
-        });
-      }
-    }
-  });
 
 // ----------------------------------------------------------------------
 
@@ -164,7 +49,144 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const openBirth = useBoolean(true);
   const openResidence = useBoolean(true);
   const openContact = useBoolean(true);
+  type ContributorCreateSchemaType = zod.infer<typeof ContributorCreateSchema>;
+  // const [catalogs, setCatalogs] = useState<ICatalogs[]>([]);
 
+  // useEffect(() => {
+  //   const fetchCatalogs = async () => {
+  //     const result = await getCatalogByParents(['TIPO_APORTANTE']);
+  //     setCatalogs(result);
+  //   };
+  //   fetchCatalogs();
+  // }, []);
+  const [countries, setCountries] = useState<ICountry[]>([]);
+  const [catalogs, setCatalogs] = useState<ICatalogs[]>([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const countriesData = await getCountries();
+      const catalogsData = await getCatalogByParents(['TIPO_APORTANTE']);
+
+      setCountries(countriesData);
+      setCatalogs(catalogsData);
+    };
+
+    fetchData();
+  }, []);
+
+  const OPTIONS_TYPE_AFFILIATION =
+    catalogs.find((item) => item.parent_activity_mnemonic == 'TIPO_APORTANTE')?.catalogs ?? [];
+  const ContributorCreateSchema = zod
+    .object({
+      contributor_id: zod.number().nullable(),
+      contributor_number: zod.string(),
+      photo: schemaHelper.file({ message: 'Foto requerida!' }),
+      contributor_dni: zod
+        .string({
+          required_error: 'DNI del aportante requerido!',
+          invalid_type_error: ' DNI del aportante debe ser una cadena de texto',
+        })
+        .min(1, { message: 'DNI del aportante requerido!' })
+        .regex(/^\d{10}$/, {
+          message: 'El DNI del aportante debe tener exactamente 10 dígitos numéricos',
+        }),
+      contributor_type_id: schemaHelper.nullableInput(
+        zod.number().min(1, { message: 'Tipo de aportante requerido!' }),
+        {
+          message: 'Tipo de aportante requerido!',
+        }
+      ),
+      affiliation_year: schemaHelper.nullableInput(
+        zod.number().min(1, { message: 'Año de afialiación requerido!' }),
+        {
+          message: 'Año de afialiación requerido!',
+        }
+      ),
+      // Fecha de nacimiento
+      birth_date: zod.string().refine(
+        (value) => {
+          const birthDate = parseISO(value);
+          return differenceInYears(new Date(), birthDate) >= 18;
+        },
+        {
+          message: 'Debe ser mayor de edad (mínimo 18 años)',
+        }
+      ),
+      residence_country_id: zod.number().gt(0, 'País de residencia requerido!'),
+      residence_province_id: zod.number().optional(),
+      residence_county_id: zod.number().optional(),
+      birth_country_id: zod.number().gt(0, 'País de nacimiento requerido!'),
+      birth_province_id: zod.number().optional(),
+      birth_county_id: zod.number().optional(),
+      first_name: zod.string().min(1, { message: 'Primer nombre requerido!' }),
+      middle_name: zod.string().optional(),
+      last_name: zod.string().min(1, { message: 'Primer apellido requerido!' }),
+      second_last_name: zod.string().optional(),
+      address: zod.string().min(1, { message: 'Dirección requerida!' }),
+      phone_number: schemaHelper
+        .phoneNumber({
+          isValid: isPossiblePhoneNumber,
+          message: {
+            required: 'Teléfono requerido!',
+            invalid_type: 'Teléfono inválido!',
+          },
+        })
+        .optional(),
+      mobile_number: schemaHelper.phoneNumber({
+        isValid: isValidPhoneNumber,
+        message: {
+          required: 'Celular requerido!',
+          invalid_type: 'Celular inválido!',
+        },
+      }),
+      email: zod
+        .string()
+        .min(1, { message: 'Correo electrónico requerido!' })
+        .email({ message: 'Correo electrónico debe ser válido!' }),
+      user_id: zod.string().min(1, { message: 'Usuario requerido!' }),
+    })
+    .superRefine((values, ctx) => {
+      const selectedCountryResidence = countries.find(
+        (c) => c.country_id === values.residence_country_id
+      );
+      const isEcuadorResidence = selectedCountryResidence?.name === 'Ecuador';
+      if (isEcuadorResidence) {
+        if (!values.residence_province_id || values.residence_province_id <= 0) {
+          ctx.addIssue({
+            code: zod.ZodIssueCode.custom,
+            message: 'Provincia de residencia requerida!',
+            path: ['residence_province_id'],
+          });
+        }
+
+        if (!values.residence_county_id || values.residence_county_id <= 0) {
+          ctx.addIssue({
+            code: zod.ZodIssueCode.custom,
+            message: 'Cantón de residencia requerido!',
+            path: ['residence_county_id'],
+          });
+        }
+      }
+      // Validar provincia/cantón solo si país de nacimiento es Ecuador
+      const birthCountry = countries.find((c) => c.country_id === values.birth_country_id);
+      const isEcuadorBirth = birthCountry?.name === 'Ecuador';
+      if (isEcuadorBirth) {
+        if (!values.birth_province_id || values.birth_province_id <= 0) {
+          ctx.addIssue({
+            code: zod.ZodIssueCode.custom,
+            path: ['birth_province_id'],
+            message: 'Provincia de nacimiento requerida!',
+          });
+        }
+        if (!values.birth_county_id || values.birth_county_id <= 0) {
+          ctx.addIssue({
+            code: zod.ZodIssueCode.custom,
+            path: ['birth_county_id'],
+            message: 'Cantón de nacimiento requerido!',
+          });
+        }
+      }
+    });
   const defaultValues: ContributorCreateSchemaType = {
     contributor_id: null,
     contributor_number: '',
@@ -194,12 +216,6 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     resolver: zodResolver(ContributorCreateSchema),
     defaultValues,
     values: currentContributor,
-    // ? {
-    //     ...currentContributor,
-    //     middle_name: currentContributor.middle_name ?? undefined,
-    //     second_last_name: currentContributor.second_last_name ?? undefined,
-    //   }
-    // : undefined,
   });
 
   const {
@@ -210,7 +226,6 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     formState: { isSubmitting, errors },
   } = methods;
   const values = watch();
-
   const selectedCountryResidence = countries.find(
     (c) => c.country_id === values.residence_country_id
   );
@@ -220,21 +235,23 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const isEcuadorBirth = selectedCountryBirth?.name === 'Ecuador';
 
   const onSubmit = handleSubmit(async (data) => {
+    console.log('onSubmit data:', data);
     console.info('DATA0:');
-    // Only include contributor_id if it's a number, otherwise omit it
     const user_id = '7e739550-b39d-4572-84c5-7e23688bca80';
     const { contributor_id, ...restData } = data;
     const updatedData = contributor_id != null ? { ...restData, contributor_id } : { ...restData };
 
     updatedData.user_id = user_id; // Add user_id to the data
     try {
-      // console.info('DATA1:', data.);
-      await createContributor(updatedData as IContributorItem);
-      //await new Promise((resolve) => setTimeout(resolve, 500));
-
+      if (data.contributor_id) {
+        await updateContributor(updatedData as IContributorItem);
+      } else {
+        await createContributor(updatedData as IContributorItem);
+      }
+      console.info('currentContributor:', updatedData);
       reset();
       toast.success(
-        currentContributor
+        data.contributor_id
           ? 'Aportante actualizado exitosamente!'
           : 'Aportante creado exitosamente!'
       );
@@ -592,7 +609,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         size="large"
         loading={isSubmitting}
       >
-        {!currentContributor ? 'Guardar' : 'Save changes'}
+        {!currentContributor ? 'Guardar' : 'Actualizar'}
       </Button>
     </Box>
   );

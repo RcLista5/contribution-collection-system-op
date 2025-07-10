@@ -33,7 +33,6 @@ type ParamsProps = {
 // }
 
 export function RenderCellCreatedAt({ params }: ParamsProps) {
-  console.log('params.row.create_at', params.row.created_at);
   return (
     <Box sx={{ gap: 0.5, display: 'flex', flexDirection: 'column' }}>
       <span>{fDate(params.row.created_at)}</span>

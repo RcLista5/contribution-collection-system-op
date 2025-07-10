@@ -109,7 +109,6 @@ export const schemaHelper = {
       }
 
       return data;
-
     }),
   /**
    * Files
@@ -118,7 +117,7 @@ export const schemaHelper = {
   files: (props?: { message: string; minFiles?: number }) =>
     zod.array(zod.custom<File | string>()).transform((data, ctx) => {
       const minFiles = props?.minFiles ?? 2;
-      console.log("a")
+      console.log('a');
       if (!data.length) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,

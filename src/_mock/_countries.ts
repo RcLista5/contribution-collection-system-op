@@ -1,4 +1,4 @@
-import { getCountries } from 'src/providers/supabase/country-provider';
+import { fetchCountries } from 'src/providers/supabase/country-provider';
 
 // export const countries: ICountry[] = Array.from({ length: 10 }, (_, i) => ({
 //   country_id: i + 1,
@@ -6,4 +6,7 @@ import { getCountries } from 'src/providers/supabase/country-provider';
 //   status: Math.random() > 0.1, // 90% activos
 // }));
 
-export const countries = await getCountries();
+// export const countries = await getCountries();
+export async function getCountries() {
+  return await fetchCountries();
+}

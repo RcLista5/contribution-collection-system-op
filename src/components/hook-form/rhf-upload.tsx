@@ -33,9 +33,17 @@ export function RHFUploadAvatar({ name, slotProps, ...other }: RHFUploadProps) {
 
         return (
           <Box {...slotProps?.wrapper}>
-            <UploadAvatar value={field.value} error={!!error} onDrop={onDrop} {...other} />
+            <UploadAvatar
+              value={field.value}
+              error={!!error}
+              onDrop={onDrop}
+              {...other}
+            />
 
-            <HelperText errorMessage={error?.message} sx={{ textAlign: 'center', display:'block' }} />
+            <HelperText
+              errorMessage={error?.message}
+              sx={{ textAlign: 'center', display: 'block' }}
+            />
           </Box>
         );
       }}
@@ -53,7 +61,11 @@ export function RHFUploadBox({ name, ...other }: RHFUploadProps) {
       name={name}
       control={control}
       render={({ field, fieldState: { error } }) => (
-        <UploadBox value={field.value} error={!!error} {...other} />
+        <UploadBox
+          value={field.value}
+          error={!!error}
+          {...other}
+        />
       )}
     />
   );
@@ -82,7 +94,14 @@ export function RHFUpload({ name, multiple, helperText, ...other }: RHFUploadPro
           setValue(name, value, { shouldValidate: true });
         };
 
-        return <Upload {...uploadProps} value={field.value} onDrop={onDrop} {...other} />;
+        return (
+          <Upload
+            {...uploadProps}
+            value={field.value}
+            onDrop={onDrop}
+            {...other}
+          />
+        );
       }}
     />
   );

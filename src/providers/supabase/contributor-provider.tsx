@@ -8,48 +8,26 @@ import { supabase } from 'src/lib/supabase';
 
 export const createContributor = async (
   contributor: IContributorItem
-  // files: File[]
 ): Promise<IContributorItem> => {
-  // console.log('contributor', contributor);
   try {
     const file = contributor.photo ?? null;
     let fotoUrl = contributor.photo.name ?? '';
-    // Subir imagen si existe
     if (file) {
       const fileName = `contributors/${Date.now()}_${file.name}`;
       // Subir archivo
       const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file);
       if (uploadError) throw uploadError;
-      // Obtener URL pública
       const {
         data: { publicUrl },
       } = supabase.storage.from('media').getPublicUrl(fileName);
       fotoUrl = publicUrl;
     }
-    console.log('publicUrl', fotoUrl);
-    // Preparar el JSON completo
+    const { photo: _, ...restContributor } = contributor ?? {};
     const contributorData = {
-      ...contributor,
-      // catalog_status: true,
-      // birth_country_id: 1,
-      // birth_province_id: 1,
-      // birth_county_id: 1,
-      // residence_country_id: 1,
-      // residence_province_id: 1,
-      // residence_county_id: 1,
-      // contributor_type_id: 2,
+      ...restContributor,
       photo_url: fotoUrl,
-      // city_id: contributor.city_id,
-      // opening_hours: contributor.opening_hours.map((oh) => ({
-      //   day_week_id: oh.day_week_id,
-      //   open_time: oh.open_time,
-      //   close_time: oh.close_time,
-      //   lunch_start_time: oh.lunch_start_time,
-      //   lunch_end_time: oh.lunch_end_time,
-      // })),
     };
-    // Llamar a la función PostgreSQL
-    console.log('contributorData', contributorData);
+
     const { data, error } = await supabase
       .rpc('fn_create_contributor', {
         p_contributor_json: contributorData,
@@ -64,9 +42,45 @@ export const createContributor = async (
   }
 };
 
+export const updateContributor = async (
+  contributor: IContributorItem
+): Promise<IContributorItem> => {
+  try {
+    const file = contributor.photo ?? null;
+    let fotoUrl = contributor.photo.name ?? '';
+    if (file) {
+      const fileName = `contributors/${Date.now()}_${file.name}`;
+      // Subir archivo
+      const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file);
+      if (uploadError) throw uploadError;
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from('media').getPublicUrl(fileName);
+      fotoUrl = publicUrl;
+    }
+    const { photo: _, ...restContributor } = contributor ?? {};
+    const contributorData = {
+      ...restContributor,
+      photo_url: fotoUrl,
+    };
+
+    const { data, error } = await (supabase as any)
+      .from('contributors')
+      .update(contributorData)
+      .eq('contributor_id', contributorData.contributor_id)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return data as IContributorItem;
+  } catch (error) {
+    console.error('Error creating contributor:', error);
+    throw new Error(`Error creating contributor: ${error}`);
+  }
+};
+
 export const getAllContributors = async (): Promise<IContributorDetails[]> => {
   try {
-    const { data: contributors, error } = await supabase
+    const { data: contributors, error } = await (supabase as any)
       .from('contributors_with_catalog')
       .select('*');
     // .eq('status', true);

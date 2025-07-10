@@ -6,6 +6,7 @@ import type {
   AutocompleteRenderInputParams,
   AutocompleteRenderValueGetItemProps,
 } from '@mui/material/Autocomplete';
+import type { ICountry } from 'src/types/countries';
 
 import { useId, useMemo, useCallback } from 'react';
 
@@ -16,7 +17,8 @@ import { outlinedInputClasses } from '@mui/material/OutlinedInput';
 import { inputAdornmentClasses } from '@mui/material/InputAdornment';
 import Autocomplete, { autocompleteClasses } from '@mui/material/Autocomplete';
 
-import { countries } from 'src/_mock/_countries';
+import { useCountries } from 'src/hooks/use-countries';
+
 // import { countries } from 'src/assets/data';
 
 // import { FlagIcon } from '../flag-icon';
@@ -47,15 +49,6 @@ export type CountrySelectProps = AutocompleteBaseProps &
     };
   };
 
-const getCountry = (inputValue: number) =>
-  countries.find(
-    (country) => country.name === String(inputValue) || country.country_id === inputValue
-  ) ?? {
-    country_id: '',
-    name: '',
-    status: '',
-  };
-
 export function CountrySelect({
   id,
   label,
@@ -70,7 +63,19 @@ export function CountrySelect({
   ...other
 }: CountrySelectProps) {
   const uniqueId = useId();
+  const countries: ICountry[] = useCountries();
 
+  const getCountry = useCallback(
+    (inputValue: number) =>
+      countries.find(
+        (country) => country.name === String(inputValue) || country.country_id === inputValue
+      ) ?? {
+        country_id: '',
+        name: '',
+        status: '',
+      },
+    [countries]
+  );
   // const options = useMemo(
   //   () => countries.map((country) => (displayValue === 'country_id' ? Number(country.country_id) : country.name)),
   //   [displayValue]
@@ -78,21 +83,19 @@ export function CountrySelect({
   // const options = useMemo(() => countries.map((c) => c.country_id.toString()), [countries]);
   const options = useMemo(
     () => countries.map((c) => c.country_id.toString()),
-    [] // 👈 AGREGAR AQUÍ
+    [countries] // 👈 AGREGAR AQUÍ
   );
   // const getOptionLabel = (option: string) => {
   //   const match = countries.find((c) => c.country_id.toString() === option.toString());
   //   return match?.name ?? '';
   // };
-  const getOptionLabel = useCallback((option: string) => {
-    const match = countries.find((c) => c.country_id.toString() === option.toString());
-    return match?.name ?? '';
-  }, []);
-
-  // const getOptionLabel = useCallback(
-  //   (option: Value) => (displayValue === 'country_id' ? getCountry(option).name : option),
-  //   [displayValue]
-  // );
+  const getOptionLabel = useCallback(
+    (option: string) => {
+      const match = countries.find((c) => c.country_id.toString() === option.toString());
+      return match?.name ?? '';
+    },
+    [countries]
+  );
 
   const renderOption = useCallback(
     (props: React.HTMLAttributes<HTMLLIElement> & { key: any }, option: Value) => {
@@ -117,7 +120,7 @@ export function CountrySelect({
         </li>
       );
     },
-    []
+    [getCountry]
   );
 
   const renderInput = useCallback(
