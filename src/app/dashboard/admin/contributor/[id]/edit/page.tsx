@@ -1,11 +1,8 @@
 import type { Metadata } from 'next';
-import type { RootState } from 'src/store';
-
-import { useSelector } from 'react-redux';
 
 import { CONFIG } from 'src/global-config';
 
-import { ContributorEditView } from 'src/sections/contributor/view';
+import { ContributorEditClient } from './contributor-edit-client';
 
 // ----------------------------------------------------------------------
 
@@ -16,12 +13,11 @@ type Props = {
 };
 
 export default function Page({ params }: Props) {
-  const contributor = useSelector((state: RootState) => state.contributor.contributorData);
   // const { id } = await params;
   // console.log('params:', params);
   // const { contributor } = await getContributor(id);
 
-  return <ContributorEditView contributor={contributor} />;
+  return <ContributorEditClient />;
 }
 
 // ----------------------------------------------------------------------

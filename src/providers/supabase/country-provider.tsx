@@ -4,9 +4,9 @@ import type { ICounty, ICountry, IProvince } from 'src/types/countries';
 
 import { supabase } from 'src/lib/supabase';
 
-export const getCountries = async (): Promise<ICountry[]> => {
+export const fetchCountries = async (): Promise<ICountry[]> => {
   try {
-    const { data: countries, error } = await supabase
+    const { data: countries, error } = await (supabase as any)
       .from('countries')
       .select('*')
       .eq('status', true);
@@ -22,7 +22,7 @@ export const getCountries = async (): Promise<ICountry[]> => {
 
 export const getProvincesByCountry = async (id_country: number): Promise<IProvince[]> => {
   try {
-    const { data: provinces, error } = await supabase
+    const { data: provinces, error } = await (supabase as any)
       .from('provinces')
       .select('*')
       .eq('country_id', id_country)
@@ -39,7 +39,7 @@ export const getProvincesByCountry = async (id_country: number): Promise<IProvin
 
 export const getCountiesByProvince = async (id_province: number): Promise<ICounty[]> => {
   try {
-    const { data: counties, error } = await supabase
+    const { data: counties, error } = await (supabase as any)
       .from('counties')
       .select('*')
       .eq('province_id', id_province)

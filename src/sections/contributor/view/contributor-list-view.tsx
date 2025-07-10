@@ -8,6 +8,7 @@ import type {
 import type { IContributorDetails, IContributorTableFilters } from 'src/types/contributor';
 // import type { IContributorDetails } from 'src/providers/supabase/contributor-provider';
 
+import { useDispatch } from 'react-redux';
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
 import { useMemo, useState, useEffect, useCallback } from 'react';
 
@@ -20,6 +21,7 @@ import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
 import { DashboardContent } from 'src/layouts/dashboard';
+import { setContributorData } from 'src/slices/contributor';
 import { useGetContributors } from 'src/actions/contributor';
 
 import { toast } from 'src/components/snackbar';
@@ -48,7 +50,6 @@ export function ContributorListView() {
   const confirmDialog = useBoolean();
   const toolbarOptions = useToolbarSettings();
   const { contributors, contributorsLoading } = useGetContributors();
-  console.log('contributor', contributors);
   const [tableData, setTableData] = useState<IContributorDetails[]>(contributors);
   const [selectedRows, setSelectedRows] = useState<GridRowSelectionModel>({
     type: 'include',
@@ -203,7 +204,7 @@ type UseGetColumnsProps = {
 
 const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
   const theme = useTheme();
-
+  const dispatch = useDispatch();
   const columns: GridColDef[] = useMemo(
     () => [
       {
@@ -295,6 +296,7 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
             showInMenu
             label="Editar"
             icon={<Iconify icon="solar:pen-bold" />}
+            onClick={() => dispatch(setContributorData(params.row))}
             href={paths.dashboard.contributor.edit(params.row.contributor_id)}
           />,
           <CustomGridActionsCellItem
@@ -307,7 +309,7 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
         ],
       },
     ],
-    [onDeleteRow, theme.vars.palette.error.main]
+    [onDeleteRow, theme.vars.palette.error.main, dispatch]
   );
 
   return columns;
