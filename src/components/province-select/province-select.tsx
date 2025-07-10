@@ -6,8 +6,9 @@ import type {
   AutocompleteRenderInputParams,
   AutocompleteRenderValueGetItemProps,
 } from '@mui/material/Autocomplete';
+import type { IProvince } from 'src/types/countries';
 
-import { useId, useMemo, useCallback } from 'react';
+import { useId, useMemo, useState, useEffect, useCallback } from 'react';
 
 import Chip from '@mui/material/Chip';
 import TextField from '@mui/material/TextField';
@@ -17,7 +18,6 @@ import { inputAdornmentClasses } from '@mui/material/InputAdornment';
 import Autocomplete, { autocompleteClasses } from '@mui/material/Autocomplete';
 
 import { getProvincesByCountryId } from 'src/_mock/_provinces';
-
 
 type Value = string;
 type Multiple = boolean | undefined;
@@ -37,7 +37,7 @@ export type ProvinceSelectProps = AutocompleteBaseProps &
     'label' | 'error' | 'variant' | 'helperText' | 'placeholder' | 'hiddenLabel'
   > & {
     country_id: number;
-    displayValue?: 'province_name' | 'province_id';
+    displayValue?: 'name' | 'province_id';
     slotProps?: AutocompleteBaseProps['slotProps'] & {
       chip?: Partial<ChipProps>;
       textField?: Partial<TextFieldProps>;
@@ -58,44 +58,58 @@ export function ProvinceSelect({
   country_id,
   ...other
 }: ProvinceSelectProps) {
-  const provinces = getProvincesByCountryId(country_id);
+  const [provinces, setProvinces] = useState<IProvince[]>([]);
+
+  useEffect(() => {
+    const fetchProvinces = async () => {
+      try {
+        const response = await getProvincesByCountryId(country_id);
+        setProvinces(response); // o response.data, según cómo venga la respuesta
+      } catch (erro) {
+        console.error('Error al cargar provincias:', erro);
+      }
+    };
+
+    if (country_id) {
+      fetchProvinces();
+    }
+  }, [country_id]);
+
+  // const provinces = await getProvincesByCountryId(country_id);
   const uniqueId = useId();
 
-const options = useMemo(
-  () => provinces.map((c) => c.province_id.toString()),
-  [provinces]
-);
+  const options = useMemo(() => provinces.map((c) => c.province_id.toString()), [provinces]);
 
   const getProvince = useCallback(
     (inputValue: number) =>
       provinces.find(
-        (province) =>
-          province.province_name === String(inputValue) || province.province_id === inputValue
+        (province) => province.name === String(inputValue) || province.province_id === inputValue
       ) ?? {
         province_id: '',
-        province_name: '',
+        name: '',
         province_status: '',
       },
     [provinces]
   );
 
-
   const getOptionLabel = useCallback(
     (option: string) => {
       const match = provinces.find((c) => c.province_id.toString() === option.toString());
-      return match?.province_name ?? '';
+      return match?.name ?? '';
     },
     [provinces]
   );
 
   const renderOption = useCallback(
     (props: React.HTMLAttributes<HTMLLIElement> & { key: any }, option: Value) => {
-
       const { key, ...otherProps } = props;
       const province = getProvince(Number(option));
       return (
-        <li key={key} {...otherProps}>
-          {province.province_name}
+        <li
+          key={key}
+          {...otherProps}
+        >
+          {province.name}
         </li>
       );
     },
@@ -172,8 +186,8 @@ const options = useMemo(
         return (
           <Chip
             {...getItemProps({ index })}
-            key={province.province_name}
-            label={province.province_name}
+            key={province.name}
+            label={province.name}
             size="small"
             variant="soft"
             // icon={
