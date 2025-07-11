@@ -19,12 +19,6 @@ import Autocomplete, { autocompleteClasses } from '@mui/material/Autocomplete';
 
 import { useCountries } from 'src/hooks/use-countries';
 
-// import { countries } from 'src/assets/data';
-
-// import { FlagIcon } from '../flag-icon';
-
-// ----------------------------------------------------------------------
-
 type Value = string;
 type Multiple = boolean | undefined;
 type DisableClearable = boolean | undefined;
@@ -207,7 +201,7 @@ export function CountrySelect({
           />
         );
       }),
-    [slotProps?.chip]
+    [slotProps?.chip, getCountry]
   );
 
   return (

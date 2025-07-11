@@ -1,5 +1,5 @@
-import type { DropzoneOptions } from 'react-dropzone';
 import type { Theme, SxProps } from '@mui/material/styles';
+import type { Accept, DropzoneOptions } from 'react-dropzone';
 import type { FileThumbnailProps } from '../file-thumbnail';
 
 // ----------------------------------------------------------------------
@@ -26,6 +26,7 @@ export type MultiFilePreviewProps = React.ComponentProps<'ul'> & {
 };
 
 export type UploadProps = DropzoneOptions & {
+  accept?: Accept;
   error?: boolean;
   sx?: SxProps<Theme>;
   className?: string;
