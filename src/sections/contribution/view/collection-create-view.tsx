@@ -11,7 +11,7 @@ import { CollectionCreateEditForm } from '../collection-create-edit-form';
 
 export function CollectionCreateView() {
   return (
-    <DashboardContent >
+    <DashboardContent>
       <CustomBreadcrumbs
         heading="Crear aporte"
         links={[

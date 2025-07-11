@@ -1,4 +1,4 @@
-import type { ICollection } from 'src/types/collection';
+import type { ICollectionBase, ICollectionUpdate, ICollectionDetails } from 'src/types/collection';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -11,17 +11,16 @@ import {
 } from 'src/providers/supabase/collection-provider';
 
 export const useCollections = () =>
-  useQuery<ICollection[]>({
+  useQuery<ICollectionDetails[]>({
     queryKey: ['collections'],
     queryFn: getCollections,
   });
 
 export const useCollectionById = (id: number) =>
-  useQuery<ICollection>({
+  useQuery<ICollectionDetails>({
     queryKey: ['collection', id],
-    queryFn: () => getCollectionById(id)
+    queryFn: () => getCollectionById(id),
   });
-
 
 export const useCreateCollection = () => {
   const queryClient = useQueryClient();
@@ -29,18 +28,17 @@ export const useCreateCollection = () => {
     mutationFn: createCollection,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['collections'] });
-    }
+    },
   });
 };
 
 export const useUpdateCollection = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, ...collection }: Omit<ICollection, 'collection_id'> & { id: number }) =>
-      updateCollection(id, collection),
+    mutationFn: (collection: ICollectionUpdate) => updateCollection(collection),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['collections'] });
-    }
+    },
   });
 };
 
@@ -50,6 +48,6 @@ export const useDeleteCollection = () => {
     mutationFn: deleteCollection,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['collections'] });
-    }
+    },
   });
 };

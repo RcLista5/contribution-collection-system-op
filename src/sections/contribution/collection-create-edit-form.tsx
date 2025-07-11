@@ -1,5 +1,5 @@
 import type { ICatalogs } from 'src/types/catalog';
-import type { ICollectionItem } from 'src/types/collection';
+import type { ICollectionUpdate, ICollectionBase } from 'src/types/collection';
 
 import dayjs from 'dayjs';
 import { z as zod } from 'zod';
@@ -22,7 +22,11 @@ import CardHeader from '@mui/material/CardHeader';
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
-import { useCollections, useCreateCollection } from 'src/hooks/use-collections';
+import {
+  useCollections,
+  useCreateCollection,
+  useUpdateCollection,
+} from 'src/hooks/use-collections';
 
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
@@ -31,18 +35,16 @@ import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
 import { ContributorsAutocomplete } from './contributor-autocomplete';
 
-
 const OPTIONS_CONTRIBUTOR = [
   { id: 1, name: 'Myriam Rojas' },
   { id: 2, name: 'Jazmin Rodríguez' },
   { id: 3, name: 'Carlos Anchundia' },
 ];
-const OPTIONS_PAYMENT_TYPES = [{ id: 1, name: 'Transferencia' }, { id: 2, name: 'Efectivo' }];
 
 export type CollectionCreateSchemaType = zod.infer<typeof CollectionCreateSchema>;
 
 export const CollectionCreateSchema = zod.object({
-  collection_id: zod.number().nullable(),
+  // collection_id: zod.number().nullable(),
   contributor_id: zod
     .number({
       required_error: 'Aportante requerido!',
@@ -58,35 +60,37 @@ export const CollectionCreateSchema = zod.object({
       message: 'Tipo de pago requerido!',
     }
   ),
-  deposit_number: zod.string().min(1, { message: 'Número de depósito requerido!' }),
+  // deposit_number: zod.string().min(1, { message: 'Número de depósito requerido!' }),
   //reference_crca: zod.string().min(6, { message: 'Número de CRCA requerido!' }),
-  reference_crca: zod.string()
+  reference_crca: zod
+    .string()
     .transform((value) => value.replace(/_/g, ''))
     .superRefine((value, ctx) => {
       if (value.length === 5) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
-          message: "Referencia CRCA requerido!",
+          message: 'Referencia CRCA requerido!',
         });
       } else if (value.length !== 9) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
-          message: "Referencia CRCA inválido!",
+          message: 'Referencia CRCA inválido!',
         });
       }
     }),
-  reference_cing: zod.string()
+  reference_cing: zod
+    .string()
     .transform((value) => value.replace(/_/g, ''))
     .superRefine((value, ctx) => {
       if (value.length === 5) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
-          message: "Referencia CING requerido!",
+          message: 'Referencia CING requerido!',
         });
       } else if (value.length !== 9) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
-          message: "Referencia CING inválido!",
+          message: 'Referencia CING inválido!',
         });
       }
     }),
@@ -123,7 +127,7 @@ export const CollectionCreateSchema = zod.object({
 // ----------------------------------------------------------------------
 
 type Props = {
-  currentCollection?: ICollectionItem;
+  currentCollection?: ICollectionUpdate;
 };
 
 export function CollectionCreateEditForm({ currentCollection }: Props) {
@@ -134,43 +138,57 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   const { data: collections, isLoading } = useCollections();
 
   const createMutation = useCreateCollection();
+  const updateMutation = useUpdateCollection();
 
   const [catalogs, setCatalogs] = useState<ICatalogs[]>([]);
   const [loadingCatalogs, setLoadingCatalogs] = useState(true);
 
   useEffect(() => {
-    getCatalogByParents(['ACTIVIDAD_ECONOMICA', 'EMPRESA_INSTITUCION', 'CARGOS', 'TIPO_APORTE']).then((data) => {
+    getCatalogByParents([
+      'ACTIVIDAD_ECONOMICA',
+      'EMPRESA_INSTITUCION',
+      'CARGOS',
+      'TIPO_APORTE',
+      'TIPO_PAGO',
+    ]).then((data) => {
       setCatalogs(data);
       setLoadingCatalogs(false);
     });
-  }, []);
+  }, []); // Add dependency array to avoid warnings
 
-  const OPTIONS_CONTRIBUTOR_TYPES = catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'TIPO_APORTE')?.catalogs ?? [];
-  const OPTIONS_ECONOMIC_ACTIVITIES = catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'ACTIVIDAD_ECONOMICA')?.catalogs ?? [];
-  const OPTIONS_INSTITUTIONS = catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'EMPRESA_INSTITUCION')?.catalogs ?? [];
-  const OPTIONS_ROLES = catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'CARGOS')?.catalogs ?? [];
+  const OPTIONS_CONTRIBUTOR_TYPES =
+    catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'TIPO_APORTE')?.catalogs ??
+    [];
+  const OPTIONS_ECONOMIC_ACTIVITIES =
+    catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'ACTIVIDAD_ECONOMICA')
+      ?.catalogs ?? [];
+  const OPTIONS_INSTITUTIONS =
+    catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'EMPRESA_INSTITUCION')
+      ?.catalogs ?? [];
+  const OPTIONS_ROLES =
+    catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'CARGOS')?.catalogs ?? [];
+  const OPTIONS_PAYMENT_TYPES =
+    catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'TIPO_PAGO')?.catalogs ??
+    [];
+  console.log('catalog', catalogs, OPTIONS_CONTRIBUTOR_TYPES);
 
-  console.log("catalog", catalogs, OPTIONS_CONTRIBUTOR_TYPES);
-
-  const defaultValues: CollectionCreateSchemaType = {
-    collection_id: null,
+  const defaultValues: ICollectionBase = {
     contributor_id: 0,
     collection_date: '',
-    payment_type_id: null,
-    deposit_number: '',
+    payment_type_id: 0,
+    // deposit_number: '',
     reference_crca: '',
     reference_cing: '',
-    contribution_amount: null,
-    contribution_type_id: null,
-    economic_activity_id: null,
-    institution_id: null,
-    role_id: null,
+    contribution_amount: 0,
+    contribution_type_id: 0,
+    economic_activity_id: 0,
+    institution_id: 0,
+    role_id: 0,
   };
 
   const methods = useForm<CollectionCreateSchemaType>({
     resolver: zodResolver(CollectionCreateSchema),
-    defaultValues,
-    values: currentCollection,
+    defaultValues: currentCollection ?? defaultValues,
   });
 
   const {
@@ -183,23 +201,25 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   const values = watch();
 
   const onSubmit = handleSubmit(async (data) => {
-    console.info('updatedData:', data);
-
-    const updatedData = {
-      ...data,
-    };
-    console.info('updatedData:', updatedData);
-
+    const isEdit = Boolean(currentCollection?.collection_id);
+    console.log('entro al submit');
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      console.info('DATA1:');
+      if (isEdit) {
+        const payload = {
+          ...data,
+          collection_id: currentCollection?.collection_id!,
+        };
+        await updateMutation.mutateAsync(payload as ICollectionUpdate);
+      } else {
+        const payload = { ...data };
+        await createMutation.mutateAsync(payload as ICollectionBase);
+      }
+
       reset();
-      console.info('DATA1:');
-      toast.success(currentCollection ? 'Update success!' : 'Create success!');
       router.push(paths.dashboard.contribution.root);
-      console.info('DATA', updatedData);
     } catch (error) {
-      console.error(error);
+      console.error('Error al guardar el aporte:', error);
+      toast.error('Ocurrió un error. Intenta nuevamente.');
     }
   });
 
@@ -207,12 +227,16 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
     <Card>
       <CardHeader
         title="Datos del aporte"
-        sx={{ mb: 3 }} />
+        sx={{ mb: 3 }}
+      />
 
       <Collapse in={openCollection.value}>
         <Divider />
         <Card sx={{ p: 3 }}>
-          <Grid container spacing={2}>
+          <Grid
+            container
+            spacing={2}
+          >
             <Grid size={{ xs: 12, md: 12 }}>
               <Box
                 sx={{
@@ -226,26 +250,43 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                   name="contributor_id"
                   control={methods.control}
                   render={({ field }) => (
-                    <ContributorsAutocomplete
-                      contributors={OPTIONS_CONTRIBUTOR}
-                      onSelect={(contributor) => field.onChange(contributor.id)}
-                    />
+                    <Box sx={{ gridColumn: '1 / -1' }}>
+                      <ContributorsAutocomplete
+                        contributors={OPTIONS_CONTRIBUTOR}
+                        onSelect={(contributor) => field.onChange(contributor.id)}
+                      />
+                    </Box>
                   )}
                 />
                 <Field.DatePicker
                   name="collection_date"
                   maxDate={dayjs()}
-                  format="DD/MM/YYYY" />
-                <Field.Select name="payment_type_id" label="Tipo de pago">
+                  format="DD/MM/YYYY"
+                />
+                <Field.Select
+                  name="payment_type_id"
+                  label="Tipo de pago"
+                >
                   <Divider sx={{ borderStyle: 'dashed' }} />
                   {OPTIONS_PAYMENT_TYPES.map((option) => (
-                    <MenuItem key={option.id} value={option.id}>
-                      {option.name}
+                    <MenuItem
+                      key={option.catalog_id}
+                      value={option.catalog_id}
+                    >
+                      {option.activity_name}
                     </MenuItem>
                   ))}
                 </Field.Select>
-                <Field.InputMask name="reference_crca" label="Referencia CRCA" mask="CRCA-0000" />
-                <Field.InputMask name="reference_cing" label="Referencia CING" mask="CING-0000" />
+                <Field.InputMask
+                  name="reference_crca"
+                  label="Referencia CRCA"
+                  mask="CRCA-0000"
+                />
+                <Field.InputMask
+                  name="reference_cing"
+                  label="Referencia CING"
+                  mask="CING-0000"
+                />
                 <Field.Text
                   name="contribution_amount"
                   label="Valor del aporte"
@@ -255,42 +296,73 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                     inputLabel: { shrink: true },
                     input: {
                       startAdornment: (
-                        <InputAdornment position="start" sx={{ mr: 0.75 }}>
-                          <Box component="span" sx={{ color: 'text.disabled' }}>
+                        <InputAdornment
+                          position="start"
+                          sx={{ mr: 0.75 }}
+                        >
+                          <Box
+                            component="span"
+                            sx={{ color: 'text.disabled' }}
+                          >
                             $
                           </Box>
                         </InputAdornment>
                       ),
                     },
-                  }} />
-                <Field.Select name="contribution_type_id" label="Tipo de aporte">
+                  }}
+                />
+                <Field.Select
+                  name="contribution_type_id"
+                  label="Tipo de aporte"
+                >
                   <Divider sx={{ borderStyle: 'dashed' }} />
                   {OPTIONS_CONTRIBUTOR_TYPES.map((option) => (
-                    <MenuItem key={option.catalog_id} value={option.catalog_id}>
+                    <MenuItem
+                      key={option.catalog_id}
+                      value={option.catalog_id}
+                    >
                       {option.activity_name}
                     </MenuItem>
                   ))}
                 </Field.Select>
-                <Field.Select name="economic_activity_id" label="Actividad económica">
+                <Field.Select
+                  name="economic_activity_id"
+                  label="Actividad económica"
+                >
                   <Divider sx={{ borderStyle: 'dashed' }} />
                   {OPTIONS_ECONOMIC_ACTIVITIES.map((option) => (
-                    <MenuItem key={option.catalog_id} value={option.catalog_id}>
+                    <MenuItem
+                      key={option.catalog_id}
+                      value={option.catalog_id}
+                    >
                       {option.activity_name}
                     </MenuItem>
                   ))}
                 </Field.Select>
-                <Field.Select name="institution_id" label="Institución">
+                <Field.Select
+                  name="institution_id"
+                  label="Institución"
+                >
                   <Divider sx={{ borderStyle: 'dashed' }} />
                   {OPTIONS_INSTITUTIONS.map((option) => (
-                    <MenuItem key={option.catalog_id} value={option.catalog_id}>
+                    <MenuItem
+                      key={option.catalog_id}
+                      value={option.catalog_id}
+                    >
                       {option.activity_name}
                     </MenuItem>
                   ))}
                 </Field.Select>
-                <Field.Select name="role_id" label="Cargo">
+                <Field.Select
+                  name="role_id"
+                  label="Cargo"
+                >
                   <Divider sx={{ borderStyle: 'dashed' }} />
                   {OPTIONS_ROLES.map((option) => (
-                    <MenuItem key={option.catalog_id} value={option.catalog_id}>
+                    <MenuItem
+                      key={option.catalog_id}
+                      value={option.catalog_id}
+                    >
                       {option.activity_name}
                     </MenuItem>
                   ))}
@@ -317,7 +389,8 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
         type="submit"
         variant="contained"
         size="large"
-        loading={isSubmitting}
+        disabled={isSubmitting}
+        onClick={() => console.log('errors', errors)}
       >
         {!currentCollection ? 'Crear' : 'Actualizar'}
       </Button>
@@ -325,8 +398,14 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   );
 
   return (
-    <Form methods={methods} onSubmit={onSubmit}>
-      <Stack spacing={{ xs: 2, md: 4 }} sx={{ mx: 'auto' }}>
+    <Form
+      methods={methods}
+      onSubmit={onSubmit}
+    >
+      <Stack
+        spacing={{ xs: 2, md: 4 }}
+        sx={{ mx: 'auto' }}
+      >
         {renderCollection()}
         {renderActions()}
       </Stack>
