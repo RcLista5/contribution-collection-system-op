@@ -22,7 +22,7 @@ import CardHeader from '@mui/material/CardHeader';
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
-import { useCollections, useCreateCollection, use } from 'src/hooks/use-collections';
+import { useCollections, useCreateCollection } from 'src/hooks/use-collections';
 
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
