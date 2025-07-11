@@ -8,9 +8,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState, useEffect, useCallback } from 'react';
 import { isValidPhoneNumber, isPossiblePhoneNumber } from 'react-phone-number-input';
 
-// Regex to allow only numbers
-const REGEX_TEXT_ONLY_NUMBERS = /^\d+$/;
-
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Grid from '@mui/material/Grid';
@@ -24,6 +21,7 @@ import { MenuItem, Typography } from '@mui/material';
 
 import { useRouter } from 'src/routes/hooks';
 
+import { REGEX_TEXT_ONLY_NUMBERS } from 'src/validations/validators';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 import {
   createOpInformation,
