@@ -47,12 +47,22 @@ export function Upload({
   const renderMultiPreview = () =>
     hasFiles && (
       <>
-        <MultiFilePreview files={value} thumbnail={thumbnail} onRemove={onRemove} sx={{ my: 3 }} />
+        <MultiFilePreview
+          files={value}
+          thumbnail={thumbnail}
+          onRemove={onRemove}
+          sx={{ my: 3 }}
+        />
 
         {(onRemoveAll || onUpload) && (
           <Box sx={{ gap: 1.5, display: 'flex', justifyContent: 'flex-end' }}>
             {onRemoveAll && (
-              <Button color="inherit" variant="outlined" size="small" onClick={onRemoveAll}>
+              <Button
+                color="inherit"
+                variant="outlined"
+                size="small"
+                onClick={onRemoveAll}
+              >
                 Remove all
               </Button>
             )}
@@ -112,7 +122,10 @@ export function Upload({
       {hasFile && <DeleteButton onClick={onDelete} />}
 
       {helperText && (
-        <FormHelperText error={!!error} sx={{ mx: 1.75 }}>
+        <FormHelperText
+          error={!!error}
+          sx={{ mx: 1.75 }}
+        >
           {helperText}
         </FormHelperText>
       )}

@@ -50,15 +50,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const openResidence = useBoolean(true);
   const openContact = useBoolean(true);
   type ContributorCreateSchemaType = zod.infer<typeof ContributorCreateSchema>;
-  // const [catalogs, setCatalogs] = useState<ICatalogs[]>([]);
 
-  // useEffect(() => {
-  //   const fetchCatalogs = async () => {
-  //     const result = await getCatalogByParents(['TIPO_APORTANTE']);
-  //     setCatalogs(result);
-  //   };
-  //   fetchCatalogs();
-  // }, []);
   const [countries, setCountries] = useState<ICountry[]>([]);
   const [catalogs, setCatalogs] = useState<ICatalogs[]>([]);
 
@@ -167,7 +159,6 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
           });
         }
       }
-      // Validar provincia/cantón solo si país de nacimiento es Ecuador
       const birthCountry = countries.find((c) => c.country_id === values.birth_country_id);
       const isEcuadorBirth = birthCountry?.name === 'Ecuador';
       if (isEcuadorBirth) {
@@ -236,7 +227,6 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
 
   const onSubmit = handleSubmit(async (data) => {
     console.log('onSubmit data:', data);
-    console.info('DATA0:');
     const user_id = '7e739550-b39d-4572-84c5-7e23688bca80';
     const { contributor_id, ...restData } = data;
     const updatedData = contributor_id != null ? { ...restData, contributor_id } : { ...restData };

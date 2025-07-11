@@ -11,6 +11,11 @@ export const _account: AccountDrawerProps['data'] = [
     href: '/dashboard/admin/account',
     icon: <Iconify icon="custom:profile-duotone" />,
   },
+  // {
+  //   label: 'Organización Política',
+  //   href: '/dashboard/super-admin/op-information/new',
+  //   icon: <Iconify icon="solar:home-angle-bold-duotone" />,
+  // },
   {
     label: 'Carnetización',
     href: '/dashboard/admin/carnetization',
@@ -21,5 +26,9 @@ export const _account: AccountDrawerProps['data'] = [
     href: '/dashboard/admin/contributor',
     icon: <Iconify icon="solar:user-plus-bold" />,
   },
-  { label: 'Aportes', href: '/dashboard/admin/contribution', icon: <Iconify icon="solar:wad-of-money-bold" /> },
+  {
+    label: 'Aportes',
+    href: '/dashboard/admin/contribution',
+    icon: <Iconify icon="solar:wad-of-money-bold" />,
+  },
 ];

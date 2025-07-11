@@ -9,10 +9,6 @@ import ContactEmergencyRoundedIcon from '@mui/icons-material/ContactEmergencyRou
 
 import { paths } from 'src/routes/paths';
 
-import { CONFIG } from 'src/global-config';
-
-import { SvgColor } from 'src/components/svg-color';
-
 const ICONS = {
   carnet: <ContactEmergencyRoundedIcon />,
   contributor: <PersonAddRoundedIcon />,
@@ -42,6 +38,25 @@ export const navData: NavSectionProps['data'] = [
     ],
   },
   /**
+   * Management Super Admin
+   */
+  {
+    subheader: 'Super Administrador',
+    items: [
+      {
+        title: 'Organización Política',
+        path: paths.dashboard.opInformation.new,
+        icon: ICONS.users,
+        children: [
+          // { title: 'Listar', path: paths.dashboard.users.root },
+          // { title: 'Detalles', path: paths.dashboard.users.demo.details },
+          { title: 'Actualizar información', path: paths.dashboard.opInformation.new },
+          // { title: 'Editar', path: paths.dashboard.product.demo.edit },
+        ],
+      },
+    ],
+  },
+  /**
    * Management
    */
   {
@@ -58,7 +73,7 @@ export const navData: NavSectionProps['data'] = [
           // { title: 'Editar', path: paths.dashboard.product.demo.edit },
         ],
       },
-       {
+      {
         title: 'Carnetización',
         path: paths.dashboard.carnetization.root,
         icon: ICONS.carnet,
@@ -69,7 +84,7 @@ export const navData: NavSectionProps['data'] = [
           // { title: 'Editar', path: paths.dashboard.product.demo.edit },
         ],
       },
-       {
+      {
         title: 'Aportantes',
         path: paths.dashboard.contributor.root,
         icon: ICONS.contributor,
