@@ -5,7 +5,7 @@ import type {
   GridRowSelectionModel,
   GridColumnVisibilityModel,
 } from '@mui/x-data-grid';
-import type { ICollectionItem, ICollectionTableFilters } from 'src/types/collection';
+import type { ICollectionTableFilters, ICollectionGrid } from 'src/types/collection';
 
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
 import { useMemo, useState, useEffect, useCallback } from 'react';
@@ -13,6 +13,7 @@ import { useMemo, useState, useEffect, useCallback } from 'react';
 import Card from '@mui/material/Card';
 import Button from '@mui/material/Button';
 import { useTheme } from '@mui/material/styles';
+import { esES } from '@mui/x-data-grid/locales';
 import { DataGrid, gridClasses } from '@mui/x-data-grid';
 
 import { paths } from 'src/routes/paths';
@@ -20,7 +21,7 @@ import { RouterLink } from 'src/routes/components';
 
 import { PRODUCT_STOCK_OPTIONS } from 'src/_mock';
 import { DashboardContent } from 'src/layouts/dashboard';
-import { useGetCollections } from 'src/actions/collection';
+import { useCollections } from 'src/hooks/use-collections';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
@@ -29,14 +30,8 @@ import { ConfirmDialog } from 'src/components/custom-dialog';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
 
-// import { CollectionTableToolbar } from '../collection-table-toolbar';
-import {
-  RenderCellStock,
-  RenderCellPrice,
-  RenderCellPublish,
-  RenderCellCreatedAt,
-  RenderCellCollection,
-} from '../collection-table-row';
+import { RenderCellCreatedAt } from '../collection-table-row';
+import { Typography } from '@mui/material';
 
 // ----------------------------------------------------------------------
 
@@ -53,9 +48,10 @@ const HIDE_COLUMNS_TOGGLABLE = ['category', 'actions'];
 export function CollectionListView() {
   const confirmDialog = useBoolean();
   const toolbarOptions = useToolbarSettings();
-  const { collections, collectionsLoading } = useGetCollections();
-  console.log("collection",collections)
-  const [tableData, setTableData] = useState<ICollectionItem[]>(collections);
+  const { data: collections, isLoading } = useCollections();
+
+  console.log('collection', collections);
+  const [tableData, setTableData] = useState<ICollectionGrid[]>(collections ?? []);
   const [selectedRows, setSelectedRows] = useState<GridRowSelectionModel>({
     type: 'include',
     ids: new Set(),
@@ -70,17 +66,16 @@ export function CollectionListView() {
     useState<GridColumnVisibilityModel>(HIDE_COLUMNS);
 
   useEffect(() => {
-    setTableData(collections);
+    setTableData(collections ?? []);
   }, [collections]);
-
 
   const dataFiltered = applyFilter({
     inputData: tableData,
     filters: filters.state,
   });
 
-  const handleDeleteRow = useCallback((id: number) => {
-    setTableData((prev) => prev.filter((row) => row.collection_id !== id));
+  const handleDeleteRow = useCallback((collection_id: number) => {
+    setTableData((prev) => prev.filter((row) => row.collection_id !== collection_id));
     toast.success('Delete success!');
   }, []);
 
@@ -120,7 +115,7 @@ export function CollectionListView() {
     <>
       <DashboardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
         <CustomBreadcrumbs
-          heading="Listar"
+          heading="Listar Aportes"
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
             { name: 'Aportes', href: paths.dashboard.contribution.root },
@@ -152,9 +147,11 @@ export function CollectionListView() {
             {...toolbarOptions.settings}
             checkboxSelection
             disableRowSelectionOnClick
+            localeText={esES.components.MuiDataGrid.defaultProps.localeText}
             rows={dataFiltered}
             columns={columns}
-            loading={collectionsLoading}
+            loading={isLoading}
+            getRowId={(row) => row.collection_id}
             getRowHeight={() => 'auto'}
             pageSizeOptions={[5, 10, 20, { value: -1, label: 'All' }]}
             initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
@@ -204,7 +201,7 @@ export function CollectionListView() {
 // ----------------------------------------------------------------------
 
 type UseGetColumnsProps = {
-  onDeleteRow: (id: number) => void;
+  onDeleteRow: (collection_id: number) => void;
 };
 
 const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
@@ -213,59 +210,85 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
   const columns: GridColDef[] = useMemo(
     () => [
       {
-        field: 'category',
-        headerName: 'Category',
+        field: 'contributor',
+        headerName: 'Aportante',
+        width: 250,
+        filterable: false,
+        sortable: false,
+        renderCell: (params) => {
+          const contributor = params.value;
+          if (!contributor) return '';
+
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <Typography variant="body1">{contributor.full_name}</Typography>
+              <Typography variant="subtitle2">{contributor.dni}</Typography>
+            </div>
+          );
+        },
+      },
+      {
+        field: 'deposit_number',
+        headerName: 'N° Deposito',
         filterable: false,
       },
       {
-        field: 'name',
-        headerName: 'Collection',
-        flex: 1,
-        minWidth: 360,
-        hideable: false,
-        renderCell: (params) => (
-          <RenderCellCollection
-            params={params}
-            href={paths.dashboard.contribution.edit(params.row.id)}
-          />
-        ),
+        field: 'reference_crca',
+        headerName: 'N° CRCA',
+        filterable: false,
       },
       {
-        field: 'createdAt',
-        headerName: 'Create at',
-        width: 160,
+        field: 'reference_cing',
+        headerName: 'N° Ingreso',
+        filterable: false,
+      },
+      {
+        field: 'payment_type',
+        headerName: 'Tipo de pago',
+        filterable: false,
+      },
+      {
+        field: 'contribution_type',
+        headerName: 'Tipo de contribución',
+        filterable: false,
+      },
+      {
+        field: 'economic_activity',
+        headerName: 'Actividad Económica',
+        filterable: false,
+      },
+      {
+        field: 'institution',
+        headerName: 'Institución',
+        filterable: false,
+      },
+      {
+        field: 'role',
+        headerName: 'Cargo',
+        filterable: false,
+      },
+      // {
+      //   field: 'reference_cing',
+      //   headerName: 'N° Ingreso',
+      //   flex: 1,
+      //   minWidth: 360,
+      //   hideable: false,
+      //   renderCell: (params) => (
+      //     <RenderCellCollection
+      //       params={params}
+      //       href={paths.dashboard.contribution.edit(params.row.collection_id)}
+      //     />
+      //   ),
+      // },
+      {
+        field: 'created_at',
+        headerName: 'Fecha de creación',
         renderCell: (params) => <RenderCellCreatedAt params={params} />,
-      },
-      {
-        field: 'inventoryType',
-        headerName: 'Stock',
-        width: 160,
-        type: 'singleSelect',
-        filterable: false,
-        valueOptions: PRODUCT_STOCK_OPTIONS,
-        renderCell: (params) => <RenderCellStock params={params} />,
-      },
-      {
-        field: 'price',
-        headerName: 'Price',
-        width: 120,
-        editable: true,
-        renderCell: (params) => <RenderCellPrice params={params} />,
-      },
-      {
-        field: 'publish',
-        headerName: 'Publish',
-        width: 120,
-        type: 'singleSelect',
-        editable: true,
-        filterable: false,
-        valueOptions: PUBLISH_OPTIONS,
-        renderCell: (params) => <RenderCellPublish params={params} />,
       },
       {
         type: 'actions',
         field: 'actions',
-        headerName: ' ',
+        headerName: 'Acciones',
         width: 64,
         align: 'right',
         headerAlign: 'right',
@@ -277,19 +300,19 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
             showInMenu
             label="View"
             icon={<Iconify icon="solar:eye-bold" />}
-            href={paths.dashboard.contribution.edit(params.row.id)}
+            href={paths.dashboard.contribution.edit(params.row.collection_id)}
           />,
           <CustomGridActionsCellItem
             showInMenu
             label="Edit"
             icon={<Iconify icon="solar:pen-bold" />}
-            href={paths.dashboard.contribution.edit(params.row.id)}
+            href={paths.dashboard.contribution.edit(params.row.collection_id)}
           />,
           <CustomGridActionsCellItem
             showInMenu
             label="Delete"
             icon={<Iconify icon="solar:trash-bin-trash-bold" />}
-            onClick={() => onDeleteRow(params.row.id)}
+            onClick={() => onDeleteRow(params.row.collection_id)}
             style={{ color: theme.vars.palette.error.main }}
           />,
         ],
@@ -304,7 +327,7 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
 // ----------------------------------------------------------------------
 
 type ApplyFilterProps = {
-  inputData: ICollectionItem[];
+  inputData: ICollectionGrid[];
   filters: ICollectionTableFilters;
 };
 
@@ -312,11 +335,15 @@ function applyFilter({ inputData, filters }: ApplyFilterProps) {
   const { stock, publish } = filters;
 
   if (stock.length) {
-    inputData = inputData.filter((collection) => stock.includes(String(collection.contribution_amount)));
+    inputData = inputData.filter((collection) =>
+      stock.includes(String(collection.contribution_amount))
+    );
   }
 
   if (publish.length) {
-    inputData = inputData.filter((collection) => publish.includes(String(collection.contribution_amount)));
+    inputData = inputData.filter((collection) =>
+      publish.includes(String(collection.contribution_amount))
+    );
   }
 
   return inputData;

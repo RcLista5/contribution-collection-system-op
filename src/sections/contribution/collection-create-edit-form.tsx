@@ -26,6 +26,7 @@ import {
   useCollections,
   useCreateCollection,
   useUpdateCollection,
+  useContributorsNames,
 } from 'src/hooks/use-collections';
 
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
@@ -60,7 +61,7 @@ export const CollectionCreateSchema = zod.object({
       message: 'Tipo de pago requerido!',
     }
   ),
-  // deposit_number: zod.string().min(1, { message: 'Número de depósito requerido!' }),
+  deposit_number: zod.string().min(1, { message: 'Número de depósito requerido!' }),
   //reference_crca: zod.string().min(6, { message: 'Número de CRCA requerido!' }),
   reference_crca: zod
     .string()
@@ -135,7 +136,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
 
   const openCollection = useBoolean(true);
 
-  const { data: collections, isLoading } = useCollections();
+  const { data: contributorsNames } = useContributorsNames();
 
   const createMutation = useCreateCollection();
   const updateMutation = useUpdateCollection();
@@ -176,7 +177,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
     contributor_id: 0,
     collection_date: '',
     payment_type_id: 0,
-    // deposit_number: '',
+    deposit_number: '',
     reference_crca: '',
     reference_cing: '',
     contribution_amount: 0,
@@ -252,8 +253,8 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                   render={({ field }) => (
                     <Box sx={{ gridColumn: '1 / -1' }}>
                       <ContributorsAutocomplete
-                        contributors={OPTIONS_CONTRIBUTOR}
-                        onSelect={(contributor) => field.onChange(contributor.id)}
+                        contributors={contributorsNames ?? []}
+                        onSelect={(contributor) => field.onChange(contributor.contributor_id)}
                       />
                     </Box>
                   )}
@@ -277,15 +278,23 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                     </MenuItem>
                   ))}
                 </Field.Select>
+                <Field.Text
+                  name="deposit_number"
+                  label="Número de deposito"
+                />
                 <Field.InputMask
                   name="reference_crca"
                   label="Referencia CRCA"
                   mask="CRCA-0000"
+                  lazy
+                  placeholderChar="CRCA-"
                 />
                 <Field.InputMask
                   name="reference_cing"
                   label="Referencia CING"
                   mask="CING-0000"
+                  lazy
+                  placeholderChar="CING-"
                 />
                 <Field.Text
                   name="contribution_amount"

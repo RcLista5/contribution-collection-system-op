@@ -33,11 +33,15 @@ export function EmptyContent({
   filled,
   slotProps,
   description,
-  title = 'No data',
+  title = 'No hay datos que mostrar',
   ...other
 }: EmptyContentProps) {
   return (
-    <ContentRoot filled={filled} sx={sx} {...other}>
+    <ContentRoot
+      filled={filled}
+      sx={sx}
+      {...other}
+    >
       <Box
         component="img"
         alt="Empty content"

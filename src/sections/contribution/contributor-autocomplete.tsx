@@ -1,4 +1,4 @@
-
+import type { IContributorsNames } from 'src/types/collection';
 import { useState, useMemo, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
@@ -12,30 +12,19 @@ import parse from 'autosuggest-highlight/parse';
 
 import { Iconify } from 'src/components/iconify';
 
-type Contributor = {
-  id: number;
-  name: string;
-};
-
 type Props = {
-  contributors: Contributor[];
-  onSelect: (contributor: Contributor) => void;
+  contributors: IContributorsNames[];
+  onSelect: (contributor: IContributorsNames) => void;
   placeholder?: string;
 };
 
-export function ContributorsAutocomplete({
-  contributors,
-  onSelect,
-  placeholder,
-}: Readonly<Props>) {
+export function ContributorsAutocomplete({ contributors, onSelect, placeholder }: Readonly<Props>) {
   const [query, setQuery] = useState('');
   const [showList, setShowList] = useState(false);
 
   const filtered = useMemo(() => {
     if (!query) return contributors;
-    return contributors.filter((c) =>
-      c.name.toLowerCase().includes(query.toLowerCase())
-    );
+    return contributors.filter((c) => c.name_text.toLowerCase().includes(query.toLowerCase()));
   }, [contributors, query]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -43,9 +32,9 @@ export function ContributorsAutocomplete({
     setShowList(true);
   };
 
-  const handleSelect = (item: Contributor) => {
+  const handleSelect = (item: IContributorsNames) => {
     onSelect(item);
-    setQuery(item.name);
+    setQuery(item.name_text);
     setShowList(false);
   };
 
@@ -62,7 +51,10 @@ export function ContributorsAutocomplete({
           input: {
             startAdornment: (
               <InputAdornment position="start">
-                <Iconify icon="eva:search-fill" width={20} />
+                <Iconify
+                  icon="eva:search-fill"
+                  width={20}
+                />
               </InputAdornment>
             ),
           },
@@ -82,19 +74,19 @@ export function ContributorsAutocomplete({
             mt: 0.5,
           }}
         >
-          {filtered.length > 0 ? (
-            filtered.map((contributor) => {
-              const matches = match(contributor.name, query);
-              const parts = parse(contributor.name, matches);
+          {filtered?.length > 0 ? (
+            filtered?.map((contributor) => {
+              const matches = match(contributor.name_text.toUpperCase(), query);
+              const parts = parse(contributor.name_text.toUpperCase(), matches);
 
               return (
                 <MenuItem
-                  key={contributor.id}
+                  key={contributor.contributor_id}
                   onClick={() => handleSelect(contributor)}
                 >
                   {parts.map((part, index) => (
                     <Box
-                      key={`${contributor.id}-${index}`}
+                      key={`${contributor.contributor_id}-${index}`}
                       component="span"
                       sx={{
                         fontWeight: part.highlight ? 'bold' : 'normal',

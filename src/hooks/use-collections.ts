@@ -1,4 +1,10 @@
-import type { ICollectionBase, ICollectionUpdate, ICollectionDetails } from 'src/types/collection';
+import type {
+  ICollectionBase,
+  ICollectionUpdate,
+  ICollectionDetails,
+  IContributorsNames,
+  ICollectionGrid,
+} from 'src/types/collection';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -8,10 +14,17 @@ import {
   updateCollection,
   deleteCollection,
   getCollectionById,
+  getContributorsNames,
 } from 'src/providers/supabase/collection-provider';
 
+export const useContributorsNames = () =>
+  useQuery<IContributorsNames[]>({
+    queryKey: ['contributorsNames'],
+    queryFn: getContributorsNames,
+  });
+
 export const useCollections = () =>
-  useQuery<ICollectionDetails[]>({
+  useQuery<ICollectionGrid[]>({
     queryKey: ['collections'],
     queryFn: getCollections,
   });

@@ -154,7 +154,7 @@ export function ContributorListView() {
             onRowSelectionModelChange={(newSelectionModel) => setSelectedRows(newSelectionModel)}
             slots={{
               noRowsOverlay: () => <EmptyContent />,
-              noResultsOverlay: () => <EmptyContent title="No results found" />,
+              noResultsOverlay: () => <EmptyContent title="Datos no encontrados" />,
             }}
             slotProps={{
               columnsManagement: {
