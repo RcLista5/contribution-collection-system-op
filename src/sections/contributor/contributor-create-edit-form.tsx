@@ -29,11 +29,17 @@ import { fData } from 'src/utils/format-number';
 
 import { getCountries } from 'src/_mock/_countries';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
-import { createContributor, updateContributor } from 'src/providers/supabase/contributor-provider';
+import {
+  createContributor,
+  updateContributor,
+  validateUniqueContributorDni,
+} from 'src/providers/supabase/contributor-provider';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
+
+import { useMockedUser } from 'src/auth/hooks';
 
 // ----------------------------------------------------------------------
 
@@ -43,22 +49,14 @@ type Props = {
 
 export function ContributorCreateEditForm({ currentContributor }: Props) {
   const router = useRouter();
-  //const { user } = useMockedUser();
+  const { user } = useMockedUser();
   const openPersonal = useBoolean(true);
   const openAffiliation = useBoolean(true);
   const openBirth = useBoolean(true);
   const openResidence = useBoolean(true);
   const openContact = useBoolean(true);
   type ContributorCreateSchemaType = zod.infer<typeof ContributorCreateSchema>;
-  // const [catalogs, setCatalogs] = useState<ICatalogs[]>([]);
 
-  // useEffect(() => {
-  //   const fetchCatalogs = async () => {
-  //     const result = await getCatalogByParents(['TIPO_APORTANTE']);
-  //     setCatalogs(result);
-  //   };
-  //   fetchCatalogs();
-  // }, []);
   const [countries, setCountries] = useState<ICountry[]>([]);
   const [catalogs, setCatalogs] = useState<ICatalogs[]>([]);
 
@@ -90,6 +88,10 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         .regex(/^\d{10}$/, {
           message: 'El DNI del aportante debe tener exactamente 10 dígitos numéricos',
         }),
+      first_name: zod.string().nonempty('Primer nombre requerido'),
+      middle_name: zod.string().optional(),
+      last_name: zod.string().min(1, { message: 'Primer apellido requerido!' }),
+      second_last_name: zod.string().optional(),
       contributor_type_id: schemaHelper.nullableInput(
         zod.number().min(1, { message: 'Tipo de aportante requerido!' }),
         {
@@ -97,46 +99,45 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         }
       ),
       affiliation_year: schemaHelper.nullableInput(
-        zod.number().min(1, { message: 'Año de afialiación requerido!' }),
+        zod.number().min(1, { message: 'Año de afiliación requerido!' }),
         {
-          message: 'Año de afialiación requerido!',
+          message: 'Año de afiliación requerido!',
         }
       ),
       // Fecha de nacimiento
-      birth_date: zod.string().refine(
-        (value) => {
-          const birthDate = parseISO(value);
-          return differenceInYears(new Date(), birthDate) >= 18;
-        },
-        {
-          message: 'Debe ser mayor de edad (mínimo 18 años)',
-        }
-      ),
+      birth_date: zod
+        .string()
+        .nonempty('Fecha de nacimiento requerida!')
+        .refine(
+          (value) => {
+            const birthDate = parseISO(value);
+            return differenceInYears(new Date(), birthDate) >= 18;
+          },
+          {
+            message: 'Debe ser mayor de edad (mínimo 18 años)',
+          }
+        ),
       residence_country_id: zod.number().gt(0, 'País de residencia requerido!'),
       residence_province_id: zod.number().optional(),
       residence_county_id: zod.number().optional(),
       birth_country_id: zod.number().gt(0, 'País de nacimiento requerido!'),
       birth_province_id: zod.number().optional(),
       birth_county_id: zod.number().optional(),
-      first_name: zod.string().min(1, { message: 'Primer nombre requerido!' }),
-      middle_name: zod.string().optional(),
-      last_name: zod.string().min(1, { message: 'Primer apellido requerido!' }),
-      second_last_name: zod.string().optional(),
+
       address: zod.string().min(1, { message: 'Dirección requerida!' }),
-      phone_number: schemaHelper
-        .phoneNumber({
-          isValid: isPossiblePhoneNumber,
-          message: {
-            required: 'Teléfono requerido!',
-            invalid_type: 'Teléfono inválido!',
-          },
-        })
-        .optional(),
+      phone_number: zod
+        .string()
+        .optional()
+        .transform((value) => value?.replace(/\D/g, ''))
+        .refine((val) => val === '' || isPossiblePhoneNumber(val!, 'EC'), {
+          message: 'Número de teléfono inválido!',
+        }),
+
       mobile_number: schemaHelper.phoneNumber({
         isValid: isValidPhoneNumber,
         message: {
-          required: 'Celular requerido!',
-          invalid_type: 'Celular inválido!',
+          required: 'Número de celular requerido!',
+          invalid_type: 'Número de celular inválido!',
         },
       }),
       email: zod
@@ -144,6 +145,8 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         .min(1, { message: 'Correo electrónico requerido!' })
         .email({ message: 'Correo electrónico debe ser válido!' }),
       user_id: zod.string().min(1, { message: 'Usuario requerido!' }),
+      created_at: zod.string().optional(),
+      updated_at: zod.string().optional(),
     })
     .superRefine((values, ctx) => {
       const selectedCountryResidence = countries.find(
@@ -167,7 +170,6 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
           });
         }
       }
-      // Validar provincia/cantón solo si país de nacimiento es Ecuador
       const birthCountry = countries.find((c) => c.country_id === values.birth_country_id);
       const isEcuadorBirth = birthCountry?.name === 'Ecuador';
       if (isEcuadorBirth) {
@@ -209,7 +211,9 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     phone_number: '',
     mobile_number: '',
     email: '',
-    user_id: '',
+    user_id: user?.id || '',
+    created_at: '',
+    updated_at: '',
   };
 
   const methods = useForm<ContributorCreateSchemaType>({
@@ -225,30 +229,66 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     handleSubmit,
     formState: { isSubmitting, errors },
   } = methods;
+
   const values = watch();
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      const firstError =
+        errors.photo?.message ||
+        errors.contributor_dni?.message ||
+        errors.first_name?.message ||
+        errors.last_name?.message ||
+        errors.contributor_type_id?.message ||
+        errors.affiliation_year?.message ||
+        errors.birth_date?.message ||
+        errors.birth_country_id?.message ||
+        errors.birth_province_id?.message ||
+        errors.birth_county_id?.message ||
+        errors.residence_country_id?.message ||
+        errors.residence_province_id?.message ||
+        errors.residence_county_id?.message ||
+        errors.address?.message ||
+        errors.phone_number?.message ||
+        errors.mobile_number?.message ||
+        errors.email?.message ||
+        errors.user_id?.message;
+
+      if (firstError) {
+        toast.error(`${firstError}`);
+      }
+    }
+  }, [errors]);
+
   const selectedCountryResidence = countries.find(
     (c) => c.country_id === values.residence_country_id
   );
   const isEcuadorResidence = selectedCountryResidence?.name === 'Ecuador';
-
   const selectedCountryBirth = countries.find((c) => c.country_id === values.birth_country_id);
   const isEcuadorBirth = selectedCountryBirth?.name === 'Ecuador';
 
   const onSubmit = handleSubmit(async (data) => {
-    console.log('onSubmit data:', data);
-    console.info('DATA0:');
-    const user_id = '7e739550-b39d-4572-84c5-7e23688bca80';
     const { contributor_id, ...restData } = data;
     const updatedData = contributor_id != null ? { ...restData, contributor_id } : { ...restData };
-
-    updatedData.user_id = user_id; // Add user_id to the data
+    const contributor_dni = updatedData.contributor_dni;
     try {
-      if (data.contributor_id) {
+      if (contributor_id) {
+        if (currentContributor && currentContributor.contributor_dni !== contributor_dni) {
+          const isUnique = await validateUniqueContributorDni(contributor_dni);
+          if (!isUnique) {
+            toast.error('Ya existe un aportante con este DNI.');
+            return;
+          }
+        }
+        updatedData.updated_at = new Date().toISOString();
         await updateContributor(updatedData as IContributorItem);
       } else {
+        const isUnique = await validateUniqueContributorDni(contributor_dni);
+        if (!isUnique) {
+          toast.error('Ya existe un aportante con este DNI.');
+          return;
+        }
         await createContributor(updatedData as IContributorItem);
       }
-      console.info('currentContributor:', updatedData);
       reset();
       toast.success(
         data.contributor_id
@@ -256,7 +296,6 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
           : 'Aportante creado exitosamente!'
       );
       router.push(paths.dashboard.contributor.root);
-      console.info('DATA', updatedData);
     } catch (error) {
       console.error(error);
     }
@@ -427,7 +466,6 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     <Card>
       <CardHeader
         title="Datos de nacimiento "
-        // subheader="Title, short description, image..."
         action={renderCollapseButton(openBirth.value, openBirth.onToggle)}
         sx={{ mb: 3 }}
       />
@@ -569,15 +607,17 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
                   name="address"
                   label="Dirección"
                 />
-                <Field.Phone
+
+                <Field.InputMask
                   name="phone_number"
-                  label="Teléfono"
-                  placeholder="Número de teléfono"
-                  defaultCountry="EC"
+                  label="Número de teléfono"
+                  mask="(00) 000-0000"
+                  lazy
+                  placeholderChar=" "
                 />
                 <Field.Phone
                   name="mobile_number"
-                  label="Celular"
+                  label="Número de celular"
                   placeholder="Número de celular"
                   defaultCountry="EC"
                 />

@@ -12,6 +12,7 @@ const ROOTS = {
   AUTH: '/auth',
   DASHBOARD: '/dashboard',
   DASHBOARD_ADMIN: '/dashboard/admin',
+  DASHBOARD_SUPERADMIN: '/dashboard/super-admin',
 };
 
 // ----------------------------------------------------------------------
@@ -71,6 +72,10 @@ export const paths = {
       root: `${ROOTS.DASHBOARD_ADMIN}/users`,
       new: `${ROOTS.DASHBOARD_ADMIN}/users/new`,
       edit: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/users/${id}/edit`,
+    },
+    opInformation: {
+      new: `${ROOTS.DASHBOARD_SUPERADMIN}/op-information/new`,
+      // edit: (id: string) => `${ROOTS.DASHBOARD_SUPERADMIN}/op-information/${id}/edit`,
     },
     contribution: {
       root: `${ROOTS.DASHBOARD_ADMIN}/contribution`,

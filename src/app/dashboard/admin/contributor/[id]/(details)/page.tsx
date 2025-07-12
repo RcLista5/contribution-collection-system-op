@@ -1,26 +1,15 @@
 import type { Metadata } from 'next';
-import type { IContributorItem } from 'src/types/contributor';
 
 import { CONFIG } from 'src/global-config';
-import axios, { endpoints } from 'src/lib/axios';
-import { getContributor } from 'src/actions/contributor-ssr';
 
-import { ContributorDetailsView } from 'src/sections/contributor/view';
+import { ContributorDetailsClient } from './contributor-details-client';
 
 // ----------------------------------------------------------------------
 
 export const metadata: Metadata = { title: `Contributor details | Dashboard - ${CONFIG.appName}` };
 
-type Props = {
-  params: Promise<{ id: string }>;
-};
-
-export default async function Page({ params }: Props) {
-  const { id } = await params;
-
-  const { contributor } = await getContributor(id);
-
-  return <ContributorDetailsView contributor={contributor} />;
+export default function Page() {
+  return <ContributorDetailsClient />;
 }
 
 // ----------------------------------------------------------------------

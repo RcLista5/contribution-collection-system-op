@@ -46,7 +46,11 @@ export function UploadAvatar({
 
   const renderPreview = () =>
     hasFile && (
-      <Image alt="Avatar" src={preview} sx={{ width: 1, height: 1, borderRadius: '50%' }} />
+      <Image
+        alt="Avatar"
+        src={preview}
+        sx={{ width: 1, height: 1, borderRadius: '50%' }}
+      />
     );
 
   const renderPlaceholder = () => (
@@ -83,9 +87,12 @@ export function UploadAvatar({
         }),
       })}
     >
-      <Iconify icon="solar:camera-add-bold" width={32} />
+      <Iconify
+        icon="solar:camera-add-bold"
+        width={32}
+      />
 
-      <Typography variant="caption">{hasFile ? 'Update photo' : 'Upload photo'}</Typography>
+      <Typography variant="caption">{hasFile ? 'Actualizar foto' : 'Subir foto'}</Typography>
     </Box>
   );
 

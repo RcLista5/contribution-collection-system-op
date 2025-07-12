@@ -11,13 +11,13 @@ import { ContributorCreateEditForm } from '../contributor-create-edit-form';
 
 export function ContributorCreateView() {
   return (
-    <DashboardContent >
+    <DashboardContent>
       <CustomBreadcrumbs
-        heading="Create a new contributor"
+        heading="Crear un nuevo aportante"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Contributor', href: paths.dashboard.contributor.root },
-          { name: 'Create' },
+          { name: 'Aportantes', href: paths.dashboard.contributor.root },
+          { name: 'Crear' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />

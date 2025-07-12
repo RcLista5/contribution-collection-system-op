@@ -27,13 +27,16 @@ export function UploadPlaceholder({ sx, className, ...other }: UploadPlaceholder
       sx={sx}
       {...other}
     >
-      <UploadIllustration hideBackground sx={{ width: 200 }} />
+      <UploadIllustration
+        hideBackground
+        sx={{ width: 200 }}
+      />
       <PlaceholderContent>
-        <div className={uploadPlaceholderClasses.title}>Drop or select file</div>
+        <div className={uploadPlaceholderClasses.title}>Arrastre o seleccione archivo</div>
         <div className={uploadPlaceholderClasses.description}>
-          Drop files here or click to
-          <span>browse</span>
-          through your machine.
+          Arrastre archivos aquí o haga clic para
+          <span>explorar</span>
+          su máquina .
         </div>
       </PlaceholderContent>
     </PlaceholderRoot>

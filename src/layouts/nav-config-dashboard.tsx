@@ -2,16 +2,13 @@ import type { NavSectionProps } from 'src/components/nav-section';
 
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import PeopleRoundedIcon from '@mui/icons-material/PeopleRounded';
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
 import PriceCheckRoundedIcon from '@mui/icons-material/PriceCheckRounded';
 import AccountBoxRoundedIcon from '@mui/icons-material/AccountBoxRounded';
 import ContactEmergencyRoundedIcon from '@mui/icons-material/ContactEmergencyRounded';
 
 import { paths } from 'src/routes/paths';
-
-import { CONFIG } from 'src/global-config';
-
-import { SvgColor } from 'src/components/svg-color';
 
 const ICONS = {
   carnet: <ContactEmergencyRoundedIcon />,
@@ -20,6 +17,7 @@ const ICONS = {
   principal: <HomeRoundedIcon />,
   account: <AccountBoxRoundedIcon />,
   users: <PeopleRoundedIcon />,
+  opInformation: <AccountBalanceIcon />,
 };
 
 // ----------------------------------------------------------------------
@@ -42,6 +40,25 @@ export const navData: NavSectionProps['data'] = [
     ],
   },
   /**
+   * Management Super Admin
+   */
+  {
+    subheader: 'Super Administrador',
+    items: [
+      {
+        title: 'Organización Política',
+        path: paths.dashboard.opInformation.new,
+        icon: ICONS.opInformation,
+        children: [
+          // { title: 'Listar', path: paths.dashboard.users.root },
+          // { title: 'Detalles', path: paths.dashboard.users.demo.details },
+          { title: 'Actualizar información', path: paths.dashboard.opInformation.new },
+          // { title: 'Editar', path: paths.dashboard.product.demo.edit },
+        ],
+      },
+    ],
+  },
+  /**
    * Management
    */
   {
@@ -58,7 +75,7 @@ export const navData: NavSectionProps['data'] = [
           // { title: 'Editar', path: paths.dashboard.product.demo.edit },
         ],
       },
-       {
+      {
         title: 'Carnetización',
         path: paths.dashboard.carnetization.root,
         icon: ICONS.carnet,
@@ -69,7 +86,7 @@ export const navData: NavSectionProps['data'] = [
           // { title: 'Editar', path: paths.dashboard.product.demo.edit },
         ],
       },
-       {
+      {
         title: 'Aportantes',
         path: paths.dashboard.contributor.root,
         icon: ICONS.contributor,
