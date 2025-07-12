@@ -7,17 +7,16 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import { OpInformationCreateEditForm } from '../op-information-create-edit-form';
-// ----------------------------------------------------------------------
 
 export function OpInformationCreateView() {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Create a new opInformation"
+        heading="Organización Política"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'OpInformation', href: paths.dashboard.opInformation.new },
-          { name: 'Create' },
+          { name: 'Actualizar información', href: paths.dashboard.opInformation.new },
+          { name: 'Formulario' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />

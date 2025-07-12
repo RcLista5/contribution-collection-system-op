@@ -8,11 +8,7 @@ import { ContributorEditClient } from './contributor-edit-client';
 
 export const metadata: Metadata = { title: `Contributor edit | Dashboard - ${CONFIG.appName}` };
 
-type Props = {
-  params: Promise<{ id: string }>;
-};
-
-export default function Page({ params }: Props) {
+export default function Page() {
   // const { id } = await params;
   // console.log('params:', params);
   // const { contributor } = await getContributor(id);

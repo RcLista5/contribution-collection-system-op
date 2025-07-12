@@ -32,6 +32,13 @@ type ParamsProps = {
 //   );
 // }
 
+export function RenderCellBirthDate({ params }: ParamsProps) {
+  return (
+    <Box sx={{ gap: 0.5, display: 'flex', flexDirection: 'column' }}>
+      <span>{fDate(params.row.birth_date)}</span>
+    </Box>
+  );
+}
 export function RenderCellCreatedAt({ params }: ParamsProps) {
   return (
     <Box sx={{ gap: 0.5, display: 'flex', flexDirection: 'column' }}>
@@ -41,6 +48,19 @@ export function RenderCellCreatedAt({ params }: ParamsProps) {
         sx={{ typography: 'caption', color: 'text.secondary' }}
       >
         {fTime(params.row.created_at)}
+      </Box>
+    </Box>
+  );
+}
+export function RenderCellUpdatedAt({ params }: ParamsProps) {
+  return (
+    <Box sx={{ gap: 0.5, display: 'flex', flexDirection: 'column' }}>
+      <span>{fDate(params.row.updated_at)}</span>
+      <Box
+        component="span"
+        sx={{ typography: 'caption', color: 'text.secondary' }}
+      >
+        {fTime(params.row.updated_at)}
       </Box>
     </Box>
   );

@@ -52,7 +52,7 @@ export const signInWithPassword = async ({
   password,
 }: SignInParams): Promise<AuthTokenResponsePassword> => {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  console.log('supabase1:', data,error);
+  console.log('supabase1:', data, error);
   if (error) {
     console.error(error);
     throw error;
@@ -70,7 +70,7 @@ export const signUp = async ({
   firstName,
   lastName,
 }: SignUpParams): Promise<AuthResponse> => {
-  console.log("signUp",signUp)
+  console.log('signUp', signUp);
   const { data, error } = await supabase.auth.signUp({
     email,
     password,

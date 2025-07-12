@@ -86,7 +86,7 @@ export const updateOpInformation = async (
   }
 };
 
-export const getAllOpInformations = async (): Promise<IOpInformationItem> => {
+export const getOpInformation = async (): Promise<IOpInformationItem> => {
   try {
     const { data: opInformations, error } = await (supabase as any)
       .from('political_organization_data')

@@ -40,6 +40,8 @@ export interface IContributorItem {
   mobile_number: string;
   email: string;
   user_id: string;
+  created_at: string;
+  updated_at: string;
 }
 export interface IEditContributorItem extends IContributorItem {
   contributor_id: number;
@@ -51,7 +53,7 @@ export interface IContributorDetails extends IEditContributorItem, IContributorI
 }
 
 export interface IContributorStore {
-  contributorData: IContributorDetails | null;
+  contributorData: IContributorDetails;
   contributorList: IContributorDetails[];
   loading: boolean;
   error: string | null;
