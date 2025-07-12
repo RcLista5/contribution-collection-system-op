@@ -2,8 +2,8 @@ import type { ICatalogs } from 'src/types/catalog';
 import type { IOpInformationItem } from 'src/types/op-information';
 
 import zod from 'zod';
-import { useForm } from 'react-hook-form';
 import { useBoolean } from 'minimal-shared/hooks';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState, useEffect, useCallback } from 'react';
 import { isValidPhoneNumber, isPossiblePhoneNumber } from 'react-phone-number-input';
@@ -17,16 +17,17 @@ import Divider from '@mui/material/Divider';
 import Collapse from '@mui/material/Collapse';
 import IconButton from '@mui/material/IconButton';
 import CardHeader from '@mui/material/CardHeader';
-import { MenuItem, Typography } from '@mui/material';
+import { MenuItem, Skeleton, Typography, CircularProgress } from '@mui/material';
 
 import { useRouter } from 'src/routes/hooks';
 
+import { DashboardContent } from 'src/layouts/dashboard';
 import { REGEX_TEXT_ONLY_NUMBERS } from 'src/validations/validators';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 import {
+  getOpInformation,
   createOpInformation,
   updateOpInformation,
-  getAllOpInformations,
 } from 'src/providers/supabase/information-provider';
 
 import { Upload } from 'src/components/upload';
@@ -34,70 +35,56 @@ import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
-// ----------------------------------------------------------------------
-
-type Props = {
-  currentOpInformation?: IOpInformationItem;
-};
-// { currentOpInformation }: Props
 export function OpInformationCreateEditForm() {
   const router = useRouter();
   //const { user } = useMockedUser();
   const openInformation = useBoolean(true);
   const openPresident = useBoolean(true);
-
-  const [file, setFile] = useState<File | string | null>(null);
   const [catalogs, setCatalogs] = useState<ICatalogs[]>([]);
-  const [opInformations, setOpInformations] = useState<IOpInformationItem | null>(null);
+  const [opInformation, setOpInformation] = useState<IOpInformationItem | null>(null);
+
+  const fetchData = useCallback(async () => {
+    const catalogsData = await getCatalogByParents(['CARGOS_OP']);
+    const opInformationsData = await getOpInformation();
+    setOpInformation(opInformationsData);
+    setCatalogs(catalogsData);
+  }, []);
 
   useEffect(() => {
-    const fetchData = async () => {
-      const catalogsData = await getCatalogByParents(['CARGOS_OP']);
-      const opInformationsData = await getAllOpInformations();
-      setOpInformations(opInformationsData);
-      setCatalogs(catalogsData);
-    };
-
     fetchData();
-  }, []);
-  console.info('opInformations:', opInformations);
+  }, [fetchData]);
+
+  const [loadingPhoto, setLoadingPhoto] = useState<boolean>(
+    !!opInformation?.president_signature_url
+  );
+
+  // // Obtener catálogos
 
   const OPTIONS_TYPE_POSITION =
     catalogs.find((item) => item.parent_activity_mnemonic == 'CARGOS_OP')?.catalogs ?? [];
 
   type OpInformationCreateSchemaType = zod.infer<typeof OpInformationCreateSchema>;
 
-  // const catalogs = await getCatalogByParents(['TIPO_APORTANTE']);
-
-  // const OPTIONS_TYPE_POSITION =
-  //   catalogs.find((item) => item.parent_activity_mnemonic == 'TIPO_APORTANTE')?.catalogs ?? [];
   const OpInformationCreateSchema = zod.object({
     data_id: zod.number().optional(),
-    // dni: zod
-    //   .string()
-    //   .regex(REGEX_TEXT_ONLY_NUMBERS, { message: 'Solo se permiten números' })
-    //   .max(20, 'El DNI debe tener máximo 20 dígitos')
-    //   .min(1, { message: 'El DNI es obligatorio' }),
     dni: zod
       .string({ required_error: 'El Ruc requerido!' })
       .nonempty('El Ruc requerido!')
       .regex(REGEX_TEXT_ONLY_NUMBERS, { message: 'Solo se permiten números!' })
       .length(13, { message: 'El Ruc debe tener exactamente 13 dígitos!' }),
     name: zod.string().nonempty('Nombre requerido!'),
-    phone_number: schemaHelper
-      .phoneNumber({
-        isValid: isPossiblePhoneNumber,
-        message: {
-          required: 'Teléfono requerido!',
-          invalid_type: 'Teléfono inválido!',
-        },
+    phone_number: zod
+      .string()
+      .transform((value) => value.replace(/\D/g, '')) // eliminar todo excepto números
+      .refine((val) => isPossiblePhoneNumber(val, 'EC'), {
+        message: 'Número de teléfono inválido!',
       })
       .optional(),
     mobile_number: schemaHelper.phoneNumber({
       isValid: isValidPhoneNumber,
       message: {
-        required: 'Celular requerido!',
-        invalid_type: 'Celular inválido!',
+        required: 'Número de celular requerido!',
+        invalid_type: 'Número de celular inválido!',
       },
     }),
     email: zod
@@ -108,14 +95,17 @@ export function OpInformationCreateEditForm() {
     president_signature: schemaHelper.file({ message: 'Firma requerida!' }),
     president_signature_url: zod.string().optional(),
     president_name: zod.string().min(1, { message: 'Nombre del presidente requerido!' }),
-    // president_position: zod.number().min(1, { message: 'Cargo del presidente requerido!' }),
     president_position: schemaHelper.nullableInput(
       zod.number().min(1, { message: 'Cargo del presidente requerido!' }),
       {
         message: 'Cargo del presidente requerido!',
       }
     ),
-    president_dni: zod.string().min(1, { message: 'DNI del presidente requerido!' }),
+    president_dni: zod
+      .string({ required_error: 'DNI del presidente requerido!' })
+      .nonempty('El DNI del presidente requerido!')
+      .regex(REGEX_TEXT_ONLY_NUMBERS, { message: 'Solo se permiten números!' })
+      .length(10, { message: 'El DNI debe tener exactamente 10 dígitos!' }),
     status: zod.boolean().optional(),
   });
   const defaultValues: OpInformationCreateSchemaType = {
@@ -133,18 +123,18 @@ export function OpInformationCreateEditForm() {
     status: true,
   };
   const currentOpInformation = {
-    data_id: opInformations?.data_id ?? 0,
-    dni: opInformations?.dni ?? '',
-    name: opInformations?.name ?? '',
-    email: opInformations?.email ?? '',
-    phone_number: opInformations?.phone_number ?? '',
-    mobile_number: opInformations?.mobile_number ?? '',
-    president_signature: opInformations?.president_signature ?? '',
-    president_signature_url: opInformations?.president_signature_url ?? '',
-    president_name: opInformations?.president_name ?? '',
-    president_position: opInformations?.president_position ?? null,
-    president_dni: opInformations?.president_dni ?? '',
-    status: opInformations?.status ?? false,
+    data_id: opInformation?.data_id ?? 0,
+    dni: opInformation?.dni ?? '',
+    name: opInformation?.name ?? '',
+    email: opInformation?.email ?? '',
+    phone_number: opInformation?.phone_number ?? '',
+    mobile_number: opInformation?.mobile_number ?? '',
+    president_signature: opInformation?.president_signature ?? '',
+    president_signature_url: opInformation?.president_signature_url ?? '',
+    president_name: opInformation?.president_name ?? '',
+    president_position: opInformation?.president_position ?? null,
+    president_dni: opInformation?.president_dni ?? '',
+    status: opInformation?.status ?? true,
   };
 
   const methods = useForm<OpInformationCreateSchemaType>({
@@ -156,18 +146,64 @@ export function OpInformationCreateEditForm() {
   const {
     reset,
     watch,
+    control,
     setValue,
     handleSubmit,
     formState: { isSubmitting, errors },
   } = methods;
+  console.info('errorss:', errors);
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      const firstError =
+        errors.dni?.message ||
+        errors.name?.message ||
+        errors.email?.message ||
+        errors.president_dni?.message ||
+        errors.president_name?.message ||
+        errors.president_position?.message ||
+        errors.president_signature?.message;
+
+      if (firstError) {
+        toast.error(`${firstError}`);
+      }
+    }
+  }, [errors]);
+
+  // Obtener la imagen desde photo_url
+  useEffect(() => {
+    const fetchPhoto = async () => {
+      if (opInformation?.president_signature_url) {
+        try {
+          const response = await fetch(opInformation.president_signature_url);
+          const blob = await response.blob();
+
+          if (blob.size > 0) {
+            const filename = opInformation.president_signature_url.split('/').pop() ?? 'photo.png';
+            const file1 = new File([blob], filename, { type: blob.type });
+            // setFileSignature(file1);
+            setValue('president_signature', file1, { shouldValidate: true }); // 👈 Vincula al formulario
+          } else {
+            console.warn('Imagen vacía. Blob size = 0.');
+          }
+        } catch (error) {
+          console.error('Error al cargar imagen:', error);
+        } finally {
+          setLoadingPhoto(false);
+        }
+      } else {
+        setLoadingPhoto(false);
+      }
+    };
+
+    fetchPhoto();
+  }, [setValue, opInformation?.president_signature_url]);
 
   const handleDropSingleFile = useCallback(
-    (acceptedFiles: File[]) => {
-      const newFile = acceptedFiles[0];
-      setFile(newFile);
-      setValue('president_signature', newFile, { shouldValidate: true }); // 👈 Vincula al formulario
+    (acceptedFiles: File[], onChange: (value: File) => void) => {
+      const uploadedFile = acceptedFiles[0];
+      onChange(uploadedFile);
     },
-    [setValue]
+    []
   );
   const values = watch();
 
@@ -181,13 +217,16 @@ export function OpInformationCreateEditForm() {
         await createOpInformation(updatedData as IOpInformationItem);
       }
       console.info('currentContributor:', updatedData);
-      reset();
+
       toast.success(
         currentOpInformation.data_id !== 0
           ? 'Organización política actualizada exitosamente!'
           : 'Organización política creada exitosamente!'
       );
+      reset();
       router.refresh();
+      fetchData();
+      //router.push(paths.dashboard.opInformation.new);
       console.info('DATA', updatedData);
     } catch (error) {
       console.error(error);
@@ -238,15 +277,16 @@ export function OpInformationCreateEditForm() {
                   label="Nombre"
                 />
 
-                <Field.Phone
+                <Field.InputMask
                   name="phone_number"
-                  label="Teléfono"
-                  placeholder="Número de teléfono"
-                  defaultCountry="EC"
+                  label="Número de teléfono"
+                  mask="(00) 000-0000"
+                  lazy
+                  placeholderChar=" "
                 />
                 <Field.Phone
                   name="mobile_number"
-                  label="Celular"
+                  label="Número de celular"
                   placeholder="Número de celular"
                   defaultCountry="EC"
                 />
@@ -330,27 +370,37 @@ export function OpInformationCreateEditForm() {
                   >
                     Fimbre del presidente/a
                   </Typography>
-                  <Upload
-                    value={file}
-                    // accept={{
-                    //   'image/*': ['.jpg', '.jpeg', '.png'],
+
+                  <Controller
+                    name="president_signature"
+                    control={control}
+                    // rules={{
+                    //   required: 'Debe subir una imagen',
+                    //   validate: (file1) => file1 instanceof File || 'Archivo inválido',
                     // }}
-                    validator={(uploadedFile) => {
-                      const allowedTypes = ['image/jpeg', 'image/png'];
-                      if (!allowedTypes.includes(uploadedFile.type)) {
-                        return {
-                          code: 'file-invalid-type',
-                          message:
-                            'Tipo de archivo no permitido. Solo se aceptan .jpg, .jpeg, .png.',
-                        };
-                      }
-                      return null;
-                    }}
-                    onDrop={handleDropSingleFile}
-                    onDelete={() => {
-                      setFile(null);
-                      setValue('president_signature', null, { shouldValidate: true }); // 👈 Borra del formulario también
-                    }}
+                    render={({ field, fieldState }) => (
+                      <Upload
+                        value={field.value}
+                        onDrop={(acceptedFiles) =>
+                          handleDropSingleFile(acceptedFiles, field.onChange)
+                        }
+                        onDelete={() => {
+                          field.onChange(null); // Eliminar del form
+                        }}
+                        error={!!fieldState.error}
+                        helperText={fieldState.error?.message}
+                        validator={(uploadedFile) => {
+                          const allowedTypes = ['image/jpeg', 'image/png'];
+                          if (!allowedTypes.includes(uploadedFile.type)) {
+                            return {
+                              code: 'file-invalid-type',
+                              message: 'Tipo de archivo no permitido. Solo JPG o PNG.',
+                            };
+                          }
+                          return null;
+                        }}
+                      />
+                    )}
                   />
                 </Stack>
               </Box>
@@ -381,10 +431,32 @@ export function OpInformationCreateEditForm() {
           console.info('errors:', errors);
         }}
       >
-        {currentOpInformation.data_id === 0 ? 'Guardar' : 'Save changes'}
+        {currentOpInformation.data_id === 0 ? 'Guardar' : 'Actualizar'}
       </Button>
     </Box>
   );
+
+  // Mostrar Skeleton mientras carga la imagen
+  if (loadingPhoto) {
+    return (
+      <DashboardContent>
+        <Box sx={{ mb: 3 }}>
+          <Skeleton
+            variant="text"
+            width={300}
+            height={40}
+          />
+          <Skeleton
+            variant="rectangular"
+            height={300}
+          />
+        </Box>
+        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 5 }}>
+          <CircularProgress />
+        </Box>
+      </DashboardContent>
+    );
+  }
 
   return (
     <Form
@@ -397,7 +469,6 @@ export function OpInformationCreateEditForm() {
       >
         {renderInformation()}
         {renderPresident()}
-
         {renderActions()}
       </Stack>
     </Form>

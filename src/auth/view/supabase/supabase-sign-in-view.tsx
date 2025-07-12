@@ -3,6 +3,7 @@
 import { z as zod } from 'zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useDispatch } from 'react-redux';
 import { useBoolean } from 'minimal-shared/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -16,6 +17,8 @@ import InputAdornment from '@mui/material/InputAdornment';
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 import { RouterLink } from 'src/routes/components';
+
+import { setSession } from 'src/slices/auth';
 
 import { Iconify } from 'src/components/iconify';
 import { Form, Field } from 'src/components/hook-form';
@@ -45,6 +48,7 @@ export const SignInSchema = zod.object({
 
 export function SupabaseSignInView() {
   const router = useRouter();
+  const dispatch = useDispatch();
 
   const showPassword = useBoolean();
 
@@ -67,10 +71,20 @@ export function SupabaseSignInView() {
     formState: { isSubmitting },
   } = methods;
 
-  const onSubmit = handleSubmit(async (data) => {
+  const onSubmit = handleSubmit(async (dataUser) => {
     try {
-      await signInWithPassword({ email: data.email, password: data.password });
+      const { data, error } = await signInWithPassword({
+        email: dataUser.email,
+        password: dataUser.password,
+      });
+      console.log('signInWithPassword data:', data);
+
       await checkUserSession?.();
+      if (error) {
+        throw error;
+      }
+      console.log('signInWithPassword data1:', data.user);
+      dispatch(setSession(data.user));
       router.refresh();
     } catch (error) {
       console.error(error);
@@ -81,7 +95,11 @@ export function SupabaseSignInView() {
 
   const renderForm = () => (
     <Box sx={{ gap: 3, display: 'flex', flexDirection: 'column' }}>
-      <Field.Text name="email" label="Email address" slotProps={{ inputLabel: { shrink: true } }} />
+      <Field.Text
+        name="email"
+        label="Email address"
+        slotProps={{ inputLabel: { shrink: true } }}
+      />
 
       <Box sx={{ gap: 1.5, display: 'flex', flexDirection: 'column' }}>
         <Link
@@ -104,7 +122,10 @@ export function SupabaseSignInView() {
             input: {
               endAdornment: (
                 <InputAdornment position="end">
-                  <IconButton onClick={showPassword.onToggle} edge="end">
+                  <IconButton
+                    onClick={showPassword.onToggle}
+                    edge="end"
+                  >
                     <Iconify
                       icon={showPassword.value ? 'solar:eye-bold' : 'solar:eye-closed-bold'}
                     />
@@ -137,7 +158,11 @@ export function SupabaseSignInView() {
         description={
           <>
             {`Don’t have an account? `}
-            <Link component={RouterLink} href={paths.auth.supabase.signUp} variant="subtitle2">
+            <Link
+              component={RouterLink}
+              href={paths.auth.supabase.signUp}
+              variant="subtitle2"
+            >
               Get started
             </Link>
           </>
@@ -146,12 +171,18 @@ export function SupabaseSignInView() {
       />
 
       {!!errorMessage && (
-        <Alert severity="error" sx={{ mb: 3 }}>
+        <Alert
+          severity="error"
+          sx={{ mb: 3 }}
+        >
           {errorMessage}
         </Alert>
       )}
 
-      <Form methods={methods} onSubmit={onSubmit}>
+      <Form
+        methods={methods}
+        onSubmit={onSubmit}
+      >
         {renderForm()}
       </Form>
     </>

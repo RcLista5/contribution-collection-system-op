@@ -2,6 +2,7 @@ import type { NavSectionProps } from 'src/components/nav-section';
 
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import PeopleRoundedIcon from '@mui/icons-material/PeopleRounded';
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
 import PriceCheckRoundedIcon from '@mui/icons-material/PriceCheckRounded';
 import AccountBoxRoundedIcon from '@mui/icons-material/AccountBoxRounded';
@@ -16,6 +17,7 @@ const ICONS = {
   principal: <HomeRoundedIcon />,
   account: <AccountBoxRoundedIcon />,
   users: <PeopleRoundedIcon />,
+  opInformation: <AccountBalanceIcon />,
 };
 
 // ----------------------------------------------------------------------
@@ -46,7 +48,7 @@ export const navData: NavSectionProps['data'] = [
       {
         title: 'Organización Política',
         path: paths.dashboard.opInformation.new,
-        icon: ICONS.users,
+        icon: ICONS.opInformation,
         children: [
           // { title: 'Listar', path: paths.dashboard.users.root },
           // { title: 'Detalles', path: paths.dashboard.users.demo.details },

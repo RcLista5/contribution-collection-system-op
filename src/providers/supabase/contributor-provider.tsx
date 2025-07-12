@@ -5,6 +5,20 @@ import type { IContributorItem, IContributorDetails } from 'src/types/contributo
 import { supabase } from 'src/lib/supabase';
 
 // ----------------------------------------------------------------------
+export const validateUniqueContributorDni = async (contributor_dni: string): Promise<boolean> => {
+  const { data: existing, error } = await (supabase as any)
+    .from('contributors')
+    .select('contributor_id')
+    .eq('contributor_dni', contributor_dni)
+    .maybeSingle();
+
+  if (error) {
+    console.log('Error al validar el DNI:', error);
+    return false;
+  }
+
+  return !existing;
+};
 
 export const createContributor = async (
   contributor: IContributorItem
@@ -49,8 +63,12 @@ export const updateContributor = async (
     const file = contributor.photo ?? null;
     let fotoUrl = contributor.photo.name ?? '';
     if (file) {
-      const fileName = `contributors/${Date.now()}_${file.name}`;
-      // Subir archivo
+      const originalName = decodeURIComponent(file.name);
+
+      const cleanedName = originalName.includes('_')
+        ? originalName.substring(originalName.indexOf('_') + 1)
+        : originalName;
+      const fileName = `contributors/${Date.now()}_${cleanedName}`;
       const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file);
       if (uploadError) throw uploadError;
       const {
@@ -83,11 +101,9 @@ export const getAllContributors = async (): Promise<IContributorDetails[]> => {
     const { data: contributors, error } = await (supabase as any)
       .from('contributors_with_catalog')
       .select('*');
-    // .eq('status', true);
     if (error) {
       throw error;
     }
-    console.log('contributors', contributors);
     return contributors || [];
   } catch (error) {
     console.error('Error fetching contributors:', error);

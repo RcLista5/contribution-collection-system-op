@@ -1,5 +1,7 @@
 import type { AccountDrawerProps } from './components/account-drawer';
 
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
+
 import { Iconify } from 'src/components/iconify';
 
 // ----------------------------------------------------------------------
@@ -11,11 +13,11 @@ export const _account: AccountDrawerProps['data'] = [
     href: '/dashboard/admin/account',
     icon: <Iconify icon="custom:profile-duotone" />,
   },
-  // {
-  //   label: 'Organización Política',
-  //   href: '/dashboard/super-admin/op-information/new',
-  //   icon: <Iconify icon="solar:home-angle-bold-duotone" />,
-  // },
+  {
+    label: 'Organización Política',
+    href: '/dashboard/super-admin/op-information/new',
+    icon: <AccountBalanceIcon />,
+  },
   {
     label: 'Carnetización',
     href: '/dashboard/admin/carnetization',

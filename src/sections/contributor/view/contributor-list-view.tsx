@@ -15,6 +15,7 @@ import { useMemo, useState, useEffect, useCallback } from 'react';
 import Card from '@mui/material/Card';
 import Button from '@mui/material/Button';
 import { useTheme } from '@mui/material/styles';
+import { esES } from '@mui/x-data-grid/locales';
 import { DataGrid, gridClasses } from '@mui/x-data-grid';
 
 import { paths } from 'src/routes/paths';
@@ -31,20 +32,15 @@ import { ConfirmDialog } from 'src/components/custom-dialog';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
 
-// import { ContributorTableToolbar } from '../contributor-table-toolbar';
-import { RenderCellCreatedAt, RenderCellContributor } from '../contributor-table-row';
-
-// ----------------------------------------------------------------------
-
-const PUBLISH_OPTIONS = [
-  { value: 'published', label: 'Published' },
-  { value: 'draft', label: 'Draft' },
-];
+import {
+  RenderCellCreatedAt,
+  RenderCellBirthDate,
+  RenderCellUpdatedAt,
+  RenderCellContributor,
+} from '../contributor-table-row';
 
 const HIDE_COLUMNS = { category: false };
 const HIDE_COLUMNS_TOGGLABLE = ['category', 'actions'];
-
-// ----------------------------------------------------------------------
 
 export function ContributorListView() {
   const confirmDialog = useBoolean();
@@ -114,11 +110,11 @@ export function ContributorListView() {
     <>
       <DashboardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
         <CustomBreadcrumbs
-          heading="List"
+          heading="Listado de aportantes"
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'Contributor', href: paths.dashboard.contributor.root },
-            { name: 'List' },
+            { name: 'Aportantes', href: paths.dashboard.contributor.root },
+            { name: 'Listado' },
           ]}
           action={
             <Button
@@ -144,7 +140,7 @@ export function ContributorListView() {
         >
           <DataGrid
             {...toolbarOptions.settings}
-            checkboxSelection
+            localeText={esES.components.MuiDataGrid.defaultProps.localeText}
             disableRowSelectionOnClick
             rows={dataFiltered}
             columns={columns}
@@ -159,19 +155,6 @@ export function ContributorListView() {
             slots={{
               noRowsOverlay: () => <EmptyContent />,
               noResultsOverlay: () => <EmptyContent title="No results found" />,
-              // toolbar: () => (
-              //   <ContributorTableToolbar
-              //     filters={filters}
-              //     canReset={canReset}
-              //     filteredResults={dataFiltered.length}
-              //     selectedRowCount={selectedRows.ids.size}
-              //     onOpenConfirmDeleteRows={confirmDialog.onTrue}
-              //     options={{ stocks: PRODUCT_STOCK_OPTIONS, publishs: PUBLISH_OPTIONS }}
-              //     /********/
-              //     settings={toolbarOptions.settings}
-              //     onChangeSettings={toolbarOptions.onChangeSettings}
-              //   />
-              // ),
             }}
             slotProps={{
               columnsManagement: {
@@ -211,13 +194,13 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
         field: 'contributor_number',
         headerName: 'Número',
         filterable: false,
-        minWidth: 150,
+        width: 220,
       },
       {
         field: 'first_name',
         headerName: 'Aportante',
         flex: 1,
-        minWidth: 200,
+        minWidth: 220,
         hideable: false,
         renderCell: (params) => (
           <RenderCellContributor
@@ -229,52 +212,32 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
       {
         field: 'contributor_type_description',
         headerName: 'Tipo de aportante',
-        width: 160,
+        width: 200,
         filterable: false,
       },
-
       {
         field: 'affiliation_year',
-        headerName: 'Año',
+        headerName: 'Año de afiliación',
+        width: 200,
+      },
+      {
+        field: 'birth_date',
+        headerName: 'Fecha de nacimiento',
+        width: 200,
+        renderCell: (params) => <RenderCellBirthDate params={params} />,
       },
       {
         field: 'created_at',
         headerName: 'Fecha de creación',
-        width: 120,
+        width: 200,
         renderCell: (params) => <RenderCellCreatedAt params={params} />,
       },
       {
         field: 'update_at',
         headerName: 'Fecha de actualización',
-        width: 120,
-        renderCell: (params) => <RenderCellCreatedAt params={params} />,
+        width: 200,
+        renderCell: (params) => <RenderCellUpdatedAt params={params} />,
       },
-      // {
-      //   field: 'inventoryType',
-      //   headerName: 'Stock',
-      //   width: 160,
-      //   type: 'singleSelect',
-      //   filterable: false,
-      //   valueOptions: PRODUCT_STOCK_OPTIONS,
-      //   renderCell: (params) => <RenderCellStock params={params} />,
-      // },
-      // {
-      //   field: 'price',
-      //   headerName: 'Price',
-      //   width: 120,
-      //   editable: true,
-      //   renderCell: (params) => <RenderCellPrice params={params} />,
-      // },
-      // {
-      //   field: 'publish',
-      //   headerName: 'Publish',
-      //   width: 120,
-      //   type: 'singleSelect',
-      //   editable: true,
-      //   filterable: false,
-      //   valueOptions: PUBLISH_OPTIONS,
-      //   renderCell: (params) => <RenderCellPublish params={params} />,
-      // },
       {
         type: 'actions',
         field: 'actions',
@@ -290,6 +253,7 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
             showInMenu
             label="Ver"
             icon={<Iconify icon="solar:eye-bold" />}
+            onClick={() => dispatch(setContributorData(params.row))}
             href={paths.dashboard.contributor.details(params.row.contributor_id)}
           />,
           <CustomGridActionsCellItem

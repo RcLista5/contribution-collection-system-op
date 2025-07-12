@@ -111,8 +111,15 @@ export function PhoneInput({
         input: {
           endAdornment: normalizedValue && (
             <InputAdornment position="end">
-              <IconButton size="small" edge="end" onClick={handleClearInput}>
-                <Iconify width={16} icon="mingcute:close-line" />
+              <IconButton
+                size="small"
+                edge="end"
+                onClick={handleClearInput}
+              >
+                <Iconify
+                  width={16}
+                  icon="mingcute:close-line"
+                />
               </IconButton>
             </InputAdornment>
           ),
@@ -127,7 +134,13 @@ export function PhoneInput({
       ...(isCountryLocked ? { country: activeCountry } : { defaultCountry: activeCountry }),
     };
 
-    return <PhoneNumberInput {...textFieldProps} {...phoneInputProps} {...other} />;
+    return (
+      <PhoneNumberInput
+        {...textFieldProps}
+        {...phoneInputProps}
+        {...other}
+      />
+    );
   };
 
   const baseButtonWidth = variant === 'standard' ? '48px' : '60px';
@@ -161,7 +174,12 @@ export function PhoneInput({
 // ----------------------------------------------------------------------
 
 function CustomInput({ ref, ...other }: TextFieldProps) {
-  return <TextField inputRef={ref} {...other} />;
+  return (
+    <TextField
+      inputRef={ref}
+      {...other}
+    />
+  );
 }
 
 // ----------------------------------------------------------------------

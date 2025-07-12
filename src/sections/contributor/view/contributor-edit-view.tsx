@@ -9,7 +9,6 @@ import { Box, Skeleton, CircularProgress } from '@mui/material';
 import { paths } from 'src/routes/paths';
 
 import { DashboardContent } from 'src/layouts/dashboard';
-import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
@@ -20,14 +19,14 @@ type Props = {
 };
 
 export function ContributorEditView({ contributor }: Props) {
-  const [catalogs, setCatalogs] = useState<any[]>([]);
+  // const [catalogs, setCatalogs] = useState<any[]>([]);
   const [photoFile, setPhotoFile] = useState<File>(new File([], ''));
   const [loadingPhoto, setLoadingPhoto] = useState<boolean>(!!contributor?.photo_url);
 
-  // Obtener catálogos
-  useEffect(() => {
-    getCatalogByParents(['TIPO_APORTANTE']).then(setCatalogs);
-  }, []);
+  // // Obtener catálogos
+  // useEffect(() => {
+  //   getCatalogByParents(['TIPO_APORTANTE']).then(setCatalogs);
+  // }, []);
 
   // Obtener la imagen desde photo_url
   useEffect(() => {
@@ -84,6 +83,8 @@ export function ContributorEditView({ contributor }: Props) {
       mobile_number: contributor?.mobile_number ?? '',
       email: contributor?.email ?? '',
       user_id: contributor?.user_id ?? '',
+      created_at: contributor?.created_at ?? '',
+      updated_at: contributor?.updated_at ?? '',
     }),
     [contributor, photoFile]
   );
@@ -113,11 +114,11 @@ export function ContributorEditView({ contributor }: Props) {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Edit"
+        heading="Editar"
         backHref={paths.dashboard.contributor.root}
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Contributor', href: paths.dashboard.contributor.root },
+          { name: 'Aportantes', href: paths.dashboard.contributor.root },
           { name: contributor?.first_name },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}

@@ -1,149 +1,362 @@
 'use client';
 
-import type { IContributorItem } from 'src/types/contributor';
+// Este componente es una vista de solo lectura (Visualizar)
+// Se reemplazan los campos de texto y selects por Typography con los valores correspondientes
 
-import { useTabs } from 'minimal-shared/hooks';
-import { varAlpha } from 'minimal-shared/utils';
-// import { useState, useEffect, useCallback } from 'react';
+import type { ICatalogs } from 'src/types/catalog';
+import type { IContributorDetails } from 'src/types/contributor';
+import type { ICounty, ICountry, IProvince } from 'src/types/countries';
 
-import Tab from '@mui/material/Tab';
+import { useState, useEffect } from 'react';
+import { useBoolean } from 'minimal-shared/hooks';
+
 import Box from '@mui/material/Box';
-import Tabs from '@mui/material/Tabs';
+import Grid from '@mui/material/Grid';
 import Card from '@mui/material/Card';
-// import Grid from '@mui/material/Grid';
+import Stack from '@mui/material/Stack';
+import Divider from '@mui/material/Divider';
+import Collapse from '@mui/material/Collapse';
+import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
+import CardHeader from '@mui/material/CardHeader';
 
+import { paths } from 'src/routes/paths';
+
+import { getCountries } from 'src/_mock/_countries';
 import { DashboardContent } from 'src/layouts/dashboard';
+import { getCountiesByProvinceId } from 'src/_mock/_counties';
+import { getProvincesByCountryId } from 'src/_mock/_provinces';
+import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
 import { Iconify } from 'src/components/iconify';
-// import { paths } from 'src/routes/paths';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-// import { PRODUCT_PUBLISH_OPTIONS } from 'src/_mock';
+// Props
+interface Props {
+  contributor: IContributorDetails;
+}
 
+export default function ContributorDetailsView({ contributor }: Props) {
+  const openPersonal = useBoolean(true);
+  const openAffiliation = useBoolean(true);
+  const openBirth = useBoolean(true);
+  const openResidence = useBoolean(true);
+  const openContact = useBoolean(true);
 
-// import { ContributorDetailsReview } from '../contributor-details-review';
-// import { ContributorDetailsSummary } from '../contributor-details-summary';
-// import { ContributorDetailsToolbar } from '../contributor-details-toolbar';
-// import { ContributorDetailsCarousel } from '../contributor-details-carousel';
-// import { ContributorDetailsDescription } from '../contributor-details-description';
+  const [countries, setCountries] = useState<ICountry[]>([]);
+  const [catalogs, setCatalogs] = useState<ICatalogs[]>([]);
+  const [provinces, setProvinces] = useState<IProvince[]>([]);
+  const [counties, setCounties] = useState<ICounty[]>([]);
 
-// ----------------------------------------------------------------------
+  useEffect(() => {
+    const fetchData = async () => {
+      const catalogsData = await getCatalogByParents(['TIPO_APORTANTE']);
+      setCatalogs(catalogsData);
 
-const SUMMARY = [
-  {
-    title: '100% original',
-    description: 'Chocolate bar candy canes ice cream toffee cookie halvah.',
-    icon: 'solar:verified-check-bold',
-  },
-  {
-    title: '10 days replacement',
-    description: 'Marshmallow biscuit donut dragée fruitcake wafer.',
-    icon: 'solar:clock-circle-bold',
-  },
-  {
-    title: 'Year warranty',
-    description: 'Cotton candy gingerbread cake I love sugar sweet.',
-    icon: 'solar:shield-check-bold',
-  },
-] as const;
+      const countriesData = await getCountries();
+      setCountries(countriesData);
 
-// ----------------------------------------------------------------------
+      const birthProvinces = await getProvincesByCountryId(contributor.birth_country_id);
+      const residenceProvinces = await getProvincesByCountryId(contributor.residence_country_id);
 
-type Props = {
-  contributor?: IContributorItem;
-};
+      setProvinces([...birthProvinces, ...residenceProvinces]);
+      const birthCounties = await getCountiesByProvinceId(contributor.birth_province_id);
+      const residenceCounties = await getCountiesByProvinceId(contributor.residence_province_id);
 
-export function ContributorDetailsView({ contributor }: Props) {
-  const tabs = useTabs('description');
+      setCounties([...birthCounties, ...residenceCounties]);
+    };
 
-  // const [publish, setPublish] = useState('');
+    fetchData();
+  }, [
+    contributor.birth_country_id,
+    contributor.residence_country_id,
+    contributor.birth_province_id,
+    contributor.residence_province_id,
+  ]);
 
-  // useEffect(() => {
-  //   if (contributor) {
-  //     setPublish(contributor?.publish);
-  //   }
-  // }, [contributor]);
+  const getCatalogName = (catalogId?: number) =>
+    catalogs.flatMap((c) => c.catalogs).find((c) => c.catalog_id === catalogId)?.activity_name ||
+    '-';
 
-  // const handleChangePublish = useCallback((newValue: string) => {
-  //   setPublish(newValue);
-  // }, []);
+  const getCountryName = (countryId?: number) =>
+    countries.find((c) => c.country_id === countryId)?.name || '-';
+
+  const getProvinceName = (provinceId?: number) =>
+    provinces.find((p) => p.province_id === provinceId)?.name || '-';
+
+  const getCountyName = (countyId?: number) =>
+    counties.find((c) => c.county_id === countyId)?.name || '-';
+
+  const renderCollapseButton = (value: boolean, onToggle: () => void) => (
+    <IconButton onClick={onToggle}>
+      <Iconify icon={value ? 'eva:arrow-ios-downward-fill' : 'eva:arrow-ios-forward-fill'} />
+    </IconButton>
+  );
+
+  const Item = ({ label, value }: { label: string; value?: string | number }) => (
+    <Box>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+      >
+        {label}
+      </Typography>
+      <Typography variant="body1">{value || '-'}</Typography>
+    </Box>
+  );
+
+  const renderSection = (title: string, open: any, children: React.ReactNode) => (
+    <Card>
+      <CardHeader
+        title={title}
+        action={renderCollapseButton(open.value, open.onToggle)}
+      />
+      <Collapse in={open.value}>
+        <Divider />
+        <Box sx={{ p: 3 }}>{children}</Box>
+      </Collapse>
+    </Card>
+  );
 
   return (
     <DashboardContent>
-      {/* <ContributorDetailsToolbar
+      <CustomBreadcrumbs
+        heading="Ver"
         backHref={paths.dashboard.contributor.root}
-        liveHref={paths.dashboard.contributor.details(`${contributor?.id}`)}
-        editHref={paths.dashboard.contributor.edit(`${contributor?.id}`)}
-        publish={publish}
-        onChangePublish={handleChangePublish}
-        publishOptions={PRODUCT_PUBLISH_OPTIONS}
+        links={[
+          { name: 'Dashboard', href: paths.dashboard.root },
+          { name: 'Aportantes', href: paths.dashboard.contributor.root },
+          { name: contributor?.first_name },
+        ]}
+        sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <Grid container spacing={{ xs: 3, md: 5, lg: 8 }}>
-        <Grid size={{ xs: 12, md: 6, lg: 7 }}>
-          <ContributorDetailsCarousel images={contributor?.images ?? []} />
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 6, lg: 5 }}>
-          {contributor && <ContributorDetailsSummary disableActions contributor={contributor} />}
-        </Grid>
-      </Grid> */}
-
-      <Box
-        sx={{
-          gap: 5,
-          my: 10,
-          display: 'grid',
-          gridTemplateColumns: { xs: 'repeat(1, 1fr)', md: 'repeat(3, 1fr)' },
-        }}
-      >
-        {SUMMARY.map((item) => (
-          <Box key={item.title} sx={{ textAlign: 'center', px: 5 }}>
-            <Iconify icon={item.icon} width={32} sx={{ color: 'primary.main' }} />
-
-            <Typography variant="subtitle1" sx={{ mb: 1, mt: 2 }}>
-              {item.title}
-            </Typography>
-
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              {item.description}
-            </Typography>
-          </Box>
-        ))}
-      </Box>
-
-      <Card>
-        <Tabs
-          value={tabs.value}
-          onChange={tabs.onChange}
-          sx={[
-            (theme) => ({
-              px: 3,
-              boxShadow: `inset 0 -2px 0 0 ${varAlpha(theme.vars.palette.grey['500Channel'], 0.08)}`,
-            }),
-          ]}
-        >
-          {[
-            { value: 'description', label: 'Description' },
-            { value: 'reviews', label: `Reviews (${contributor?.reviews.length})` },
-          ].map((tab) => (
-            <Tab key={tab.value} value={tab.value} label={tab.label} />
-          ))}
-        </Tabs>
-
-        {/* {tabs.value === 'description' && (
-          <ContributorDetailsDescription description={contributor?.description ?? ''} />
+      <Stack spacing={3}>
+        {renderSection(
+          'Datos personales',
+          openPersonal,
+          <Grid
+            container
+            spacing={2}
+            sx={{ width: '100%' }}
+          >
+            <Grid size={{ xs: 12, md: 3 }}>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                textAlign="center"
+                sx={{ display: 'block', width: '100%' }}
+              >
+                Foto
+              </Typography>
+              <Box
+                sx={{
+                  textAlign: 'center',
+                  position: 'relative',
+                  width: '100%',
+                }}
+              >
+                {contributor.photo_url ? (
+                  <Box
+                    component="img"
+                    src={contributor.photo_url}
+                    alt="Foto del aportante"
+                    sx={{
+                      mt: 1,
+                      maxWidth: 160,
+                      maxHeight: 160,
+                      top: 0,
+                      gap: 1,
+                      left: 0,
+                      width: 1,
+                      height: 1,
+                      borderRadius: '50%',
+                    }}
+                  />
+                ) : (
+                  <Typography variant="body1">-</Typography>
+                )}
+              </Box>
+            </Grid>
+            <Grid size={{ xs: 12, md: 9 }}>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 1,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="DNI del aportante"
+                  value={contributor.contributor_dni}
+                />
+              </Box>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="Primer nombre"
+                  value={contributor.first_name}
+                />
+                <Item
+                  label="Segundo nombre"
+                  value={contributor.middle_name}
+                />
+                <Item
+                  label="Primer apellido"
+                  value={contributor.last_name}
+                />
+                <Item
+                  label="Segundo apellido"
+                  value={contributor.second_last_name}
+                />
+              </Box>
+            </Grid>
+          </Grid>
         )}
 
-        {tabs.value === 'reviews' && (
-          <ContributorDetailsReview
-            ratings={contributor?.ratings ?? []}
-            reviews={contributor?.reviews ?? []}
-            totalRatings={contributor?.totalRatings ?? 0}
-            totalReviews={contributor?.totalReviews ?? 0}
-          />
-        )} */}
-      </Card>
+        {renderSection(
+          'Datos afiliación',
+          openAffiliation,
+          <Grid
+            container
+            spacing={2}
+          >
+            <Grid size={{ xs: 12, md: 12 }}>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="Tipo de aportante"
+                  value={getCatalogName(contributor.contributor_type_id)}
+                />
+                <Item
+                  label="Año de afiliación"
+                  value={contributor.affiliation_year}
+                />
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+
+        {renderSection(
+          'Datos de nacimiento',
+          openBirth,
+          <Grid
+            container
+            spacing={2}
+          >
+            <Grid size={{ xs: 12, md: 12 }}>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="Fecha de nacimiento"
+                  value={contributor.birth_date}
+                />
+                <Item
+                  label="País de nacimiento"
+                  value={getCountryName(contributor.birth_country_id)}
+                />
+                <Item
+                  label="Provincia de nacimiento"
+                  value={getProvinceName(contributor.birth_province_id)}
+                />
+                <Item
+                  label="Cantón de nacimiento"
+                  value={getCountyName(contributor.birth_county_id)}
+                />
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+
+        {renderSection(
+          'Datos de residencia',
+          openResidence,
+          <Grid
+            container
+            spacing={2}
+          >
+            <Grid size={{ xs: 12, md: 12 }}>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="País de residencia"
+                  value={getCountryName(contributor.residence_country_id)}
+                />
+                <Item
+                  label="Provincia de residencia"
+                  value={getProvinceName(contributor.residence_province_id)}
+                />
+                <Item
+                  label="Cantón de residencia"
+                  value={getCountyName(contributor.residence_county_id)}
+                />
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+
+        {renderSection(
+          'Datos de contacto',
+          openContact,
+          <Grid
+            container
+            spacing={2}
+          >
+            <Grid size={{ xs: 12, md: 12 }}>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="Dirección"
+                  value={contributor.address}
+                />
+                <Item
+                  label="Número de teléfono"
+                  value={contributor.phone_number}
+                />
+                <Item
+                  label="Número de celular"
+                  value={contributor.mobile_number}
+                />
+                <Item
+                  label="Correo electrónico"
+                  value={contributor.email}
+                />
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+      </Stack>
     </DashboardContent>
   );
 }
