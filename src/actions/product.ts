@@ -16,8 +16,6 @@ const swrOptions: SWRConfiguration = {
 
 // ----------------------------------------------------------------------
 
-
-
 export function useGetProducts() {
   const url = endpoints.product.list;
 
@@ -31,7 +29,7 @@ export function useGetProducts() {
       productsLoading: isLoading,
       productsError: error,
       productsValidating: isValidating,
-      productsEmpty: !isLoading && !isValidating && !data?.products.length,
+      productsEmpty: !isLoading && !isValidating,
     }),
     [data?.products, error, isLoading, isValidating]
   );

@@ -18,13 +18,13 @@ type Props = {
 
 export function CollectionEditView({ collection }: Props) {
   return (
-    <DashboardContent >
+    <DashboardContent>
       <CustomBreadcrumbs
         heading="Edit"
-        backHref={paths.dashboard.collection.root}
+        backHref={paths.dashboard.contribution.root}
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Collection', href: paths.dashboard.collection.root },
+          { name: 'Collection', href: paths.dashboard.contribution.root },
           { name: collection?.name },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}

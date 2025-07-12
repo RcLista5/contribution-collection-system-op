@@ -54,7 +54,7 @@ export function ProductListView() {
   const confirmDialog = useBoolean();
   const toolbarOptions = useToolbarSettings();
   const { products, productsLoading } = useGetProducts();
-  console.log("product",products)
+  console.log('contribution', products);
   const [tableData, setTableData] = useState<IProductItem[]>(products);
   const [selectedRows, setSelectedRows] = useState<GridRowSelectionModel>({
     type: 'include',
@@ -124,17 +124,17 @@ export function ProductListView() {
           heading="List"
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'Product', href: paths.dashboard.product.root },
+            { name: 'Product', href: paths.dashboard.contribution.root },
             { name: 'List' },
           ]}
           action={
             <Button
               component={RouterLink}
-              href={paths.dashboard.product.new}
+              href={paths.dashboard.contribution.new}
               variant="contained"
               startIcon={<Iconify icon="mingcute:add-line" />}
             >
-              Add product
+              Add contribution
             </Button>
           }
           sx={{ mb: { xs: 3, md: 5 } }}
@@ -227,7 +227,7 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
         renderCell: (params) => (
           <RenderCellProduct
             params={params}
-            href={paths.dashboard.product.details(params.row.id)}
+            href={paths.dashboard.contribution.edit(params.row.id)}
           />
         ),
       },
@@ -278,13 +278,13 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
             showInMenu
             label="View"
             icon={<Iconify icon="solar:eye-bold" />}
-            href={paths.dashboard.product.details(params.row.id)}
+            href={paths.dashboard.contribution.edit(params.row.id)}
           />,
           <CustomGridActionsCellItem
             showInMenu
             label="Edit"
             icon={<Iconify icon="solar:pen-bold" />}
-            href={paths.dashboard.product.edit(params.row.id)}
+            href={paths.dashboard.contribution.edit(params.row.id)}
           />,
           <CustomGridActionsCellItem
             showInMenu
@@ -313,11 +313,11 @@ function applyFilter({ inputData, filters }: ApplyFilterProps) {
   const { stock, publish } = filters;
 
   if (stock.length) {
-    inputData = inputData.filter((product) => stock.includes(product.inventoryType));
+    inputData = inputData.filter((contribution) => stock.includes(contribution.inventoryType));
   }
 
   if (publish.length) {
-    inputData = inputData.filter((product) => publish.includes(product.publish));
+    inputData = inputData.filter((contribution) => publish.includes(contribution.publish));
   }
 
   return inputData;
