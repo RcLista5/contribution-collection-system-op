@@ -1,6 +1,8 @@
 // src/redux/slices/collection.slice.ts
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ICollectionDetails } from 'src/types/collection';
+import type { PayloadAction } from '@reduxjs/toolkit';
+import type { ICollectionDetails } from 'src/types/collection';
+
+import { createSlice } from '@reduxjs/toolkit';
 
 interface CollectionState {
   list: ICollectionDetails[];

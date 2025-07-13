@@ -28,7 +28,6 @@ import { AnimateBorder } from 'src/components/animate';
 
 import { useMockedUser } from 'src/auth/hooks';
 
-import { UpgradeBlock } from './nav-upgrade';
 import { AccountButton } from './account-button';
 import { SignOutButton } from './sign-out-button';
 
@@ -57,7 +56,11 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
         primaryBorder: { size: 120, sx: { color: 'primary.main' } },
       }}
     >
-      <Avatar src={user?.photoURL} alt={user?.displayName} sx={{ width: 1, height: 1 }}>
+      <Avatar
+        src={user?.photoURL}
+        alt={user?.displayName}
+        sx={{ width: 1, height: 1 }}
+      >
         {user?.displayName?.charAt(0).toUpperCase()}
       </Avatar>
     </AnimateBorder>
@@ -101,12 +104,18 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
             >
               {option.icon}
 
-              <Box component="span" sx={{ ml: 2 }}>
+              <Box
+                component="span"
+                sx={{ ml: 2 }}
+              >
                 {option.label === 'Inicio' ? rootLabel : option.label}
               </Box>
 
               {option.info && (
-                <Label color="error" sx={{ ml: 1 }}>
+                <Label
+                  color="error"
+                  sx={{ ml: 1 }}
+                >
                   {option.info}
                 </Label>
               )}
@@ -159,11 +168,19 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
           >
             {renderAvatar()}
 
-            <Typography variant="subtitle1" noWrap sx={{ mt: 2 }}>
+            <Typography
+              variant="subtitle1"
+              noWrap
+              sx={{ mt: 2 }}
+            >
               {user?.displayName}
             </Typography>
 
-            <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }} noWrap>
+            <Typography
+              variant="body2"
+              sx={{ color: 'text.secondary', mt: 0.5 }}
+              noWrap
+            >
               {user?.email}
             </Typography>
           </Box>
@@ -205,7 +222,6 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
           </Box>
 
           {renderList()}
-
         </Scrollbar>
 
         <Box sx={{ p: 2.5 }}>

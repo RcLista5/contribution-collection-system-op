@@ -1,12 +1,11 @@
 import type { PayloadAction } from '@reduxjs/toolkit';
-import type { RootState } from '../store';
 import type { IContributorStore, IContributorDetails } from 'src/types/contributor';
 
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState: IContributorStore = {
   contributorList: [],
-  contributorData: null,
+  contributorData: {} as IContributorDetails,
   loading: false,
   error: null,
 };
@@ -15,11 +14,11 @@ const contributorsSlice = createSlice({
   name: 'contributors',
   initialState,
   reducers: {
-    setContributorData: (state, action: PayloadAction<IContributorDetails | null>) => {
+    setContributorData: (state, action: PayloadAction<IContributorDetails>) => {
       state.contributorData = action.payload;
     },
     resetContributorData: (state) => {
-      state.contributorData = null;
+      state.contributorData = {} as IContributorDetails;
     },
 
     setLoading: (state, action: PayloadAction<boolean>) => {
@@ -36,5 +35,5 @@ const contributorsSlice = createSlice({
 export const { setContributorData, resetContributorData, setLoading, resetAllData } =
   contributorsSlice.actions;
 
-export const selectContributor = (state: RootState) => state.contributor;
+// export const selectContributor = (state: RootState) => state.contributor;
 export const { reducer } = contributorsSlice;
