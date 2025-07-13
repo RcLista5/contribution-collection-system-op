@@ -530,13 +530,13 @@ export function ContributorCardView({ carnetData }: Props) {
           spacing={3}
           sx={{ p: 3 }}
         >
-          <Button
+          {/* <Button
             type="submit"
             variant="contained"
             color="primary"
           >
             Guardar
-          </Button>
+          </Button> */}
         </Stack>
       </Stack>
       {/* <Button onClick={exportToImageFront}>Descargar PNG</Button> */}
