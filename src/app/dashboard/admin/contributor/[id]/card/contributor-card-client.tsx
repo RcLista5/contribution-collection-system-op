@@ -13,14 +13,14 @@ type Props = {
 export function ContributorCardClient({ id }: Props) {
   //const contributorData = useSelector((state: RootState) => state.contributor.contributorData);
   // const contributor = await getCardContributorById(Number(id));
-  const [contributor, setContributor] = useState<any>(null);
+  const [carnetData, setCarnetData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchDetails = async () => {
       try {
         const data = await getCardContributorById(Number(id));
-        setContributor(data);
+        setCarnetData(data);
       } catch (err) {
         console.log('error', err);
         // Maneja el error si lo necesitas
@@ -33,5 +33,5 @@ export function ContributorCardClient({ id }: Props) {
   }, [id]);
 
   if (loading) return <div>Cargando...</div>;
-  return <ContributorCardView contributor={contributor} />;
+  return <ContributorCardView carnetData={carnetData} />;
 }

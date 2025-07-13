@@ -72,4 +72,8 @@ export interface IContributorCard {
   president_signature_url: string;
   president_name: string;
   president_position: string;
+  mobile_number: string;
+  text_back_one: string;
+  text_back_two: string;
+  text_back_three: string;
 }
