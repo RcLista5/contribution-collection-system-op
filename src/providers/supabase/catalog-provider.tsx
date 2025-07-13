@@ -11,12 +11,6 @@ export const getCatalogByParents = async (parent: string[]): Promise<ICatalogs[]
         i_parent_activity_mnemonics: parent,
       })
       .select('*');
-    // .single();
-    // .from('catalogs')
-    // .select('*')
-    // .in('parent_activity_mnemonic', parent)
-    // .eq('status', true);
-
     if (error) {
       throw error;
     }
