@@ -539,7 +539,7 @@ export function ContributorCardView({ carnetData }: Props) {
           </Button>
         </Stack>
       </Stack>
-      <Button onClick={exportToImageFront}>Descargar PNG</Button>
+      {/* <Button onClick={exportToImageFront}>Descargar PNG</Button> */}
       {/* <Button onClick={exportToPDF}>Descargar PDF</Button> */}
     </DashboardContent>
   );
