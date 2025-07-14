@@ -6,12 +6,12 @@ import { createSlice } from '@reduxjs/toolkit';
 
 interface CollectionState {
   list: ICollectionDetails[];
-  selected: ICollectionDetails | null;
+  selected: ICollectionDetails;
 }
 
 const initialState: CollectionState = {
   list: [],
-  selected: null,
+  selected: {} as ICollectionDetails,
 };
 
 export const collectionSlice = createSlice({
@@ -21,7 +21,7 @@ export const collectionSlice = createSlice({
     setCollections: (state, action: PayloadAction<ICollectionDetails[]>) => {
       state.list = action.payload;
     },
-    setSelectedCollection: (state, action: PayloadAction<ICollectionDetails | null>) => {
+    setSelectedCollection: (state, action: PayloadAction<ICollectionDetails>) => {
       state.selected = action.payload;
     },
     addCollection: (state, action: PayloadAction<ICollectionDetails>) => {
@@ -37,7 +37,7 @@ export const collectionSlice = createSlice({
     },
     clearCollections: (state) => {
       state.list = [];
-      state.selected = null;
+      state.selected = {} as ICollectionDetails;
     },
   },
 });

@@ -1,5 +1,5 @@
 import type { ICatalogs } from 'src/types/catalog';
-import type { ICollectionUpdate, ICollectionBase } from 'src/types/collection';
+import type { ICollectionUpdate, ICollectionBase, ICollectionDetails } from 'src/types/collection';
 
 import dayjs from 'dayjs';
 import { z as zod } from 'zod';
@@ -35,12 +35,7 @@ import { toast } from 'src/components/snackbar';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
 import { ContributorsAutocomplete } from './contributor-autocomplete';
-
-const OPTIONS_CONTRIBUTOR = [
-  { id: 1, name: 'Myriam Rojas' },
-  { id: 2, name: 'Jazmin Rodríguez' },
-  { id: 3, name: 'Carlos Anchundia' },
-];
+import omit from 'lodash/omit';
 
 export type CollectionCreateSchemaType = zod.infer<typeof CollectionCreateSchema>;
 
@@ -62,7 +57,6 @@ export const CollectionCreateSchema = zod.object({
     }
   ),
   deposit_number: zod.string().min(1, { message: 'Número de depósito requerido!' }),
-  //reference_crca: zod.string().min(6, { message: 'Número de CRCA requerido!' }),
   reference_crca: zod
     .string()
     .transform((value) => value.replace(/_/g, ''))
@@ -128,13 +122,27 @@ export const CollectionCreateSchema = zod.object({
 // ----------------------------------------------------------------------
 
 type Props = {
-  currentCollection?: ICollectionUpdate;
+  currentCollection: ICollectionDetails;
 };
 
 export function CollectionCreateEditForm({ currentCollection }: Props) {
   const router = useRouter();
 
   const openCollection = useBoolean(true);
+  const collection: ICollectionBase = {
+    contributor_id: currentCollection?.contributor.id,
+    collection_date: currentCollection?.collection_date,
+    payment_type_id: currentCollection?.payment_type_id ?? 0,
+    deposit_number: currentCollection?.deposit_number ?? '',
+    reference_crca: currentCollection?.reference_crca ?? '',
+    reference_cing: currentCollection?.reference_cing ?? '',
+    contribution_amount: currentCollection?.contribution_amount,
+    contribution_type_id: currentCollection?.contribution_type_id ?? 0,
+    economic_activity_id: currentCollection?.economic_activity_id ?? 0,
+    institution_id: currentCollection?.institution_id ?? 0,
+    role_id: currentCollection?.role_id ?? 0,
+  };
+  console.log('collection  omit', collection);
 
   const { data: contributorsNames } = useContributorsNames();
 
@@ -189,7 +197,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
 
   const methods = useForm<CollectionCreateSchemaType>({
     resolver: zodResolver(CollectionCreateSchema),
-    defaultValues: currentCollection ?? defaultValues,
+    defaultValues: collection ?? defaultValues,
   });
 
   const {

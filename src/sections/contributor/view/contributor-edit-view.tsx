@@ -15,7 +15,7 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { ContributorCreateEditForm } from '../contributor-create-edit-form';
 
 type Props = {
-  contributor?: IContributorDetails | null;
+  contributor?: IContributorDetails;
 };
 
 export function ContributorEditView({ contributor }: Props) {
@@ -23,12 +23,6 @@ export function ContributorEditView({ contributor }: Props) {
   const [photoFile, setPhotoFile] = useState<File>(new File([], ''));
   const [loadingPhoto, setLoadingPhoto] = useState<boolean>(!!contributor?.photo_url);
 
-  // // Obtener catálogos
-  // useEffect(() => {
-  //   getCatalogByParents(['TIPO_APORTANTE']).then(setCatalogs);
-  // }, []);
-
-  // Obtener la imagen desde photo_url
   useEffect(() => {
     const fetchPhoto = async () => {
       if (contributor?.photo_url) {
@@ -55,9 +49,6 @@ export function ContributorEditView({ contributor }: Props) {
 
     fetchPhoto();
   }, [contributor?.photo_url]);
-
-  // const OPTIONS_TYPE_AFFILIATION =
-  //   catalogs.find((item) => item.parent_activity_mnemonic === 'TIPO_APORTANTE')?.catalogs ?? [];
 
   const initialValues = useMemo<IEditContributorItem>(
     () => ({

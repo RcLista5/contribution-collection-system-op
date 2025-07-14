@@ -35,13 +35,14 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 // import { CollectionDetailsDescription } from '../collection-details-description';
 
 type Props = {
-  collection?: ICollectionDetails;
+  collectionData: ICollectionDetails;
 };
 
-export function CollectionDetailsView({ collection }: Readonly<Props>) {
+export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
   const openContributor = useBoolean(true);
   const openCollection = useBoolean(true);
-  console.log('Collection Details View', collection);
+  const collection: ICollectionDetails = collectionData;
+  console.log('Collection Details View', collectionData);
   const renderCollapseButton = (value: boolean, onToggle: () => void) => (
     <IconButton onClick={onToggle}>
       <Iconify icon={value ? 'eva:arrow-ios-downward-fill' : 'eva:arrow-ios-forward-fill'} />
@@ -111,17 +112,7 @@ export function CollectionDetailsView({ collection }: Readonly<Props>) {
             spacing={2}
             sx={{ width: '100%' }}
           >
-            <Grid size={{ xs: 12, md: 3 }}>
-              <Box
-                sx={{
-                  textAlign: 'center',
-                  position: 'relative',
-                  width: '100%',
-                }}
-              >
-                {renderAvatar()}
-              </Box>
-            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>{renderAvatar()}</Grid>
             <Grid size={{ xs: 12, md: 9 }}>
               <Box
                 sx={{
@@ -156,8 +147,7 @@ export function CollectionDetailsView({ collection }: Readonly<Props>) {
             </Grid>
           </Grid>
         )}
-      </Stack>
-      <Stack spacing={3}>
+
         {renderSection(
           'Datos del aporte',
           openCollection,
@@ -176,8 +166,12 @@ export function CollectionDetailsView({ collection }: Readonly<Props>) {
                 }}
               >
                 <Item
-                  label="Nombres completos"
-                  value={collection?.contributor?.full_name}
+                  label="Fecha del aporte"
+                  value={collection?.collection_date}
+                />
+                <Item
+                  label="Tipo de pago"
+                  value={collection?.payment_type_name ?? 'No especificado'}
                 />
               </Box>
               <Box
@@ -189,12 +183,63 @@ export function CollectionDetailsView({ collection }: Readonly<Props>) {
                 }}
               >
                 <Item
-                  label="DNI del aportante"
-                  value={collection?.contributor?.dni}
+                  label="Numero de depósito"
+                  value={collection?.deposit_number ?? 'No especificado'}
                 />
                 <Item
-                  label="Año de afiliación"
-                  value={collection?.contributor?.affiliation_year}
+                  label="Número de CRCA"
+                  value={collection?.reference_crca ?? 'No especificado'}
+                />
+              </Box>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="Número de ingreso"
+                  value={collection?.reference_cing ?? 'No especificado'}
+                />
+                <Item
+                  label="Valor del aporte"
+                  value={collection?.contribution_amount ?? 0}
+                />
+              </Box>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="Tipo de aporte"
+                  value={collection?.contribution_type_name ?? 'No especificado'}
+                />
+                <Item
+                  label="Institución"
+                  value={collection?.institution_name ?? 'No especificado'}
+                />
+              </Box>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="Actividad económica"
+                  value={collection?.economic_activity_name ?? 'No especificado'}
+                />
+                <Item
+                  label="Cargo"
+                  value={collection?.role_name ?? 'No especificado'}
                 />
               </Box>
             </Grid>

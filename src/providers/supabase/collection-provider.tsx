@@ -42,7 +42,6 @@ export const updateCollection = async (
 ): Promise<ICollectionDetails> => {
   const { data, error } = await supabase.rpc('fn_update_collection', {
     p_collection_id: collection.collection_id,
-    ...collection,
     p_contributor_id: collection.contributor_id,
     p_collection_date: collection.collection_date,
     p_payment_type_id: collection.payment_type_id,
@@ -59,7 +58,6 @@ export const updateCollection = async (
   return data;
 };
 
-// Delete (soft delete)
 export const deleteCollection = async (id: number) => {
   const { error } = await supabase.rpc('fn_delete_collection', { p_id: id });
   if (error) throw error;
