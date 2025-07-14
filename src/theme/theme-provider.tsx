@@ -27,9 +27,13 @@ export function ThemeProvider({ themeOverrides, children, ...other }: ThemeProvi
   });
 
   return (
-    <ThemeVarsProvider disableTransitionOnChange theme={theme} {...other}>
+    <ThemeVarsProvider
+      disableTransitionOnChange
+      theme={theme}
+      {...other}
+    >
       <CssBaseline />
-      <Rtl direction={settings.state.direction}>{children}</Rtl>
+      <Rtl direction={settings.state.contrast === 'hight' ? 'rtl' : 'ltr'}>{children}</Rtl>
     </ThemeVarsProvider>
   );
 }

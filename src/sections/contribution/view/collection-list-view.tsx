@@ -241,6 +241,11 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
         filterable: false,
       },
       {
+        field: 'contribution_amount',
+        headerName: 'Valor del aporte',
+        filterable: false,
+      },
+      {
         field: 'contribution_type',
         headerName: 'Tipo de contribución',
         filterable: false,
