@@ -3,7 +3,6 @@ import type {
   ICollectionUpdate,
   ICollectionDetails,
   IContributorsNames,
-  ICollectionGrid,
 } from 'src/types/collection';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -24,7 +23,7 @@ export const useContributorsNames = () =>
   });
 
 export const useCollections = () =>
-  useQuery<ICollectionGrid[]>({
+  useQuery<ICollectionDetails[]>({
     queryKey: ['collections'],
     queryFn: getCollections,
   });

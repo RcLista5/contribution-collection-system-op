@@ -20,39 +20,29 @@ type ParamsProps = {
   params: GridCellParams;
 };
 
-export function RenderCellPrice({ params }: ParamsProps) {
-  return fCurrency(params.row.price);
-}
-
 export function RenderCellCreatedAt({ params }: ParamsProps) {
   return (
     <Box sx={{ gap: 0.5, display: 'flex', flexDirection: 'column' }}>
-      <span>{fDate(params.row.createdAt)}</span>
+      <span>{fDate(params.row.created_at)}</span>
       <Box
         component="span"
         sx={{ typography: 'caption', color: 'text.secondary' }}
       >
-        {fTime(params.row.createdAt)}
+        {fTime(params.row.created_at)}
       </Box>
     </Box>
   );
 }
-
-export function RenderCellStock({ params }: ParamsProps) {
-  const color: LinearProgressProps['color'] =
-    (params.row.inventoryType === 'out of stock' && 'error') ||
-    (params.row.inventoryType === 'low stock' && 'warning') ||
-    'success';
-
+export function RenderCellUpdatedAt({ params }: ParamsProps) {
   return (
-    <Box sx={{ width: 1, typography: 'caption', color: 'text.secondary' }}>
-      <LinearProgress
-        color={color}
-        variant="determinate"
-        value={(params.row.available * 100) / params.row.quantity}
-        sx={[{ mb: 1, width: 80, height: 6 }]}
-      />
-      {!!params.row.available && params.row.available} {params.row.inventoryType}
+    <Box sx={{ gap: 0.5, display: 'flex', flexDirection: 'column' }}>
+      <span>{fDate(params.row.updated_at)}</span>
+      <Box
+        component="span"
+        sx={{ typography: 'caption', color: 'text.secondary' }}
+      >
+        {fTime(params.row.updated_at)}
+      </Box>
     </Box>
   );
 }

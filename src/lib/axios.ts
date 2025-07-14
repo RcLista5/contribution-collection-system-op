@@ -6,12 +6,15 @@ import { CONFIG } from 'src/global-config';
 
 // ----------------------------------------------------------------------
 
+/*
+// Removed duplicate axiosInstance declaration to avoid redeclaration error.
 const axiosInstance = axios.create({
   baseURL: CONFIG.serverUrl,
   headers: {
     'Content-Type': 'application/json',
   },
 });
+*/
 
 /**
  * Optional: Add token (if using auth)
@@ -26,12 +29,23 @@ const axiosInstance = axios.create({
 *
 */
 
-axiosInstance.interceptors.response.use(
-  (response) => response,
+const axiosInstance = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL || 'https://tudominio.com/api',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+axiosInstance.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('accessToken');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
   (error) => {
-    const message = error?.response?.data?.message || error?.message || 'Something went wrong!';
-    console.error('Axios error:', message);
-    return Promise.reject(new Error(message));
+    return Promise.reject(error);
   }
 );
 

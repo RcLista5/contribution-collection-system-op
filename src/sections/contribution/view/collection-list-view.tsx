@@ -5,8 +5,9 @@ import type {
   GridRowSelectionModel,
   GridColumnVisibilityModel,
 } from '@mui/x-data-grid';
-import type { ICollectionTableFilters, ICollectionGrid } from 'src/types/collection';
+import type { ICollectionTableFilters, ICollectionDetails } from 'src/types/collection';
 
+import { useDispatch } from 'react-redux';
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
 import { useMemo, useState, useEffect, useCallback } from 'react';
 
@@ -19,8 +20,8 @@ import { DataGrid, gridClasses } from '@mui/x-data-grid';
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
-import { PRODUCT_STOCK_OPTIONS } from 'src/_mock';
 import { DashboardContent } from 'src/layouts/dashboard';
+import { setSelectedCollection } from 'src/slices/collection';
 import { useCollections } from 'src/hooks/use-collections';
 
 import { toast } from 'src/components/snackbar';
@@ -30,28 +31,22 @@ import { ConfirmDialog } from 'src/components/custom-dialog';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
 
-import { RenderCellCreatedAt } from '../collection-table-row';
+import { RenderCellCreatedAt, RenderCellUpdatedAt } from '../collection-table-row';
 import { Typography } from '@mui/material';
 
 // ----------------------------------------------------------------------
 
-const PUBLISH_OPTIONS = [
-  { value: 'published', label: 'Published' },
-  { value: 'draft', label: 'Draft' },
-];
-
-const HIDE_COLUMNS = { category: false };
-const HIDE_COLUMNS_TOGGLABLE = ['category', 'actions'];
+const HIDE_COLUMNS = {};
+const HIDE_COLUMNS_TOGGLABLE = ['payment_type'];
 
 // ----------------------------------------------------------------------
 
 export function CollectionListView() {
   const confirmDialog = useBoolean();
   const toolbarOptions = useToolbarSettings();
-  const { data: collections, isLoading } = useCollections();
+  const { data: collections, isLoading, refetch } = useCollections();
 
-  console.log('collection', collections);
-  const [tableData, setTableData] = useState<ICollectionGrid[]>(collections ?? []);
+  const [tableData, setTableData] = useState<ICollectionDetails[]>(collections ?? []);
   const [selectedRows, setSelectedRows] = useState<GridRowSelectionModel>({
     type: 'include',
     ids: new Set(),
@@ -122,14 +117,26 @@ export function CollectionListView() {
             { name: 'Listar' },
           ]}
           action={
-            <Button
-              component={RouterLink}
-              href={paths.dashboard.contribution.new}
-              variant="contained"
-              startIcon={<Iconify icon="mingcute:add-line" />}
-            >
-              Crear
-            </Button>
+            <>
+              <Button
+                onClick={() => refetch()}
+                variant="outlined"
+                startIcon={
+                  <Iconify
+                    icon="solar:restart-bold"
+                    color="secondary"
+                  />
+                }
+              />
+              <Button
+                component={RouterLink}
+                href={paths.dashboard.contribution.new}
+                variant="contained"
+                startIcon={<Iconify icon="mingcute:add-line" />}
+              >
+                Crear
+              </Button>
+            </>
           }
           sx={{ mb: { xs: 3, md: 5 } }}
         />
@@ -145,7 +152,6 @@ export function CollectionListView() {
         >
           <DataGrid
             {...toolbarOptions.settings}
-            checkboxSelection
             disableRowSelectionOnClick
             localeText={esES.components.MuiDataGrid.defaultProps.localeText}
             rows={dataFiltered}
@@ -161,19 +167,6 @@ export function CollectionListView() {
             slots={{
               noRowsOverlay: () => <EmptyContent />,
               noResultsOverlay: () => <EmptyContent title="No results found" />,
-              // toolbar: () => (
-              //   <CollectionTableToolbar
-              //     filters={filters}
-              //     canReset={canReset}
-              //     filteredResults={dataFiltered.length}
-              //     selectedRowCount={selectedRows.ids.size}
-              //     onOpenConfirmDeleteRows={confirmDialog.onTrue}
-              //     options={{ stocks: PRODUCT_STOCK_OPTIONS, publishs: PUBLISH_OPTIONS }}
-              //     /********/
-              //     settings={toolbarOptions.settings}
-              //     onChangeSettings={toolbarOptions.onChangeSettings}
-              //   />
-              // ),
             }}
             slotProps={{
               columnsManagement: {
@@ -206,7 +199,7 @@ type UseGetColumnsProps = {
 
 const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
   const theme = useTheme();
-
+  const dispatch = useDispatch();
   const columns: GridColDef[] = useMemo(
     () => [
       {
@@ -267,23 +260,17 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
         headerName: 'Cargo',
         filterable: false,
       },
-      // {
-      //   field: 'reference_cing',
-      //   headerName: 'N° Ingreso',
-      //   flex: 1,
-      //   minWidth: 360,
-      //   hideable: false,
-      //   renderCell: (params) => (
-      //     <RenderCellCollection
-      //       params={params}
-      //       href={paths.dashboard.contribution.edit(params.row.collection_id)}
-      //     />
-      //   ),
-      // },
       {
         field: 'created_at',
         headerName: 'Fecha de creación',
+        width: 200,
         renderCell: (params) => <RenderCellCreatedAt params={params} />,
+      },
+      {
+        field: 'update_at',
+        headerName: 'Fecha de actualización',
+        width: 200,
+        renderCell: (params) => <RenderCellUpdatedAt params={params} />,
       },
       {
         type: 'actions',
@@ -298,19 +285,21 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
         getActions: (params) => [
           <CustomGridActionsCellItem
             showInMenu
-            label="View"
+            label="Ver"
             icon={<Iconify icon="solar:eye-bold" />}
-            href={paths.dashboard.contribution.edit(params.row.collection_id)}
+            onClick={() => dispatch(setSelectedCollection(params.row))}
+            href={paths.dashboard.contribution.details(params.row.collection_id)}
           />,
           <CustomGridActionsCellItem
             showInMenu
-            label="Edit"
+            label="Editar"
             icon={<Iconify icon="solar:pen-bold" />}
+            onClick={() => dispatch(setSelectedCollection(params.row))}
             href={paths.dashboard.contribution.edit(params.row.collection_id)}
           />,
           <CustomGridActionsCellItem
             showInMenu
-            label="Delete"
+            label="Eliminar"
             icon={<Iconify icon="solar:trash-bin-trash-bold" />}
             onClick={() => onDeleteRow(params.row.collection_id)}
             style={{ color: theme.vars.palette.error.main }}
@@ -327,7 +316,7 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
 // ----------------------------------------------------------------------
 
 type ApplyFilterProps = {
-  inputData: ICollectionGrid[];
+  inputData: ICollectionDetails[];
   filters: ICollectionTableFilters;
 };
 
