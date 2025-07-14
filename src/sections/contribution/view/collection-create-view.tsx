@@ -16,7 +16,7 @@ export function CollectionCreateView() {
         heading="Crear aporte"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Aportes', href: paths.dashboard.carnetization.root },
+          { name: 'Aportes', href: paths.dashboard.contribution.root },
           { name: 'Crear' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}

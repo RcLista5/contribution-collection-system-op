@@ -1,4 +1,4 @@
-import type { ICollectionItem } from 'src/types/collection';
+import type { ICollectionDetails } from 'src/types/collection';
 
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
@@ -21,24 +21,29 @@ import { useCheckoutContext } from '../checkout/context';
 // ----------------------------------------------------------------------
 
 type Props = {
-  collection: ICollectionItem;
+  collection: ICollectionDetails;
   detailsHref: string;
 };
 
 export function CollectionItem({ collection, detailsHref }: Props) {
   const { onAddToCart } = useCheckoutContext();
 
-  const { id, name, coverUrl, price, colors, available, sizes, priceSale, newLabel, saleLabel } =
-    collection;
+  const {
+    collection_id,
+    contribution_amount,
+    contribution_type_id,
+    deposit_number,
+    institution_id,
+  } = collection;
 
   const handleAddCart = async () => {
-    const newCollection = {
-      id,
-      name,
-      coverUrl,
-      available,
-      price,
-      colors: [colors[0]],
+    const newCollection: ICollectionDetails = {
+      id: collection_id,
+      name: collection.,
+      coverUrl: collection.coverUrl,
+      available: collection.available,
+      price: collection.price,
+      colors: [collection.colors[0]],
       size: sizes[0],
       quantity: 1,
     };
@@ -63,12 +68,18 @@ export function CollectionItem({ collection, detailsHref }: Props) {
         }}
       >
         {newLabel.enabled && (
-          <Label variant="filled" color="info">
+          <Label
+            variant="filled"
+            color="info"
+          >
             {newLabel.content}
           </Label>
         )}
         {saleLabel.enabled && (
-          <Label variant="filled" color="error">
+          <Label
+            variant="filled"
+            color="error"
+          >
             {saleLabel.content}
           </Label>
         )}
@@ -97,11 +108,17 @@ export function CollectionItem({ collection, detailsHref }: Props) {
             }),
           ]}
         >
-          <Iconify icon="solar:cart-plus-bold" width={24} />
+          <Iconify
+            icon="solar:cart-plus-bold"
+            width={24}
+          />
         </Fab>
       )}
 
-      <Tooltip title={!available && 'Out of stock'} placement="bottom-end">
+      <Tooltip
+        title={!available && 'Out of stock'}
+        placement="bottom-end"
+      >
         <Image
           alt={name}
           src={coverUrl}
@@ -113,8 +130,17 @@ export function CollectionItem({ collection, detailsHref }: Props) {
   );
 
   const renderContent = () => (
-    <Stack spacing={2.5} sx={{ p: 3, pt: 2 }}>
-      <Link component={RouterLink} href={detailsHref} color="inherit" variant="subtitle2" noWrap>
+    <Stack
+      spacing={2.5}
+      sx={{ p: 3, pt: 2 }}
+    >
+      <Link
+        component={RouterLink}
+        href={detailsHref}
+        color="inherit"
+        variant="subtitle2"
+        noWrap
+      >
         {name}
       </Link>
 
@@ -125,7 +151,10 @@ export function CollectionItem({ collection, detailsHref }: Props) {
 
         <Box sx={{ gap: 0.5, display: 'flex', typography: 'subtitle1' }}>
           {priceSale && (
-            <Box component="span" sx={{ color: 'text.disabled', textDecoration: 'line-through' }}>
+            <Box
+              component="span"
+              sx={{ color: 'text.disabled', textDecoration: 'line-through' }}
+            >
               {fCurrency(priceSale)}
             </Box>
           )}

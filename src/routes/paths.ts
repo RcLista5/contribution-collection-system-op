@@ -80,6 +80,7 @@ export const paths = {
     contribution: {
       root: `${ROOTS.DASHBOARD_ADMIN}/contribution`,
       new: `${ROOTS.DASHBOARD_ADMIN}/contribution/new`,
+      details: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contribution/${id}/details`,
       edit: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contribution/${id}/edit`,
     },
     carnetization: {

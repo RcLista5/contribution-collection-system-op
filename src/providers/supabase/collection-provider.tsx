@@ -1,9 +1,21 @@
-import type { ICollectionBase, ICollectionUpdate, ICollectionDetails } from 'src/types/collection';
+import type {
+  ICollectionBase,
+  ICollectionUpdate,
+  ICollectionDetails,
+  IContributorsNames,
+  ICollectionGrid,
+} from 'src/types/collection';
 
 import { supabase } from 'src/lib/supabase';
 
-export const getCollections = async (): Promise<ICollectionDetails[]> => {
+export const getCollections = async (): Promise<ICollectionGrid[]> => {
   const { data, error } = await supabase.rpc('fn_get_collections');
+  if (error) throw error;
+  return data;
+};
+
+export const getContributorsNames = async (): Promise<IContributorsNames[]> => {
+  const { data, error } = await supabase.rpc('fn_get_contributor_name');
   if (error) throw error;
   return data;
 };
@@ -18,19 +30,9 @@ export const createCollection = async (
   collection: ICollectionBase
 ): Promise<ICollectionDetails> => {
   const { data, error } = await supabase.rpc('fn_create_collection', {
-    ...collection,
-    p_contributor_id: collection.contributor_id,
-    p_collection_date: collection.collection_date,
-    p_payment_type_id: collection.payment_type_id,
-    p_deposit_number: collection.deposit_number,
-    p_reference_crca: collection.reference_crca,
-    p_reference_cing: collection.reference_cing,
-    p_contribution_amount: collection.contribution_amount,
-    p_contribution_type_id: collection.contribution_type_id,
-    p_economic_activity_id: collection.economic_activity_id,
-    p_institution_id: collection.institution_id,
-    p_role_id: collection.role_id,
+    data: collection,
   });
+
   if (error) throw error;
   return data;
 };
