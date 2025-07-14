@@ -35,7 +35,6 @@ import { toast } from 'src/components/snackbar';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
 import { ContributorsAutocomplete } from './contributor-autocomplete';
-import omit from 'lodash/omit';
 
 export type CollectionCreateSchemaType = zod.infer<typeof CollectionCreateSchema>;
 

@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 
 import { CONFIG } from 'src/global-config';
 
-import { ProductListView } from 'src/sections/product/view';
+import { CollectionListView } from 'src/sections/contribution/view/collection-list-view';
 
 // ----------------------------------------------------------------------
 
-export const metadata: Metadata = { title: `Product list | Dashboard - ${CONFIG.appName}` };
+export const metadata: Metadata = { title: `Collection list | Dashboard - ${CONFIG.appName}` };
 
 export default function Page() {
-  return <ProductListView />;
+  return <CollectionListView />;
 }
