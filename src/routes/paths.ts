@@ -92,6 +92,7 @@ export const paths = {
       new: `${ROOTS.DASHBOARD_ADMIN}/contributor/new`,
       details: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contributor/${id}`,
       edit: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contributor/${id}/edit`,
+      card: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contributor/${id}/card`,
       demo: {
         details: `${ROOTS.DASHBOARD_ADMIN}/contributor/${MOCK_ID}`,
         edit: `${ROOTS.DASHBOARD_ADMIN}/contributor/${MOCK_ID}/edit`,

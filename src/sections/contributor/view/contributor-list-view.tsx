@@ -265,6 +265,13 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
           />,
           <CustomGridActionsCellItem
             showInMenu
+            label="Carnet"
+            icon={<Iconify icon="solar:cart-plus-bold" />}
+            onClick={() => dispatch(setContributorData(params.row))}
+            href={paths.dashboard.contributor.card(params.row.contributor_id)}
+          />,
+          <CustomGridActionsCellItem
+            showInMenu
             label="Eliminar"
             icon={<Iconify icon="solar:trash-bin-trash-bold" />}
             onClick={() => onDeleteRow(params.row.contributor_id)}

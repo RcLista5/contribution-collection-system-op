@@ -1,6 +1,10 @@
 'use client';
 
-import type { IContributorItem, IContributorDetails } from 'src/types/contributor';
+import type {
+  IContributorItem,
+  IContributorCard,
+  IContributorDetails,
+} from 'src/types/contributor';
 
 import { supabase } from 'src/lib/supabase';
 
@@ -107,6 +111,24 @@ export const getAllContributors = async (): Promise<IContributorDetails[]> => {
     return contributors || [];
   } catch (error) {
     console.error('Error fetching contributors:', error);
+    throw error;
+  }
+};
+
+export const getCardContributorById = async (contributor_id: number): Promise<IContributorCard> => {
+  try {
+    const { data, error } = await supabase.rpc('fn_get_contributor_card_by_id', {
+      i_contributor_id: contributor_id,
+    });
+    console.log('data', data);
+    // .select('*')
+    // .single();
+    if (error) {
+      throw error;
+    }
+    return data;
+  } catch (error) {
+    console.error('Error fetching catalogs:', error);
     throw error;
   }
 };
