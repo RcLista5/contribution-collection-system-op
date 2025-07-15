@@ -51,11 +51,6 @@ export function CollectionListView() {
   const [tableData, setTableData] = useState<ICollectionDetails[]>(collections ?? []);
   const [selectedRow, setSelectedRow] = useState<ICollectionDetails | null>(null);
 
-  const [selectedRows, setSelectedRows] = useState<GridRowSelectionModel>({
-    type: 'include',
-    ids: new Set(),
-  });
-
   const filters = useSetState<ICollectionTableFilters>({
     publish: [],
     stock: [],
@@ -167,7 +162,6 @@ export function CollectionListView() {
             initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
             columnVisibilityModel={columnVisibilityModel}
             onColumnVisibilityModelChange={(newModel) => setColumnVisibilityModel(newModel)}
-            onRowSelectionModelChange={(newSelectionModel) => setSelectedRows(newSelectionModel)}
             slots={{
               noRowsOverlay: () => <EmptyContent />,
               noResultsOverlay: () => <EmptyContent title="No results found" />,
