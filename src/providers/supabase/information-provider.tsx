@@ -14,7 +14,6 @@ export const createOpInformation = async (
     let fotoUrl = opInformation.president_signature?.name ?? '';
     if (file) {
       const fileName = `signatures/${Date.now()}_${file.name}`;
-      // Subir archivo
       const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file);
       if (uploadError) throw uploadError;
       const {
@@ -28,20 +27,11 @@ export const createOpInformation = async (
       president_signature_url: fotoUrl,
     };
 
-    // const { data, error } = await supabase
-    //   .rpc('fn_create_opInformation', {
-    //     p_opInformation_json: opInformationData,
-    //   })
-    //   .select('*')
-    //   .single();
-    console.log('opInformationData', opInformationData);
     const { data, error } = await (supabase as any)
       .from('political_organization_data')
       .insert(opInformationData)
       .select('*')
       .single();
-    console.log('dataerror:', error);
-    console.log('data:', data);
     if (error) throw error;
     return data as IOpInformationItem;
   } catch (error) {
@@ -58,7 +48,6 @@ export const updateOpInformation = async (
     let fotoUrl = opInformation.president_signature?.name ?? '';
     if (file) {
       const fileName = `signatures/${Date.now()}_${file.name}`;
-      // Subir archivo
       const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file);
       if (uploadError) throw uploadError;
       const {
@@ -97,7 +86,6 @@ export const getOpInformation = async (): Promise<IOpInformationItem> => {
     if (error) {
       throw error;
     }
-    console.log('opInformations', opInformations);
     return opInformations || null;
   } catch (error) {
     console.error('Error fetching opInformations:', error);

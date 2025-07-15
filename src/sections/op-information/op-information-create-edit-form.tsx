@@ -21,14 +21,15 @@ import { MenuItem, Skeleton, Typography, CircularProgress } from '@mui/material'
 
 import { useRouter } from 'src/routes/hooks';
 
+import {
+  useOpInformation,
+  useCreateOpInformation,
+  useUpdateOpInformation,
+} from 'src/hooks/use-information';
+
 import { DashboardContent } from 'src/layouts/dashboard';
 import { REGEX_TEXT_ONLY_NUMBERS } from 'src/validations/validators';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
-import {
-  getOpInformation,
-  createOpInformation,
-  updateOpInformation,
-} from 'src/providers/supabase/information-provider';
 
 import { Upload } from 'src/components/upload';
 import { toast } from 'src/components/snackbar';
@@ -40,13 +41,17 @@ export function OpInformationCreateEditForm() {
   //const { user } = useMockedUser();
   const openInformation = useBoolean(true);
   const openPresident = useBoolean(true);
+
+  const { data: opInformation } = useOpInformation();
+  const createMutation = useCreateOpInformation();
+  const updateMutation = useUpdateOpInformation();
   const [catalogs, setCatalogs] = useState<ICatalogs[]>([]);
-  const [opInformation, setOpInformation] = useState<IOpInformationItem | null>(null);
+  // const [opInformation, setOpInformation] = useState<IOpInformationItem | null>(null);
 
   const fetchData = useCallback(async () => {
     const catalogsData = await getCatalogByParents(['CARGOS_OP']);
-    const opInformationsData = await getOpInformation();
-    setOpInformation(opInformationsData);
+    // const opInformationsData = useOpInformation();
+    // setOpInformation(opInformationsData);
     setCatalogs(catalogsData);
   }, []);
 
@@ -151,7 +156,6 @@ export function OpInformationCreateEditForm() {
     handleSubmit,
     formState: { isSubmitting, errors },
   } = methods;
-  console.info('errorss:', errors);
   useEffect(() => {
     if (Object.keys(errors).length > 0) {
       const firstError =
@@ -180,8 +184,7 @@ export function OpInformationCreateEditForm() {
           if (blob.size > 0) {
             const filename = opInformation.president_signature_url.split('/').pop() ?? 'photo.png';
             const file1 = new File([blob], filename, { type: blob.type });
-            // setFileSignature(file1);
-            setValue('president_signature', file1, { shouldValidate: true }); // 👈 Vincula al formulario
+            setValue('president_signature', file1, { shouldValidate: true });
           } else {
             console.warn('Imagen vacía. Blob size = 0.');
           }
@@ -212,9 +215,11 @@ export function OpInformationCreateEditForm() {
     const updatedData = data_id != null ? { ...restData, data_id } : { ...restData };
     try {
       if (data.data_id) {
-        await updateOpInformation(updatedData as IOpInformationItem);
+        // await updateOpInformation(updatedData as IOpInformationItem);
+        await updateMutation.mutateAsync(updatedData as IOpInformationItem);
       } else {
-        await createOpInformation(updatedData as IOpInformationItem);
+        // await createOpInformation(updatedData as IOpInformationItem);
+        await createMutation.mutateAsync(updatedData as IOpInformationItem);
       }
       console.info('currentContributor:', updatedData);
 
