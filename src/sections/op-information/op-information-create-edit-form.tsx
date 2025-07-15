@@ -368,16 +368,12 @@ export function OpInformationCreateEditForm() {
                     variant="subtitle2"
                     padding={2}
                   >
-                    Fimbre del presidente/a
+                    Firma del presidente/a
                   </Typography>
 
                   <Controller
                     name="president_signature"
                     control={control}
-                    // rules={{
-                    //   required: 'Debe subir una imagen',
-                    //   validate: (file1) => file1 instanceof File || 'Archivo inválido',
-                    // }}
                     render={({ field, fieldState }) => (
                       <Upload
                         value={field.value}
@@ -385,7 +381,7 @@ export function OpInformationCreateEditForm() {
                           handleDropSingleFile(acceptedFiles, field.onChange)
                         }
                         onDelete={() => {
-                          field.onChange(null); // Eliminar del form
+                          field.onChange(null);
                         }}
                         error={!!fieldState.error}
                         helperText={fieldState.error?.message}
@@ -444,11 +440,7 @@ export function OpInformationCreateEditForm() {
           <Skeleton
             variant="text"
             width={300}
-            height={40}
-          />
-          <Skeleton
-            variant="rectangular"
-            height={300}
+            height={60}
           />
         </Box>
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 5 }}>

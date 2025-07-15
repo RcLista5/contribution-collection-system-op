@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 
 import { getCardContributorById } from 'src/providers/supabase/contributor-provider';
 
+import { LoadingScreen } from 'src/components/loading-screen';
+
 import { ContributorCardView } from 'src/sections/contributor/view';
 
 type Props = {
@@ -11,8 +13,6 @@ type Props = {
 };
 
 export function ContributorCardClient({ id }: Props) {
-  //const contributorData = useSelector((state: RootState) => state.contributor.contributorData);
-  // const contributor = await getCardContributorById(Number(id));
   const [carnetData, setCarnetData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -23,7 +23,6 @@ export function ContributorCardClient({ id }: Props) {
         setCarnetData(data);
       } catch (err) {
         console.log('error', err);
-        // Maneja el error si lo necesitas
       } finally {
         setLoading(false);
       }
@@ -32,6 +31,7 @@ export function ContributorCardClient({ id }: Props) {
     fetchDetails();
   }, [id]);
 
-  if (loading) return <div>Cargando...</div>;
+  if (loading) return <LoadingScreen />;
+
   return <ContributorCardView carnetData={carnetData} />;
 }

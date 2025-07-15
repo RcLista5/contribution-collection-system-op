@@ -1,5 +1,5 @@
 import type { SWRConfiguration } from 'swr';
-import type { IContributorItem, ContributorsData } from 'src/types/contributor';
+import type { IContributorItem } from 'src/types/contributor';
 
 import useSWR from 'swr';
 import { useMemo } from 'react';
@@ -7,42 +7,15 @@ import { useMemo } from 'react';
 import { fetcher, endpoints } from 'src/lib/axios';
 import { getAllContributors } from 'src/providers/supabase/contributor-provider';
 
-// ----------------------------------------------------------------------
-
 const swrOptions: SWRConfiguration = {
   revalidateIfStale: false,
   revalidateOnFocus: false,
   revalidateOnReconnect: false,
 };
 
-// ----------------------------------------------------------------------
-
-
-
-// export function useGetContributors() {
-//   const url = endpoints.contributor.list;
-//   const { data, isLoading, error, isValidating } = useSWR<ContributorsData>(url, fetcher, {
-//     ...swrOptions,
-//   });
-//   const memoizedValue = useMemo(
-//     () => ({
-//       contributors: data?.products || [],
-//       contributorsLoading: isLoading,
-//       contributorsError: error,
-//       contributorsValidating: isValidating,
-//       contributorsEmpty: !isLoading && !isValidating && !data?.products.length,
-//     }),
-//     [data?.products, error, isLoading, isValidating]
-//   );
-
-//   return memoizedValue;
-// }
 export function useGetContributors() {
-   const url = endpoints.contributor.list;
-  const { data, error, isLoading, isValidating } = useSWR(
-    url, // clave única para cache
-    getAllContributors
-  );
+  const url = endpoints.contributor.list;
+  const { data, error, isLoading, isValidating } = useSWR(url, getAllContributors);
 
   const memoizedValue = useMemo(
     () => ({
@@ -65,7 +38,6 @@ type ContributorData = {
 };
 
 export function useGetContributor(contributorId: string) {
-  console.log("contributorId",contributorId)
   const url = contributorId ? [endpoints.contributor.details, { params: { contributorId } }] : '';
 
   const { data, isLoading, error, isValidating } = useSWR<ContributorData>(url, fetcher, {
@@ -98,7 +70,6 @@ export function useSearchContributors(query: string) {
     ...swrOptions,
     keepPreviousData: true,
   });
-  console.log("useSearchContributors")
   const memoizedValue = useMemo(
     () => ({
       searchResults: data?.results || [],

@@ -120,9 +120,7 @@ export const getCardContributorById = async (contributor_id: number): Promise<IC
     const { data, error } = await supabase.rpc('fn_get_contributor_card_by_id', {
       i_contributor_id: contributor_id,
     });
-    console.log('data', data);
-    // .select('*')
-    // .single();
+
     if (error) {
       throw error;
     }

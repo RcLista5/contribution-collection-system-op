@@ -32,9 +32,9 @@ export function AuthSplitSection({
   method,
   methods,
   layoutQuery = 'md',
-  title = 'Manage the job',
-  imgUrl = `${CONFIG.assetsDir}/assets/illustrations/illustration-dashboard.webp`,
-  subtitle = 'More effectively with optimized workflows.',
+  title = 'Gestiona el trabajo',
+  imgUrl = `${CONFIG.assetsDir}/assets/illustrations/logo-login.png`,
+  subtitle = 'Sistema de recaudación de aportes.',
   ...other
 }: AuthSplitSectionProps) {
   return (
@@ -67,7 +67,10 @@ export function AuthSplitSection({
       {...other}
     >
       <div>
-        <Typography variant="h3" sx={{ textAlign: 'center' }}>
+        <Typography
+          variant="h3"
+          sx={{ textAlign: 'center' }}
+        >
           {title}
         </Typography>
 
@@ -86,7 +89,10 @@ export function AuthSplitSection({
       />
 
       {!!methods?.length && method && (
-        <Box component="ul" sx={{ gap: 2, display: 'flex' }}>
+        <Box
+          component="ul"
+          sx={{ gap: 2, display: 'flex' }}
+        >
           {methods.map((option) => {
             const selected = method === option.label.toLowerCase();
 
@@ -101,7 +107,10 @@ export function AuthSplitSection({
                   }),
                 }}
               >
-                <Tooltip title={option.label} placement="top">
+                <Tooltip
+                  title={option.label}
+                  placement="top"
+                >
                   <Link
                     component={RouterLink}
                     href={option.path}
