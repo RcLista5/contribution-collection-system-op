@@ -1,11 +1,65 @@
 import type { SWRConfiguration } from 'swr';
-import type { IContributorItem } from 'src/types/contributor';
+import type { IContributorCard, IContributorItem } from 'src/types/contributor';
 
 import useSWR from 'swr';
 import { useMemo } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { fetcher, endpoints } from 'src/lib/axios';
-import { getAllContributors } from 'src/providers/supabase/contributor-provider';
+import {
+  getContributors,
+  createContributor,
+  updateContributor,
+  deleteContributor,
+  getCardContributorById,
+  validateUniqueContributorDni,
+} from 'src/providers/supabase/contributor-provider';
+
+export const useValidateUniqueContributorDni = (dni: string) =>
+  useQuery<boolean>({
+    queryKey: ['contributors', dni],
+    queryFn: () => validateUniqueContributorDni(dni),
+    enabled: !!dni,
+  });
+
+export const useCardContributorById = (id: number) =>
+  useQuery<IContributorCard>({
+    queryKey: ['contributors', id],
+    queryFn: () => getCardContributorById(id),
+  });
+
+
+export const useCreateContributor = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (contributor: IContributorItem) => createContributor(contributor),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['contributors'] });
+    },
+  });
+};
+
+export const useUpdateContributor = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (contributor: IContributorItem) => updateContributor(contributor),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['contributors'] });
+    },
+  });
+};
+
+export const useDeleteContributor = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (contributor_id: number) => deleteContributor(contributor_id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['contributors'] });
+    },
+  });
+};
+
+// GET
 
 const swrOptions: SWRConfiguration = {
   revalidateIfStale: false,
@@ -13,9 +67,9 @@ const swrOptions: SWRConfiguration = {
   revalidateOnReconnect: false,
 };
 
-export function useGetContributors() {
+export function useContributors() {
   const url = endpoints.contributor.list;
-  const { data, error, isLoading, isValidating } = useSWR(url, getAllContributors);
+  const { data, error, isLoading, isValidating } = useSWR(url, getContributors);
 
   const memoizedValue = useMemo(
     () => ({

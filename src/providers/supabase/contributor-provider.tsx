@@ -14,6 +14,7 @@ export const validateUniqueContributorDni = async (contributor_dni: string): Pro
     .from('contributors')
     .select('contributor_id')
     .eq('contributor_dni', contributor_dni)
+    .eq('status', true)
     .maybeSingle();
 
   if (error) {
@@ -32,7 +33,6 @@ export const createContributor = async (
     let fotoUrl = contributor.photo.name ?? '';
     if (file) {
       const fileName = `contributors/${Date.now()}_${file.name}`;
-      // Subir archivo
       const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file);
       if (uploadError) throw uploadError;
       const {
@@ -46,12 +46,11 @@ export const createContributor = async (
       photo_url: fotoUrl,
     };
 
-    const { data, error } = await supabase
-      .rpc('fn_create_contributor', {
-        p_contributor_json: contributorData,
-      })
-      .select('*')
-      .single();
+    const { data, error } = await supabase.rpc('fn_create_contributor', {
+      p_contributor_json: contributorData,
+    });
+    // .select('*')
+    // .single();
     if (error) throw error;
     return data as IContributorItem;
   } catch (error) {
@@ -85,13 +84,10 @@ export const updateContributor = async (
       ...restContributor,
       photo_url: fotoUrl,
     };
+    const { data, error } = await supabase.rpc('fn_update_contributor', {
+      p_contributor_json: contributorData,
+    });
 
-    const { data, error } = await (supabase as any)
-      .from('contributors')
-      .update(contributorData)
-      .eq('contributor_id', contributorData.contributor_id)
-      .select('*')
-      .single();
     if (error) throw error;
     return data as IContributorItem;
   } catch (error) {
@@ -100,10 +96,10 @@ export const updateContributor = async (
   }
 };
 
-export const getAllContributors = async (): Promise<IContributorDetails[]> => {
+export const getContributors = async (): Promise<IContributorDetails[]> => {
   try {
     const { data: contributors, error } = await (supabase as any)
-      .from('contributors_with_catalog')
+      .from('view_contributors')
       .select('*');
     if (error) {
       throw error;
@@ -129,4 +125,11 @@ export const getCardContributorById = async (contributor_id: number): Promise<IC
     console.error('Error fetching catalogs:', error);
     throw error;
   }
+};
+
+export const deleteContributor = async (contributor_id: number) => {
+  const { error } = await supabase.rpc('fn_delete_contributor', {
+    i_contributor_id: contributor_id,
+  });
+  if (error) throw error;
 };

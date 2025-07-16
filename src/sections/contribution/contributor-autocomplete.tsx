@@ -1,14 +1,14 @@
 import type { IContributorsNames } from 'src/types/collection';
-import { useState, useMemo, useEffect } from 'react';
+
+import { useMemo, useState } from 'react';
+import match from 'autosuggest-highlight/match';
+import parse from 'autosuggest-highlight/parse';
 
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
-import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
-
-import match from 'autosuggest-highlight/match';
-import parse from 'autosuggest-highlight/parse';
 
 import { Iconify } from 'src/components/iconify';
 
@@ -46,7 +46,7 @@ export function ContributorsAutocomplete({ contributors, onSelect, placeholder }
         onChange={handleChange}
         onFocus={() => setShowList(true)}
         onClick={() => setShowList(true)}
-        placeholder={placeholder || 'Buscar contribuidor'}
+        placeholder={placeholder || 'Buscar aportante'}
         slotProps={{
           input: {
             startAdornment: (

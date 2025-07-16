@@ -5,7 +5,7 @@ import { CONFIG } from 'src/global-config';
 import { ContributorCreateView } from 'src/sections/contributor/view';
 
 export const metadata: Metadata = {
-  title: `Crear un nuevo aportante | Dashboard - ${CONFIG.appName}`,
+  title: `Crear aportante  - ${CONFIG.appName}`,
 };
 
 export default function Page() {

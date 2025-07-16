@@ -1,5 +1,5 @@
 import type { ICatalogs } from 'src/types/catalog';
-import type { ICollectionUpdate, ICollectionBase, ICollectionDetails } from 'src/types/collection';
+import type { ICollectionBase, ICollectionUpdate, ICollectionDetails } from 'src/types/collection';
 
 import dayjs from 'dayjs';
 import { z as zod } from 'zod';
@@ -23,7 +23,6 @@ import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
 import {
-  useCollections,
   useCreateCollection,
   useUpdateCollection,
   useContributorsNames,
@@ -287,7 +286,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                 </Field.Select>
                 <Field.Text
                   name="deposit_number"
-                  label="Número de deposito"
+                  label="Número de depósito"
                 />
                 <Field.InputMask
                   name="reference_crca"
@@ -408,7 +407,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
         disabled={isSubmitting}
         onClick={() => console.log('errors', errors)}
       >
-        {!currentCollection ? 'Crear' : 'Actualizar'}
+        {!currentCollection ? 'Guardar' : 'Actualizar'}
       </Button>
     </Box>
   );

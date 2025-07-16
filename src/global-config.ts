@@ -31,9 +31,8 @@ export type ConfigValue = {
 };
 
 // ----------------------------------------------------------------------
-console.log('URL:', process.env.NEXT_PUBLIC_SUPABASE_URL);
 export const CONFIG: ConfigValue = {
-  appName: 'Minimal UI',
+  appName: 'Sistema SIRA',
   appVersion: packageJson.version,
   serverUrl: process.env.NEXT_PUBLIC_SERVER_URL ?? '',
   assetsDir: process.env.NEXT_PUBLIC_ASSETS_DIR ?? '',

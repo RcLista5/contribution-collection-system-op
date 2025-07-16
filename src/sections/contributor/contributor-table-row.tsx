@@ -1,11 +1,10 @@
 import type { GridCellParams } from '@mui/x-data-grid';
-import type { LinearProgressProps } from '@mui/material/LinearProgress';
 
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Avatar from '@mui/material/Avatar';
 import ListItemText from '@mui/material/ListItemText';
-import LinearProgress from '@mui/material/LinearProgress';
+// import LinearProgress from '@mui/material/LinearProgress';
 
 import { RouterLink } from 'src/routes/components';
 
@@ -39,6 +38,13 @@ export function RenderCellBirthDate({ params }: ParamsProps) {
     </Box>
   );
 }
+export function RenderCellAffiliationDate({ params }: ParamsProps) {
+  return (
+    <Box sx={{ gap: 0.5, display: 'flex', flexDirection: 'column' }}>
+      <span>{fDate(params.row.affiliation_date)}</span>
+    </Box>
+  );
+}
 export function RenderCellCreatedAt({ params }: ParamsProps) {
   return (
     <Box sx={{ gap: 0.5, display: 'flex', flexDirection: 'column' }}>
@@ -66,24 +72,38 @@ export function RenderCellUpdatedAt({ params }: ParamsProps) {
   );
 }
 
-export function RenderCellStock({ params }: ParamsProps) {
-  const color: LinearProgressProps['color'] =
-    (params.row.inventoryType === 'out of stock' && 'error') ||
-    (params.row.inventoryType === 'low stock' && 'warning') ||
-    'success';
-
+export function RenderCellContact({ params }: ParamsProps) {
   return (
-    <Box sx={{ width: 1, typography: 'caption', color: 'text.secondary' }}>
-      <LinearProgress
-        color={color}
-        variant="determinate"
-        value={(params.row.available * 100) / params.row.quantity}
-        sx={[{ mb: 1, width: 80, height: 6 }]}
-      />
-      {!!params.row.available && params.row.available} {params.row.inventoryType}
+    <Box sx={{ gap: 0.5, display: 'flex', flexDirection: 'column' }}>
+      <span>{params.row.email}</span>
+      <Box
+        component="span"
+        sx={{ typography: 'caption', color: 'text.secondary' }}
+      >
+        {params.row.mobile_number}
+      </Box>
     </Box>
   );
 }
+
+// export function RenderCellStock({ params }: ParamsProps) {
+//   const color: LinearProgressProps['color'] =
+//     (params.row.inventoryType === 'out of stock' && 'error') ||
+//     (params.row.inventoryType === 'low stock' && 'warning') ||
+//     'success';
+
+//   return (
+//     <Box sx={{ width: 1, typography: 'caption', color: 'text.secondary' }}>
+//       <LinearProgress
+//         color={color}
+//         variant="determinate"
+//         value={(params.row.available * 100) / params.row.quantity}
+//         sx={[{ mb: 1, width: 80, height: 6 }]}
+//       />
+//       {!!params.row.available && params.row.available} {params.row.inventoryType}
+//     </Box>
+//   );
+// }
 
 export function RenderCellContributor({ params, href }: ParamsProps & { href: string }) {
   return (

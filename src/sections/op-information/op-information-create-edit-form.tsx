@@ -38,7 +38,6 @@ import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
 export function OpInformationCreateEditForm() {
   const router = useRouter();
-  //const { user } = useMockedUser();
   const openInformation = useBoolean(true);
   const openPresident = useBoolean(true);
 
@@ -46,12 +45,9 @@ export function OpInformationCreateEditForm() {
   const createMutation = useCreateOpInformation();
   const updateMutation = useUpdateOpInformation();
   const [catalogs, setCatalogs] = useState<ICatalogs[]>([]);
-  // const [opInformation, setOpInformation] = useState<IOpInformationItem | null>(null);
 
   const fetchData = useCallback(async () => {
     const catalogsData = await getCatalogByParents(['CARGOS_OP']);
-    // const opInformationsData = useOpInformation();
-    // setOpInformation(opInformationsData);
     setCatalogs(catalogsData);
   }, []);
 
@@ -62,8 +58,6 @@ export function OpInformationCreateEditForm() {
   const [loadingPhoto, setLoadingPhoto] = useState<boolean>(
     !!opInformation?.president_signature_url
   );
-
-  // // Obtener catálogos
 
   const OPTIONS_TYPE_POSITION =
     catalogs.find((item) => item.parent_activity_mnemonic == 'CARGOS_OP')?.catalogs ?? [];
@@ -78,6 +72,10 @@ export function OpInformationCreateEditForm() {
       .regex(REGEX_TEXT_ONLY_NUMBERS, { message: 'Solo se permiten números!' })
       .length(13, { message: 'El Ruc debe tener exactamente 13 dígitos!' }),
     name: zod.string().nonempty('Nombre requerido!'),
+    abbreviation: zod
+      .string({ required_error: 'Las siglas son requeridas!' })
+      .nonempty('Las siglas son requerido!')
+      .max(10, { message: 'Las siglas deben tener máximo 10 dígitos!' }),
     phone_number: zod
       .string()
       .transform((value) => value.replace(/\D/g, '')) // eliminar todo excepto números
@@ -96,10 +94,16 @@ export function OpInformationCreateEditForm() {
       .string()
       .min(1, { message: 'Correo electrónico requerido!' })
       .email({ message: 'Correo electrónico debe ser válido!' }),
-
     president_signature: schemaHelper.file({ message: 'Firma requerida!' }),
     president_signature_url: zod.string().optional(),
-    president_name: zod.string().min(1, { message: 'Nombre del presidente requerido!' }),
+    president_name: zod
+      .string()
+      .nonempty('Nombre del presidente requerido!')
+      .max(50, 'El nombre del presidente no puede tener más de 50 caracteres'),
+    president_alias: zod
+      .string()
+      .nonempty('Alias del presidente requerido!')
+      .max(50, 'El alias del presidente no puede tener más de 50 caracteres'),
     president_position: schemaHelper.nullableInput(
       zod.number().min(1, { message: 'Cargo del presidente requerido!' }),
       {
@@ -112,6 +116,10 @@ export function OpInformationCreateEditForm() {
       .regex(REGEX_TEXT_ONLY_NUMBERS, { message: 'Solo se permiten números!' })
       .length(10, { message: 'El DNI debe tener exactamente 10 dígitos!' }),
     status: zod.boolean().optional(),
+    address: zod
+      .string({ required_error: 'La dirección requerida!' })
+      .nonempty('La dirección requerida!')
+      .max(255, { message: 'La dirección de 255 dígitos!' }),
   });
   const defaultValues: OpInformationCreateSchemaType = {
     data_id: 0,
@@ -123,8 +131,11 @@ export function OpInformationCreateEditForm() {
     president_signature: '',
     president_signature_url: '',
     president_name: '',
+    president_alias: '',
     president_position: null,
     president_dni: '',
+    abbreviation: '',
+    address: '',
     status: true,
   };
   const currentOpInformation = {
@@ -137,8 +148,11 @@ export function OpInformationCreateEditForm() {
     president_signature: opInformation?.president_signature ?? '',
     president_signature_url: opInformation?.president_signature_url ?? '',
     president_name: opInformation?.president_name ?? '',
+    president_alias: opInformation?.president_alias ?? '',
     president_position: opInformation?.president_position ?? null,
     president_dni: opInformation?.president_dni ?? '',
+    abbreviation: opInformation?.abbreviation ?? '',
+    address: opInformation?.address ?? '',
     status: opInformation?.status ?? true,
   };
 
@@ -161,9 +175,12 @@ export function OpInformationCreateEditForm() {
       const firstError =
         errors.dni?.message ||
         errors.name?.message ||
+        errors.address?.message ||
         errors.email?.message ||
+        errors.phone_number?.message ||
         errors.president_dni?.message ||
         errors.president_name?.message ||
+        errors.president_alias?.message ||
         errors.president_position?.message ||
         errors.president_signature?.message;
 
@@ -173,7 +190,6 @@ export function OpInformationCreateEditForm() {
     }
   }, [errors]);
 
-  // Obtener la imagen desde photo_url
   useEffect(() => {
     const fetchPhoto = async () => {
       if (opInformation?.president_signature_url) {
@@ -215,10 +231,8 @@ export function OpInformationCreateEditForm() {
     const updatedData = data_id != null ? { ...restData, data_id } : { ...restData };
     try {
       if (data.data_id) {
-        // await updateOpInformation(updatedData as IOpInformationItem);
         await updateMutation.mutateAsync(updatedData as IOpInformationItem);
       } else {
-        // await createOpInformation(updatedData as IOpInformationItem);
         await createMutation.mutateAsync(updatedData as IOpInformationItem);
       }
       console.info('currentContributor:', updatedData);
@@ -248,7 +262,6 @@ export function OpInformationCreateEditForm() {
     <Card>
       <CardHeader
         title="Datos Organización Política"
-        // subheader="Representante legal, presidente"
         action={renderCollapseButton(openInformation.value, openInformation.onToggle)}
         sx={{ mb: 3 }}
       />
@@ -260,10 +273,7 @@ export function OpInformationCreateEditForm() {
             container
             spacing={2}
           >
-            <Grid
-              size={{ xs: 12, md: 12 }}
-              pb={2}
-            >
+            <Grid size={{ xs: 12, md: 12 }}>
               <Box
                 sx={{
                   rowGap: 2,
@@ -281,7 +291,14 @@ export function OpInformationCreateEditForm() {
                   name="name"
                   label="Nombre"
                 />
-
+                <Field.Text
+                  name="abbreviation"
+                  label="Siglas"
+                />
+                <Field.Text
+                  name="email"
+                  label="Correo eléctronico"
+                />
                 <Field.InputMask
                   name="phone_number"
                   label="Número de teléfono"
@@ -295,9 +312,20 @@ export function OpInformationCreateEditForm() {
                   placeholder="Número de celular"
                   defaultCountry="EC"
                 />
+              </Box>
+            </Grid>
+            <Grid
+              size={{ xs: 12, md: 12 }}
+              pb={2}
+            >
+              <Box
+                sx={{
+                  display: 'grid',
+                }}
+              >
                 <Field.Text
-                  name="email"
-                  label="Correo eléctronico"
+                  name="address"
+                  label="Dirección matriz"
                 />
               </Box>
             </Grid>
@@ -309,7 +337,7 @@ export function OpInformationCreateEditForm() {
   const renderPresident = () => (
     <Card>
       <CardHeader
-        title="Datos Presidente"
+        title="Datos Presidente/a"
         action={renderCollapseButton(openPresident.value, openPresident.onToggle)}
         sx={{ mb: 3 }}
       />
@@ -332,7 +360,7 @@ export function OpInformationCreateEditForm() {
               >
                 <Field.Text
                   name="president_dni"
-                  label="DNI del presidente"
+                  label="DNI"
                 />
                 <Field.Text
                   name="president_name"
@@ -352,6 +380,10 @@ export function OpInformationCreateEditForm() {
                     </MenuItem>
                   ))}
                 </Field.Select>
+                <Field.Text
+                  name="president_alias"
+                  label="Alias"
+                />
               </Box>
             </Grid>
             <Grid size={{ xs: 12, md: 12 }}>
@@ -373,7 +405,7 @@ export function OpInformationCreateEditForm() {
                     variant="subtitle2"
                     padding={2}
                   >
-                    Firma del presidente/a
+                    Firma
                   </Typography>
 
                   <Controller
@@ -437,7 +469,6 @@ export function OpInformationCreateEditForm() {
     </Box>
   );
 
-  // Mostrar Skeleton mientras carga la imagen
   if (loadingPhoto) {
     return (
       <DashboardContent>

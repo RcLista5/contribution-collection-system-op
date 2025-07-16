@@ -20,7 +20,7 @@ type Props = {
 };
 
 export function ContributorCardView({ carnetData }: Props) {
-  console.log('ContributorCardView', carnetData);
+  // console.log('ContributorCardView', carnetData);
 
   const AffiliationYear = () => {
     const numeros = carnetData?.affiliation_year
@@ -302,7 +302,7 @@ export function ContributorCardView({ carnetData }: Props) {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Carnet"
+        heading="Carnetización"
         backHref={paths.dashboard.contributor.root}
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },

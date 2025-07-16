@@ -6,7 +6,7 @@ import { ContributorDetailsClient } from './contributor-details-client';
 
 // ----------------------------------------------------------------------
 
-export const metadata: Metadata = { title: `Contributor details | Dashboard - ${CONFIG.appName}` };
+export const metadata: Metadata = { title: `Detalle del aportante - ${CONFIG.appName}` };
 
 export default function Page() {
   return <ContributorDetailsClient />;

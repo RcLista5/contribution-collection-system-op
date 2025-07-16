@@ -4,7 +4,7 @@ import { CONFIG } from 'src/global-config';
 
 import { ContributorCardClient } from './contributor-card-client';
 
-export const metadata: Metadata = { title: `Generar carnet | Dashboard - ${CONFIG.appName}` };
+export const metadata: Metadata = { title: `Carnetización - ${CONFIG.appName}` };
 
 type Props = {
   params: Promise<{ id: string }>;

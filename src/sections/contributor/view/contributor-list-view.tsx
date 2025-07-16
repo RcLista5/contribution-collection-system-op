@@ -1,12 +1,7 @@
 'use client';
 
-import type {
-  GridColDef,
-  GridRowSelectionModel,
-  GridColumnVisibilityModel,
-} from '@mui/x-data-grid';
+import type { GridColDef, GridColumnVisibilityModel } from '@mui/x-data-grid';
 import type { IContributorDetails, IContributorTableFilters } from 'src/types/contributor';
-// import type { IContributorDetails } from 'src/providers/supabase/contributor-provider';
 
 import { useDispatch } from 'react-redux';
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
@@ -21,22 +16,25 @@ import { DataGrid, gridClasses } from '@mui/x-data-grid';
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
+import { useContributors, useDeleteContributor } from 'src/hooks/use-cotributors';
+
 import { DashboardContent } from 'src/layouts/dashboard';
 import { setContributorData } from 'src/slices/contributor';
-import { useGetContributors } from 'src/actions/contributor';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { EmptyContent } from 'src/components/empty-content';
-import { ConfirmDialog } from 'src/components/custom-dialog';
+import { DeletePopup } from 'src/components/pop-up/delete-pop-up';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
 
 import {
+  RenderCellContact,
   RenderCellCreatedAt,
   RenderCellBirthDate,
   RenderCellUpdatedAt,
   RenderCellContributor,
+  RenderCellAffiliationDate,
 } from '../contributor-table-row';
 
 const HIDE_COLUMNS = { category: false };
@@ -45,12 +43,10 @@ const HIDE_COLUMNS_TOGGLABLE = ['category', 'actions'];
 export function ContributorListView() {
   const confirmDialog = useBoolean();
   const toolbarOptions = useToolbarSettings();
-  const { contributors, contributorsLoading } = useGetContributors();
+  const { contributors, contributorsLoading } = useContributors();
+  const deleteContributor = useDeleteContributor();
   const [tableData, setTableData] = useState<IContributorDetails[]>(contributors);
-  const [selectedRows, setSelectedRows] = useState<GridRowSelectionModel>({
-    type: 'include',
-    ids: new Set(),
-  });
+  const [selectedRow, setSelectedRow] = useState<IContributorDetails | null>(null);
 
   const filters = useSetState<IContributorTableFilters>({
     first_name: [],
@@ -69,40 +65,39 @@ export function ContributorListView() {
     filters: filters.state,
   });
 
-  const handleDeleteRow = useCallback((id: number) => {
-    setTableData((prev) => prev.filter((row) => row.contributor_id !== id));
-    toast.success('Delete success!');
-  }, []);
+  const handleDeleteRow = useCallback(
+    async (contributor_id: number) => {
+      if (!contributor_id) {
+        toast.error('ID inválido para eliminar.');
+        return;
+      }
 
-  const handleDeleteRows = useCallback(() => {
-    setTableData((prev) => prev.filter((row) => !selectedRows.ids.has(row.contributor_id)));
-    toast.success('Delete success!');
-  }, [selectedRows.ids]);
+      try {
+        setTableData((prev) => prev.filter((row) => row.contributor_id !== contributor_id));
 
-  const columns = useGetColumns({ onDeleteRow: handleDeleteRow });
+        confirmDialog.onFalse();
 
+        if (deleteContributor) {
+          await deleteContributor.mutateAsync(contributor_id);
+          toast.success('¡Eliminado correctamente!');
+        } else {
+          toast.error('La acción de eliminación no está disponible.');
+        }
+      } catch (error: any) {
+        toast.error(`Error al eliminar: ${error.message}`);
+      }
+    },
+    [deleteContributor, confirmDialog, setTableData]
+  );
+
+  const columns = useGetColumns({ confirmDialog, setSelectedRow });
   const renderConfirmDialog = () => (
-    <ConfirmDialog
+    <DeletePopup
       open={confirmDialog.value}
-      onClose={confirmDialog.onFalse}
-      title="Delete"
-      content={
-        <>
-          Are you sure want to delete <strong> {selectedRows.ids.size} </strong> items?
-        </>
-      }
-      action={
-        <Button
-          variant="contained"
-          color="error"
-          onClick={() => {
-            handleDeleteRows();
-            confirmDialog.onFalse();
-          }}
-        >
-          Delete
-        </Button>
-      }
+      sectionName="Aportante"
+      itemName={`${selectedRow?.first_name ?? ''} ${selectedRow?.last_name ?? ''}`}
+      onConfirm={() => handleDeleteRow(selectedRow?.contributor_id ?? 0)}
+      onCancel={confirmDialog.onFalse}
     />
   );
 
@@ -123,7 +118,7 @@ export function ContributorListView() {
               variant="contained"
               startIcon={<Iconify icon="mingcute:add-line" />}
             >
-              Añadir
+              Crear
             </Button>
           }
           sx={{ mb: { xs: 3, md: 5 } }}
@@ -151,7 +146,7 @@ export function ContributorListView() {
             initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
             columnVisibilityModel={columnVisibilityModel}
             onColumnVisibilityModelChange={(newModel) => setColumnVisibilityModel(newModel)}
-            onRowSelectionModelChange={(newSelectionModel) => setSelectedRows(newSelectionModel)}
+            // onRowSelectionModelChange={(newSelectionModel) => setSelectedRows(newSelectionModel)}
             slots={{
               noRowsOverlay: () => <EmptyContent />,
               noResultsOverlay: () => <EmptyContent title="Datos no encontrados" />,
@@ -179,13 +174,15 @@ export function ContributorListView() {
   );
 }
 
-// ----------------------------------------------------------------------
-
 type UseGetColumnsProps = {
-  onDeleteRow: (id: number) => void;
+  confirmDialog: {
+    onTrue: () => void;
+    onFalse: () => void;
+  };
+  setSelectedRow: (row: IContributorDetails) => void;
 };
 
-const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
+const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) => {
   const theme = useTheme();
   const dispatch = useDispatch();
   const columns: GridColDef[] = useMemo(
@@ -194,7 +191,7 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
         field: 'contributor_number',
         headerName: 'Número',
         filterable: false,
-        width: 220,
+        width: 160,
       },
       {
         field: 'first_name',
@@ -210,32 +207,40 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
         ),
       },
       {
-        field: 'contributor_type_description',
-        headerName: 'Tipo de aportante',
-        width: 200,
-        filterable: false,
+        field: 'email',
+        headerName: 'Contacto',
+        width: 220,
+        renderCell: (params) => <RenderCellContact params={params} />,
       },
       {
-        field: 'affiliation_year',
-        headerName: 'Año de afiliación',
-        width: 200,
+        field: 'contributor_type_description',
+        headerName: 'Tipo de aportante',
+        width: 160,
+      },
+      {
+        field: 'affiliation_date',
+        headerName: 'Fecha de afiliación',
+        width: 170,
+        renderCell: (params) => <RenderCellAffiliationDate params={params} />,
+        filterable: false,
       },
       {
         field: 'birth_date',
         headerName: 'Fecha de nacimiento',
-        width: 200,
+        width: 170,
         renderCell: (params) => <RenderCellBirthDate params={params} />,
+        filterable: false,
       },
       {
         field: 'created_at',
         headerName: 'Fecha de creación',
-        width: 200,
+        width: 170,
         renderCell: (params) => <RenderCellCreatedAt params={params} />,
       },
       {
         field: 'update_at',
         headerName: 'Fecha de actualización',
-        width: 200,
+        width: 180,
         renderCell: (params) => <RenderCellUpdatedAt params={params} />,
       },
       {
@@ -265,7 +270,7 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
           />,
           <CustomGridActionsCellItem
             showInMenu
-            label="Carnet"
+            label="Carnetización"
             icon={<Iconify icon="solar:notes-bold-duotone" />}
             onClick={() => dispatch(setContributorData(params.row))}
             href={paths.dashboard.contributor.card(params.row.contributor_id)}
@@ -274,13 +279,16 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
             showInMenu
             label="Eliminar"
             icon={<Iconify icon="solar:trash-bin-trash-bold" />}
-            onClick={() => onDeleteRow(params.row.contributor_id)}
+            onClick={() => {
+              setSelectedRow(params.row);
+              confirmDialog.onTrue();
+            }}
             style={{ color: theme.vars.palette.error.main }}
           />,
         ],
       },
     ],
-    [onDeleteRow, theme.vars.palette.error.main, dispatch]
+    [confirmDialog, theme.vars.palette.error.main, dispatch, setSelectedRow]
   );
 
   return columns;

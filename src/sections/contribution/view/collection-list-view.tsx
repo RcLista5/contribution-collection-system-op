@@ -5,7 +5,7 @@ import type {
   GridRowSelectionModel,
   GridColumnVisibilityModel,
 } from '@mui/x-data-grid';
-import type { ICollectionTableFilters, ICollectionDetails } from 'src/types/collection';
+import type { ICollectionDetails, ICollectionTableFilters } from 'src/types/collection';
 
 import { useDispatch } from 'react-redux';
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
@@ -13,17 +13,20 @@ import { useMemo, useState, useEffect, useCallback } from 'react';
 
 import Card from '@mui/material/Card';
 import Button from '@mui/material/Button';
+import { Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { esES } from '@mui/x-data-grid/locales';
 import { DataGrid, gridClasses } from '@mui/x-data-grid';
-import { fCurrency } from 'src/utils/format-number';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
+import { useCollections, useDeleteCollection } from 'src/hooks/use-collections';
+
+import { fCurrency } from 'src/utils/format-number';
+
 import { DashboardContent } from 'src/layouts/dashboard';
 import { setSelectedCollection } from 'src/slices/collection';
-import { useCollections, useDeleteCollection } from 'src/hooks/use-collections';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
@@ -33,7 +36,6 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
 
 import { RenderCellCreatedAt, RenderCellUpdatedAt } from '../collection-table-row';
-import { Typography } from '@mui/material';
 
 // ----------------------------------------------------------------------
 
@@ -230,7 +232,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
       },
       {
         field: 'deposit_number',
-        headerName: 'N° Deposito',
+        headerName: 'N° Depósito',
         filterable: false,
       },
       {

@@ -69,7 +69,7 @@ export function NavUpgrade({ sx, ...other }: BoxProps) {
       <Typography
         variant="body2"
         noWrap
-        padding={3}
+        padding={2}
         sx={{ color: 'var(--layout-nav-text-disabled-color)' }}
       >
         Desarrollado por: <Label color="primary">SPLENDER CODE</Label>

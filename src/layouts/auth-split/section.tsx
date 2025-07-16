@@ -32,7 +32,7 @@ export function AuthSplitSection({
   method,
   methods,
   layoutQuery = 'md',
-  title = 'Gestiona el trabajo',
+  title = 'Gestiona con SIRA',
   imgUrl = `${CONFIG.assetsDir}/assets/illustrations/logo-login.png`,
   subtitle = 'Sistema de recaudación de aportes.',
   ...other
