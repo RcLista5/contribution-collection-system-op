@@ -21,7 +21,6 @@ import { DashboardContent } from 'src/layouts/dashboard';
 
 import { Iconify } from 'src/components/iconify';
 import { AnimateBorder } from 'src/components/animate';
-
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 // import { paths } from 'src/routes/paths';
@@ -98,8 +97,8 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
         backHref={paths.dashboard.contribution.root}
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Aporte', href: paths.dashboard.contribution.root },
-          { name: 'Detalles' },
+          { name: 'Aportes', href: paths.dashboard.contribution.root },
+          { name: collection?.reference_crca?.toString() },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
@@ -140,8 +139,8 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
                   value={collection?.contributor?.dni}
                 />
                 <Item
-                  label="Año de afiliación"
-                  value={collection?.contributor?.affiliation_year}
+                  label="Fecha de afiliación"
+                  value={collection?.contributor?.affiliation_date}
                 />
               </Box>
             </Grid>

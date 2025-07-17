@@ -50,7 +50,7 @@ export interface IContributor {
   dni: string;
   full_name: string;
   photo_url: string;
-  affiliation_year: number;
+  affiliation_date: string;
 }
 
 export interface ICollectionDetails {

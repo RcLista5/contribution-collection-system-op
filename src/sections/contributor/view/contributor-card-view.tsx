@@ -20,9 +20,7 @@ type Props = {
 };
 
 export function ContributorCardView({ carnetData }: Props) {
-  console.log('ContributorCardView', carnetData);
-  // const [photoFile, setPhotoFile] = useState<File>(new File([], ''));
-  // const [loadingPhoto, setLoadingPhoto] = useState<boolean>(!!carnetData?.photo_url);
+  // console.log('ContributorCardView', carnetData);
 
   const AffiliationYear = () => {
     const numeros = carnetData?.affiliation_year
@@ -67,11 +65,12 @@ export function ContributorCardView({ carnetData }: Props) {
         fontFamily: 'Arial, sans-serif',
         padding: '30px',
         margin: '20px auto',
+        border: '1px solid #ccc',
       }}
     >
       {/* Foto */}
       <img
-        src={carnetData?.photo_url}
+        src={carnetData?.photo_url || '/assets/illustrations/avatar.png'}
         alt="Foto"
         style={{
           position: 'absolute',
@@ -127,7 +126,8 @@ export function ContributorCardView({ carnetData }: Props) {
           position: 'absolute',
           top: '325px',
           left: '35px',
-          border: 'solid 1px',
+          // border: 'solid 1px',
+
           minWidth: '145px',
           textAlign: 'center',
           fontSize: '18px',
@@ -147,8 +147,6 @@ export function ContributorCardView({ carnetData }: Props) {
           width: '215px',
           height: '100px',
           objectFit: 'contain',
-          borderRadius: '4px',
-          border: 'solid 1px',
           minWidth: '220px',
           textAlign: 'center',
         }}
@@ -203,7 +201,7 @@ export function ContributorCardView({ carnetData }: Props) {
         border: '1px solid #ccc',
         fontFamily: 'Arial, sans-serif',
         padding: '30px',
-        margin: '20px auto',
+        margin: '40px 20px auto',
       }}
     >
       <div
@@ -268,33 +266,6 @@ export function ContributorCardView({ carnetData }: Props) {
     </div>
   );
 
-  // Exportar PDF con ambas caras
-  // const exportToPDF = async () => {
-  //   const carnetFront = document.getElementById('carnet');
-  //   const carnetBack = document.getElementById('carnet-back');
-
-  //   if (carnetFront && carnetBack) {
-  //     const pdf = new jsPDF({
-  //       orientation: 'landscape',
-  //       unit: 'pt',
-  //       format: [600, 350],
-  //     });
-
-  //     const canvasFront = await html2canvas(carnetFront, { scale: 2 });
-  //     const imgFront = canvasFront.toDataURL('image/png');
-  //     pdf.addImage(imgFront, 'PNG', 0, 0, 600, 350);
-
-  //     pdf.addPage();
-
-  //     const canvasBack = await html2canvas(carnetBack, { scale: 2 });
-  //     const imgBack = canvasBack.toDataURL('image/png');
-  //     pdf.addImage(imgBack, 'PNG', 0, 0, 600, 350);
-
-  //     pdf.save('carnet.pdf');
-  //   }
-  // };
-
-  // Exportar solo la parte frontal como PNG
   const exportToImageFront = () => {
     const element = document.getElementById('carnet-front');
     if (element) {
@@ -328,108 +299,10 @@ export function ContributorCardView({ carnetData }: Props) {
     }
   };
 
-  // const exportToPDF = () => {
-  //   const element = document.getElementById('carnet');
-
-  //   if (element) {
-  //     html2canvas(element, { scale: window.devicePixelRatio }).then((canvas) => {
-  //       const imgData = canvas.toDataURL('image/png');
-  //       const pdf = new jsPDF({
-  //         orientation: 'landscape',
-  //         unit: 'pt',
-  //         format: [canvas.width, canvas.height],
-  //       });
-  //       const pageWidth = pdf.internal.pageSize.getWidth();
-  //       const pageHeight = pdf.internal.pageSize.getHeight();
-  //       pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, pageHeight);
-  //       pdf.save('carnet.pdf');
-  //     });
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   const fetchPhoto = async () => {
-  //     if (carnetData?.photo_url) {
-  //       try {
-  //         const response = await fetch(carnetData?.photo_url);
-  //         const blob = await response.blob();
-
-  //         if (blob.size > 0) {
-  //           const filename = carnetData?.photo_url.split('/').pop() ?? 'photo.png';
-  //           const file = new File([blob], filename, { type: blob.type });
-  //           setPhotoFile(file);
-  //         } else {
-  //           console.warn('⚠️ Imagen vacía. Blob size = 0.');
-  //         }
-  //       } catch (error) {
-  //         console.error('🚨 Error al cargar imagen:', error);
-  //       } finally {
-  //         setLoadingPhoto(false);
-  //       }
-  //     } else {
-  //       setLoadingPhoto(false);
-  //     }
-  //   };
-
-  //   fetchPhoto();
-  // }, [carnetData?.photo_url]);
-
-  // const initialValues = useMemo<IEditContributorItem>(
-  //   () => ({
-  //     carnetData_id: carnetData?.carnetData_id ?? 0,
-  //     carnetData_number: carnetData?.carnetData_number ?? '',
-  //     photo: photoFile,
-  //     carnetData_dni: carnetData?.carnetData_dni ?? '',
-  //     carnetData_type_id: carnetData?.carnetData_type_id ?? 0,
-  //     affiliation_year: carnetData?.affiliation_year ?? 0,
-  //     birth_date: carnetData?.birth_date ?? '',
-  //     residence_country_id: carnetData?.residence_country_id ?? 0,
-  //     residence_province_id: carnetData?.residence_province_id ?? 0,
-  //     residence_county_id: carnetData?.residence_county_id ?? 0,
-  //     birth_country_id: carnetData?.birth_country_id ?? 0,
-  //     birth_province_id: carnetData?.birth_province_id ?? 0,
-  //     birth_county_id: carnetData?.birth_county_id ?? 0,
-  //     first_name: carnetData?.first_name ?? '',
-  //     middle_name: carnetData?.middle_name ?? '',
-  //     last_name: carnetData?.last_name ?? '',
-  //     second_last_name: carnetData?.second_last_name ?? '',
-  //     address: carnetData?.address ?? '',
-  //     phone_number: carnetData?.phone_number ?? '',
-  //     mobile_number: carnetData?.mobile_number ?? '',
-  //     email: carnetData?.email ?? '',
-  //     user_id: carnetData?.user_id ?? '',
-  //     created_at: carnetData?.created_at ?? '',
-  //     updated_at: carnetData?.updated_at ?? '',
-  //   }),
-  //   [carnetData, photoFile]
-  // );
-
-  // Mostrar Skeleton mientras carga la imagen
-  // if (loadingPhoto) {
-  //   return (
-  //     <DashboardContent>
-  //       <Box sx={{ mb: 3 }}>
-  //         <Skeleton
-  //           variant="text"
-  //           width={300}
-  //           height={40}
-  //         />
-  //         <Skeleton
-  //           variant="rectangular"
-  //           height={300}
-  //         />
-  //       </Box>
-  //       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 5 }}>
-  //         <CircularProgress />
-  //       </Box>
-  //     </DashboardContent>
-  //   );
-  // }
-
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Editar"
+        heading="Carnetización"
         backHref={paths.dashboard.contributor.root}
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
@@ -438,49 +311,6 @@ export function ContributorCardView({ carnetData }: Props) {
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
-
-      {/* <ContributorCreateEditForm currentContributor={initialValues!} /> */}
-      {/* <div>
-        <p>
-          <strong>Ciudad:</strong> {carnetData?.city}
-        </p>
-        <p>
-          <strong>Nombre:</strong> {carnetData?.name}
-        </p>
-        <p>
-          <strong>DNI:</strong> {carnetData?.dni}
-        </p>
-        <p>
-          <strong>Código:</strong> {carnetData?.code}
-        </p>
-        <p>
-          <strong>Fecha de nacimiento:</strong> {carnetData?.birth_date}
-        </p>
-        <p>
-          <strong>Tipo:</strong> {carnetData?.type}
-        </p>
-        <p>
-          <strong>Organización:</strong> {carnetData?.name_op}
-        </p>
-        <p>
-          <strong>Presidente:</strong> {carnetData?.president_name}
-        </p>
-        <p>
-          <strong>Cargo:</strong> {carnetData?.president_position}
-        </p>
-        {carnetData?.photo_url && (
-          <img
-            src={carnetData?.photo_url}
-            alt="Foto aportante"
-          />
-        )}
-        {carnetData?.president_signature_url && (
-          <img
-            src={carnetData?.president_signature_url}
-            alt="Firma presidente"
-          />
-        )}
-      </div> */}
 
       <Stack spacing={4}>
         <Card>
@@ -501,18 +331,10 @@ export function ContributorCardView({ carnetData }: Props) {
 
                 <CarnetBack />
                 <div style={{ marginTop: '20px' }}>
-                  {/* <Button
-                    onClick={exportToPDF}
-                    variant="contained"
-                    color="primary"
-                    style={{ marginRight: '10px' }}
-                  >
-                    Descargar PDF con ambas caras
-                  </Button> */}
                   <Button
                     onClick={exportToImageBack}
                     variant="outlined"
-                    color="secondary"
+                    color="primary"
                   >
                     Descargar PNG (posterior)
                   </Button>
@@ -521,26 +343,7 @@ export function ContributorCardView({ carnetData }: Props) {
             </Grid>
           </CardContent>
         </Card>
-        <Stack
-          direction={{
-            xs: 'column',
-            sm: 'row',
-          }}
-          flexWrap="wrap"
-          spacing={3}
-          sx={{ p: 3 }}
-        >
-          {/* <Button
-            type="submit"
-            variant="contained"
-            color="primary"
-          >
-            Guardar
-          </Button> */}
-        </Stack>
       </Stack>
-      {/* <Button onClick={exportToImageFront}>Descargar PNG</Button> */}
-      {/* <Button onClick={exportToPDF}>Descargar PDF</Button> */}
     </DashboardContent>
   );
 }

@@ -76,18 +76,12 @@ export const paths = {
     },
     opInformation: {
       new: `${ROOTS.DASHBOARD_SUPERADMIN}/op-information/new`,
-      // edit: (id: string) => `${ROOTS.DASHBOARD_SUPERADMIN}/op-information/${id}/edit`,
     },
     contribution: {
       root: `${ROOTS.DASHBOARD_ADMIN}/contribution`,
       new: `${ROOTS.DASHBOARD_ADMIN}/contribution/new`,
       details: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contribution/${id}/details`,
       edit: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contribution/${id}/edit`,
-    },
-    carnetization: {
-      root: `${ROOTS.DASHBOARD_ADMIN}/carnetization`,
-      new: `${ROOTS.DASHBOARD_ADMIN}/carnetization/new`,
-      edit: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/carnetization/${id}/edit`,
     },
     contributor: {
       root: `${ROOTS.DASHBOARD_ADMIN}/contributor`,

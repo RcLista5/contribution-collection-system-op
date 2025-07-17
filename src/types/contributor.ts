@@ -27,7 +27,7 @@ export interface IContributorItem {
   last_name: string;
   second_last_name: string;
   contributor_type_id: number;
-  affiliation_year: number;
+  affiliation_date: string;
   birth_date: string;
   birth_country_id: number;
   birth_province_id: number;

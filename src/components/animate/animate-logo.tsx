@@ -20,7 +20,10 @@ export type AnimateLogoProps = React.ComponentProps<'div'> & {
 
 export function AnimateLogoZoom({ logo, slotProps, sx, ...other }: AnimateLogoProps) {
   return (
-    <LogoZoomRoot sx={sx} {...other}>
+    <LogoZoomRoot
+      sx={sx}
+      {...other}
+    >
       <m.span
         animate={{ scale: [1, 0.9, 0.9, 1, 1], opacity: [1, 0.48, 0.48, 1, 1] }}
         transition={{
@@ -92,7 +95,10 @@ const LogoZoomSecondaryOutline = styled(m.span)(({ theme }) => ({
 
 export function AnimateLogoRotate({ logo, sx, slotProps, ...other }: AnimateLogoProps) {
   return (
-    <LogoRotateRoot sx={sx} {...other}>
+    <LogoRotateRoot
+      sx={sx}
+      {...other}
+    >
       {logo ?? (
         <Logo
           {...slotProps?.logo}

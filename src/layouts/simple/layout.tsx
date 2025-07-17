@@ -44,7 +44,10 @@ export function SimpleLayout({
 
     const headerSlots: HeaderSectionProps['slots'] = {
       topArea: (
-        <Alert severity="info" sx={{ display: 'none', borderRadius: 0 }}>
+        <Alert
+          severity="info"
+          sx={{ display: 'none', borderRadius: 0 }}
+        >
           This is an info Alert.
         </Alert>
       ),
@@ -86,7 +89,10 @@ export function SimpleLayout({
     return (
       <MainSection {...slotProps?.main}>
         {compact ? (
-          <SimpleCompactContent layoutQuery={layoutQuery} {...restContentProps}>
+          <SimpleCompactContent
+            layoutQuery={layoutQuery}
+            {...restContentProps}
+          >
             {children}
           </SimpleCompactContent>
         ) : (

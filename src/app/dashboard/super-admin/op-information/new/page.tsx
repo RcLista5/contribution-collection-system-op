@@ -7,7 +7,7 @@ import { OpInformationNewClient } from './op-information-new-client';
 // ----------------------------------------------------------------------
 
 export const metadata: Metadata = {
-  title: `Create a new collection | Dashboard - ${CONFIG.appName}`,
+  title: `Actualizar organización política - ${CONFIG.appName}`,
 };
 
 export default function Page() {

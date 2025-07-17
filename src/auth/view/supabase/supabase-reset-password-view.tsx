@@ -63,8 +63,8 @@ export function SupabaseResetPasswordView() {
       <Field.Text
         autoFocus
         name="email"
-        label="Email address"
-        placeholder="example@gmail.com"
+        label="Correo electrónico"
+        placeholder="ejemplo@gmail.com"
         slotProps={{ inputLabel: { shrink: true } }}
       />
 
@@ -74,9 +74,9 @@ export function SupabaseResetPasswordView() {
         type="submit"
         variant="contained"
         loading={isSubmitting}
-        loadingIndicator="Send request..."
+        loadingIndicator="Enviar solicitud..."
       >
-        Send request
+        Enviar solicitud
       </Button>
     </Box>
   );
@@ -85,11 +85,14 @@ export function SupabaseResetPasswordView() {
     <>
       <FormHead
         icon={<PasswordIcon />}
-        title="Forgot your password?"
-        description={`Please enter the email address associated with your account and we'll email you a link to reset your password.`}
+        title="¿Olvidaste tu contraseña?"
+        description={`Ingrese el correo electrónico asociado a su cuenta y le enviaremos un link para restablecer su contraseña. `}
       />
 
-      <Form methods={methods} onSubmit={onSubmit}>
+      <Form
+        methods={methods}
+        onSubmit={onSubmit}
+      >
         {renderForm()}
       </Form>
 
