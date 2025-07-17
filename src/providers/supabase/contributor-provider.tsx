@@ -98,9 +98,7 @@ export const updateContributor = async (
 
 export const getContributors = async (): Promise<IContributorDetails[]> => {
   try {
-    const { data: contributors, error } = await (supabase as any)
-      .from('view_contributors')
-      .select('*');
+    const { data: contributors, error } = await supabase.rpc('fn_get_contributors');
     if (error) {
       throw error;
     }

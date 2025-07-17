@@ -43,7 +43,8 @@ export function NavUpgrade({ sx, ...other }: BoxProps) {
             noWrap
             sx={{ mb: 1, color: 'var(--layout-nav-text-primary-color)' }}
           >
-            {user?.displayName}
+            {/* {user?.displayName ?? 'SPLENDER CODE'} */}
+            SPLENDER CODE
           </Typography>
 
           <Typography
@@ -51,7 +52,8 @@ export function NavUpgrade({ sx, ...other }: BoxProps) {
             noWrap
             sx={{ color: 'var(--layout-nav-text-disabled-color)' }}
           >
-            {user?.email}
+            {/* {user?.email ?? 'contacto.splendercode@gmail.com'} */}
+            contacto.splendercode@gmail.com
           </Typography>
         </Box>
 

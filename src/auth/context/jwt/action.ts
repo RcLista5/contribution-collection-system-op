@@ -26,14 +26,11 @@ export type SignUpParams = {
 export const signInWithPassword = async ({ email, password }: SignInParams): Promise<void> => {
   try {
     const params = { email, password };
-    console.log('signInWithPassword', signInWithPassword);
     //const res = await axios.post(endpoints.auth.signIn, params);
     const { data, error } = await supabase.auth.signInWithPassword(params);
-    console.log('Access data:', data);
     // const { accessToken } = res.data;
     if (data?.session) {
       const accessToken = data.session.access_token;
-      console.log('Access Token:', accessToken);
       if (!accessToken) {
         throw new Error('Access token not found in response');
       }

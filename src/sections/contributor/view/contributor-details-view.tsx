@@ -20,6 +20,8 @@ import CardHeader from '@mui/material/CardHeader';
 
 import { paths } from 'src/routes/paths';
 
+import { fDate } from 'src/utils/format-time';
+
 import { getCountries } from 'src/_mock/_countries';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { getCountiesByProvinceId } from 'src/_mock/_counties';
@@ -240,8 +242,8 @@ export default function ContributorDetailsView({ contributor }: Props) {
                   value={getCatalogName(contributor.contributor_type_id)}
                 />
                 <Item
-                  label="Año de afiliación"
-                  value={contributor.affiliation_date}
+                  label="Fecha de afiliación"
+                  value={fDate(contributor.affiliation_date)}
                 />
               </Box>
             </Grid>
@@ -266,7 +268,7 @@ export default function ContributorDetailsView({ contributor }: Props) {
               >
                 <Item
                   label="Fecha de nacimiento"
-                  value={contributor.birth_date}
+                  value={fDate(contributor.birth_date)}
                 />
                 <Item
                   label="País de nacimiento"
