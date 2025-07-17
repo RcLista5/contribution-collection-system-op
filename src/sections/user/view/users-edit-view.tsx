@@ -1,6 +1,6 @@
 'use client';
 
-import type { ICollectionDetails } from 'src/types/collection';
+import type { IUpdateAdmin } from 'src/types/users';
 
 import { paths } from 'src/routes/paths';
 
@@ -8,29 +8,29 @@ import { DashboardContent } from 'src/layouts/dashboard';
 
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-import { CollectionCreateEditForm } from '../collection-create-edit-form';
+import { UserEditForm } from '../users-edit-form';
 
 // ----------------------------------------------------------------------
 
 type Props = {
-  collection?: ICollectionDetails;
+  currentUser: IUpdateAdmin;
 };
 
-export function CollectionEditView({ collection }: Props) {
+export function UserEditView({ currentUser }: Props) {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Editar aporte"
-        backHref={paths.dashboard.contribution.root}
+        heading="Editar usuario"
+        backHref={paths.dashboard.users.root}
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Aportes', href: paths.dashboard.contribution.root },
-          { name: 'Editar aporte' },
+          { name: 'Usuarios', href: paths.dashboard.users.root },
+          { name: currentUser.names + ' ' + currentUser.last_names || 'Editar usuario' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <CollectionCreateEditForm currentCollection={collection} />
+      <UserEditForm currentUser={currentUser} />
     </DashboardContent>
   );
 }

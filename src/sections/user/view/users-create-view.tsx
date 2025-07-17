@@ -6,23 +6,23 @@ import { DashboardContent } from 'src/layouts/dashboard';
 
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-import { CollectionCreateEditForm } from '../collection-create-edit-form';
+import { UserCreateForm } from '../users-create-form';
 // ----------------------------------------------------------------------
 
-export function CollectionCreateView() {
+export function UserCreateView() {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Crear aporte"
+        heading="Crear usuario"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Aportes', href: paths.dashboard.contribution.root },
-          { name: 'Crear' },
+          { name: 'Usuarios', href: paths.dashboard.users.root },
+          { name: 'Crear usuario' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <CollectionCreateEditForm currentCollection={undefined as any} />
+      <UserCreateForm />
     </DashboardContent>
   );
 }

@@ -27,11 +27,10 @@ export type ConfigValue = {
   };
   amplify: { userPoolId: string; userPoolWebClientId: string; region: string };
   auth0: { clientId: string; domain: string; callbackUrl: string };
-  supabase: { url: string; key: string };
+  supabase: { url: string; key: string; serviceKey: string };
 };
 
 // ----------------------------------------------------------------------
-console.log('URL:', process.env.NEXT_PUBLIC_SUPABASE_URL);
 export const CONFIG: ConfigValue = {
   appName: 'Minimal UI',
   appVersion: packageJson.version,
@@ -85,5 +84,6 @@ export const CONFIG: ConfigValue = {
   supabase: {
     url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
     key: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '',
+    serviceKey: process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE ?? '',
   },
 };

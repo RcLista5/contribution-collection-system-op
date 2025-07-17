@@ -72,6 +72,7 @@ export const paths = {
       root: `${ROOTS.DASHBOARD_SUPERADMIN}/users`,
       new: `${ROOTS.DASHBOARD_SUPERADMIN}/users/new`,
       edit: (id: string) => `${ROOTS.DASHBOARD_SUPERADMIN}/users/${id}/edit`,
+      details: (id: string) => `${ROOTS.DASHBOARD_SUPERADMIN}/users/${id}/details`,
     },
     opInformation: {
       new: `${ROOTS.DASHBOARD_SUPERADMIN}/op-information/new`,

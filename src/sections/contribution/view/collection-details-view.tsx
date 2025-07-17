@@ -98,7 +98,7 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
         backHref={paths.dashboard.contribution.root}
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Aportantes', href: paths.dashboard.contribution.root },
+          { name: 'Aporte', href: paths.dashboard.contribution.root },
           { name: 'Detalles' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}

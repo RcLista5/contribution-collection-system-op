@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 
 import { CONFIG } from 'src/global-config';
 
-import { CollectionCreateView } from 'src/sections/contribution/view';
+import { UserCreateView } from 'src/sections/user/view/users-create-view';
 
 // ----------------------------------------------------------------------
 
 export const metadata: Metadata = {
-  title: `Create a new collection | Dashboard - ${CONFIG.appName}`,
+  title: `Create a new user | Dashboard - ${CONFIG.appName}`,
 };
 
 export default function Page() {
-  return <CollectionCreateView />;
+  return <UserCreateView />;
 }

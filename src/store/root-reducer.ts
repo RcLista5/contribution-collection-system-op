@@ -6,18 +6,17 @@ import { combineReducers } from '@reduxjs/toolkit';
 import collectionReducer from '../slices/collection';
 import { reducer as authReducer } from '../slices/auth';
 import { reducer as contributorReducer } from '../slices/contributor';
+import userReducer from '../slices/users';
 // Puedes elegir qué slices quieres persistir
 const persistConfig = {
   key: 'root',
   storage,
-  whitelist: ['auth', 'collection', 'contributor'],
+  whitelist: ['auth', 'collection', 'contributor', 'user'],
 };
 
 const appReducer = combineReducers({
   auth: authReducer,
-  // users: usersReducer,
-  // landOccupation: landOccupationReducer,
-  // process: processReducer,
+  user: userReducer,
   collection: collectionReducer,
   contributor: contributorReducer,
 });

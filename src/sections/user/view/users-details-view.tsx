@@ -1,6 +1,6 @@
 'use client';
 
-import type { ICollectionDetails } from 'src/types/collection';
+import type { IAdminDetails } from 'src/types/users';
 
 import { useBoolean } from 'minimal-shared/hooks';
 
@@ -35,14 +35,13 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 // import { CollectionDetailsDescription } from '../collection-details-description';
 
 type Props = {
-  collectionData: ICollectionDetails;
+  currentUser: IAdminDetails;
 };
 
-export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
-  const openContributor = useBoolean(true);
-  const openCollection = useBoolean(true);
-  const collection: ICollectionDetails = collectionData;
-  console.log('Collection Details View', collectionData);
+export function UserDetailsView({ currentUser }: Readonly<Props>) {
+  const openPrincipal = useBoolean(true);
+  const openSecondary = useBoolean(true);
+  const user: IAdminDetails = currentUser;
   const renderCollapseButton = (value: boolean, onToggle: () => void) => (
     <IconButton onClick={onToggle}>
       <Iconify icon={value ? 'eva:arrow-ios-downward-fill' : 'eva:arrow-ios-forward-fill'} />
@@ -82,11 +81,11 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
       }}
     >
       <Avatar
-        src={collection?.contributor?.photo_url}
-        alt={collection?.contributor?.full_name}
+        src={user?.avatar}
+        alt={user?.names + ' ' + user?.last_names}
         sx={{ width: 1, height: 1 }}
       >
-        {collection?.contributor?.full_name?.charAt(0).toUpperCase()}
+        {user?.names?.charAt(0).toUpperCase() + ' ' + user?.last_names?.charAt(0).toUpperCase}
       </Avatar>
     </AnimateBorder>
   );
@@ -99,14 +98,14 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
           { name: 'Aportantes', href: paths.dashboard.contribution.root },
-          { name: 'Detalles' },
+          { name: currentUser.names + ' ' + currentUser.last_names || 'Detalles del usuario' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
       <Stack spacing={3}>
         {renderSection(
-          'Datos del aportante',
-          openContributor,
+          'Datos principales',
+          openPrincipal,
           <Grid
             container
             spacing={2}
@@ -124,7 +123,7 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
               >
                 <Item
                   label="Nombres completos"
-                  value={collection?.contributor?.full_name}
+                  value={user?.names + ' ' + user?.last_names}
                 />
               </Box>
               <Box
@@ -136,12 +135,12 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
                 }}
               >
                 <Item
-                  label="DNI del aportante"
-                  value={collection?.contributor?.dni}
+                  label="DNI"
+                  value={user?.dni}
                 />
                 <Item
                   label="Año de afiliación"
-                  value={collection?.contributor?.affiliation_year}
+                  value={user?.dni}
                 />
               </Box>
             </Grid>
@@ -149,8 +148,8 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
         )}
 
         {renderSection(
-          'Datos del aporte',
-          openCollection,
+          'Datos generales',
+          openSecondary,
           <Grid
             container
             spacing={2}

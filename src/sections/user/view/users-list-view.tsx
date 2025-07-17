@@ -21,7 +21,7 @@ import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
 import { DashboardContent } from 'src/layouts/dashboard';
-import { setSelectedCollection } from 'src/slices/collection';
+import { setSelectedUser } from 'src/slices/users';
 import { useAdmins, useDeleteAdmin } from 'src/hooks/use-users';
 
 import { toast } from 'src/components/snackbar';
@@ -44,7 +44,7 @@ const HIDE_COLUMNS_TOGGLABLE = ['payment_type'];
 export function UsersListView() {
   const confirmDialog = useBoolean();
   const toolbarOptions = useToolbarSettings();
-  const { data: admins, isLoading, refetch } = useAdmins();
+  const { data: admins, isLoading } = useAdmins();
   const deleteAdmin = useDeleteAdmin();
 
   const [tableData, setTableData] = useState<IAdminDetails[]>(admins ?? []);
@@ -116,16 +116,6 @@ export function UsersListView() {
           action={
             <>
               <Button
-                onClick={() => refetch()}
-                variant="outlined"
-                startIcon={
-                  <Iconify
-                    icon="solar:restart-bold"
-                    color="secondary"
-                  />
-                }
-              />
-              <Button
                 component={RouterLink}
                 href={paths.dashboard.users.new}
                 variant="contained"
@@ -154,7 +144,6 @@ export function UsersListView() {
             rows={dataFiltered}
             columns={columns}
             loading={isLoading}
-            getRowId={(row) => row.collection_id}
             getRowHeight={() => 'auto'}
             pageSizeOptions={[5, 10, 20, { value: -1, label: 'All' }]}
             initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
@@ -218,7 +207,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
           return (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <Typography variant="body1">
-                {params.row.names + ' ' + params.row.last_name}
+                {params.row.names?.toUpperCase() + ' ' + params.row.last_name?.toUpperCase()}
               </Typography>
               <Typography variant="subtitle2">{params.row.dni}</Typography>
             </div>
@@ -229,6 +218,15 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         field: 'gender',
         headerName: 'Género',
         filterable: false,
+        renderCell: (params) => {
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <Typography variant="body1">
+                {params.row.gender === 'M' ? 'Masculino' : 'Femenino'}
+              </Typography>
+            </div>
+          );
+        },
       },
       {
         field: 'phone_number',
@@ -267,15 +265,15 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
             showInMenu
             label="Ver"
             icon={<Iconify icon="solar:eye-bold" />}
-            onClick={() => dispatch(setSelectedCollection(params.row))}
-            href={paths.dashboard.contribution.details(params.row.collection_id)}
+            onClick={() => dispatch(setSelectedUser(params.row))}
+            href={paths.dashboard.users.details(params.row.id)}
           />,
           <CustomGridActionsCellItem
             showInMenu
             label="Editar"
             icon={<Iconify icon="solar:pen-bold" />}
-            onClick={() => dispatch(setSelectedCollection(params.row))}
-            href={paths.dashboard.contribution.edit(params.row.collection_id)}
+            onClick={() => dispatch(setSelectedUser(params.row))}
+            href={paths.dashboard.users.edit(params.row.id)}
           />,
           <CustomGridActionsCellItem
             showInMenu

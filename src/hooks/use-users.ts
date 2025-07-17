@@ -1,4 +1,10 @@
-import type { IAdminCreate, IAdminDetails, IRegisterAdminPayload } from 'src/types/users';
+import type {
+  IAdminCreate,
+  IUpdateAdmin,
+  IAdminDetails,
+  IRegisterAdminPayload,
+  IUserType,
+} from 'src/types/users';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -8,7 +14,16 @@ import {
   registerFullAdmin,
   updateAdmin,
   deleteAdmin,
+  fetchUserTypes,
 } from 'src/providers/supabase/user-provider';
+
+// GET user types
+export const useUserTypes = () => {
+  return useQuery<IUserType[]>({
+    queryKey: ['user_types'],
+    queryFn: fetchUserTypes,
+  });
+};
 
 // GET all
 export const useAdmins = () => {
@@ -30,7 +45,6 @@ export const useAdmin = (id: string) => {
 // CREATE
 export const useRegisterAdmin = () => {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: ({ email, password, adminData }: IRegisterAdminPayload) =>
       registerFullAdmin(email, password, adminData),
@@ -44,7 +58,7 @@ export const useRegisterAdmin = () => {
 export const useUpdateAdmin = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: IAdminCreate) => updateAdmin(data),
+    mutationFn: (data: IUpdateAdmin) => updateAdmin(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admins'] });
     },

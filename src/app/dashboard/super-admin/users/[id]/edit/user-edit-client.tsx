@@ -4,10 +4,10 @@ import type { RootState } from 'src/store';
 
 import { useSelector } from 'react-redux';
 
-import { CollectionEditView } from 'src/sections/contribution/view/collection-edit-view';
+import { UserEditView } from 'src/sections/user/view/users-edit-view';
 
-export function ContributorEditClient() {
-  const collectionData = useSelector((state: RootState) => state.collection.selected);
+export function UserEditClient() {
+  const userData = useSelector((state: RootState) => state.user.selected);
 
-  return <CollectionEditView currentCollection={collectionData} />;
+  return <UserEditView currentUser={userData} />;
 }
