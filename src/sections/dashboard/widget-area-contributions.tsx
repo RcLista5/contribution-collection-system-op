@@ -32,7 +32,7 @@ type Props = CardProps & {
   };
 };
 
-export function AppAreaInstalled({ title, subheader, chart, sx, ...other }: Props) {
+export function WidgetAreaContributions({ title, subheader, chart, sx, ...other }: Props) {
   const theme = useTheme();
 
   const [selectedSeries, setSelectedSeries] = useState(new Date().getFullYear().toString());

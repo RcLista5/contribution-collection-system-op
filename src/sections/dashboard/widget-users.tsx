@@ -24,7 +24,7 @@ type Props = CardProps & {
   };
 };
 
-export function WidgetContributorsSummary({ title, percent, total, chart, sx, ...other }: Props) {
+export function WidgetUsers({ title, percent, total, chart, sx, ...other }: Props) {
   const theme = useTheme();
 
   const chartColors = chart.colors ?? [theme.palette.primary.main];

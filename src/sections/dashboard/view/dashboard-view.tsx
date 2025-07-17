@@ -21,13 +21,13 @@ import { SeoIllustration } from 'src/assets/illustrations';
 
 import { useMockedUser } from 'src/auth/hooks';
 
+import { WidgetUsers } from '../widget-users';
 import { WidgetWelcome } from '../widget-welcome';
 import { WidgetFeatured } from '../widget-featured';
-import { AppAreaInstalled } from '../app-area-installed';
-import { AppCurrentDownload } from '../app-current-download';
-import { WidgetUsersSummary } from '../widget-users-summary';
-import { WidgetContributorsSummary } from '../widget-contributors-summary';
-import { WidgetContibutionsSummary } from '../widget-contributions-summary';
+import { WidgetContributors } from '../widget-contributors';
+import { WidgetContibutions } from '../widget-contributions';
+import { WidgetAreaContributions } from '../widget-area-contributions';
+import { WidgetContributionsPerType } from '../widget-contributions-per-type';
 
 // ----------------------------------------------------------------------
 
@@ -116,7 +116,7 @@ export function DashboardView() {
           <WidgetFeatured list={_appFeatured} />
         </Grid>
         <Grid size={{ xs: 12, md: 4 }}>
-          <WidgetUsersSummary
+          <WidgetUsers
             title="Total de usuarios activos"
             percent={users.percent}
             total={users.total}
@@ -128,7 +128,7 @@ export function DashboardView() {
           />
         </Grid>
         <Grid size={{ xs: 12, md: 4 }}>
-          <WidgetContributorsSummary
+          <WidgetContributors
             title="Total de aportantes activos"
             percent={contributors.percent}
             total={contributors.total}
@@ -139,7 +139,7 @@ export function DashboardView() {
           />
         </Grid>
         <Grid size={{ xs: 12, md: 4 }}>
-          <WidgetContibutionsSummary
+          <WidgetContibutions
             title="Total de aportes"
             percent={contributions.percent}
             total={contributions.total}
@@ -151,34 +151,8 @@ export function DashboardView() {
           />
         </Grid>
 
-        {/* <Grid size={{ xs: 12, md: 4 }}>
-          <WidgetSummaryContibutions
-            title="Total installed"
-            percent={0.2}
-            total={4876}
-            chart={{
-              colors: [theme.palette.info.main],
-              categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-              series: [20, 41, 63, 33, 28, 35, 50, 46],
-            }}
-          />
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 4 }}>
-          <WidgetSummaryContibutions
-            title="Total downloads"
-            percent={-0.1}
-            total={678}
-            chart={{
-              colors: [theme.palette.error.main],
-              categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-              series: [18, 19, 31, 8, 16, 37, 12, 33],
-            }}
-          />
-        </Grid> */}
-
         <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-          <AppCurrentDownload
+          <WidgetContributionsPerType
             title="Recaudación de aportes"
             subheader="Desglose por tipo de aportante"
             chart={{
@@ -188,7 +162,7 @@ export function DashboardView() {
         </Grid>
 
         <Grid size={{ xs: 12, md: 6, lg: 8 }}>
-          <AppAreaInstalled
+          <WidgetAreaContributions
             title="Recaudación de aportes por provincias"
             subheader="0"
             chart={{
@@ -197,63 +171,6 @@ export function DashboardView() {
             }}
           />
         </Grid>
-
-        {/* <Grid size={{ xs: 12, lg: 8 }}>
-          <AppNewInvoices
-            title="New Invoices"
-            tableData={_appInvoices}
-            headCells={[
-              { id: 'id', label: 'Invoice ID' },
-              { id: 'category', label: 'Category' },
-              { id: 'price', label: 'Price' },
-              { id: 'status', label: 'Status' },
-              { id: '' },
-            ]}
-          />
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-          <AppTopRelated
-            title="Related applications"
-            list={_appRelated}
-          />
-        </Grid> */}
-
-        {/* <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-          <AppTopInstalledCountries
-            title="Top installed countries"
-            list={_appInstalled}
-          />
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-          <AppTopAuthors
-            title="Top authors"
-            list={_appAuthors}
-          />
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-          <Box sx={{ gap: 3, display: 'flex', flexDirection: 'column' }}>
-            <AppWidget
-              title="Conversion"
-              total={38566}
-              icon="solar:user-rounded-bold"
-              chart={{ series: 48 }}
-            />
-
-            <AppWidget
-              title="Applications"
-              total={55566}
-              icon="solar:letter-bold"
-              chart={{
-                series: 75,
-                colors: [theme.vars.palette.info.light, theme.vars.palette.info.main],
-              }}
-              sx={{ bgcolor: 'info.dark', [`& .${svgColorClasses.root}`]: { color: 'info.light' } }}
-            />
-          </Box>
-        </Grid> */}
       </Grid>
     </DashboardContent>
   );

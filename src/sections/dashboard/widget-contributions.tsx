@@ -5,7 +5,7 @@ import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import { useTheme } from '@mui/material/styles';
 
-import { fNumber, fPercent } from 'src/utils/format-number';
+import { fPercent, fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
 import { Chart, useChart } from 'src/components/chart';
@@ -24,7 +24,7 @@ type Props = CardProps & {
   };
 };
 
-export function WidgetUsersSummary({ title, percent, total, chart, sx, ...other }: Props) {
+export function WidgetContibutions({ title, percent, total, chart, sx, ...other }: Props) {
   const theme = useTheme();
 
   const chartColors = chart.colors ?? [theme.palette.primary.main];
@@ -35,7 +35,7 @@ export function WidgetUsersSummary({ title, percent, total, chart, sx, ...other 
     stroke: { width: 0 },
     xaxis: { categories: chart.categories },
     tooltip: {
-      y: { formatter: (value: number) => fNumber(value), title: { formatter: () => '' } },
+      y: { formatter: (value: number) => fCurrency(value), title: { formatter: () => '' } },
     },
     plotOptions: { bar: { borderRadius: 1.5, columnWidth: '64%' } },
     ...chart.options,
@@ -91,7 +91,7 @@ export function WidgetUsersSummary({ title, percent, total, chart, sx, ...other 
       <Box sx={{ flexGrow: 1 }}>
         <Box sx={{ typography: 'subtitle2' }}>{title}</Box>
 
-        <Box sx={{ mt: 1.5, mb: 1, typography: 'h3' }}>{fNumber(total)}</Box>
+        <Box sx={{ mt: 1.5, mb: 1, typography: 'h3' }}>{fCurrency(total)}</Box>
 
         {renderTrending()}
       </Box>

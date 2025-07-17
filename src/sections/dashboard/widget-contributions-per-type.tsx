@@ -25,7 +25,7 @@ type Props = CardProps & {
   };
 };
 
-export function AppCurrentDownload({ title, subheader, chart, sx, ...other }: Props) {
+export function WidgetContributionsPerType({ title, subheader, chart, sx, ...other }: Props) {
   const theme = useTheme();
 
   const chartColors = chart.colors ?? [
