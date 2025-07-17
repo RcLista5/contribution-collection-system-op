@@ -3,12 +3,11 @@ import type {
   ICollectionUpdate,
   ICollectionDetails,
   IContributorsNames,
-  ICollectionGrid,
 } from 'src/types/collection';
 
 import { supabase } from 'src/lib/supabase';
 
-export const getCollections = async (): Promise<ICollectionGrid[]> => {
+export const getCollections = async (): Promise<ICollectionDetails[]> => {
   const { data, error } = await supabase.rpc('fn_get_collections');
   if (error) throw error;
   return data;

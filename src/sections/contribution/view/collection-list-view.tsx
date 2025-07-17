@@ -47,16 +47,11 @@ const HIDE_COLUMNS_TOGGLABLE = ['payment_type'];
 export function CollectionListView() {
   const confirmDialog = useBoolean();
   const toolbarOptions = useToolbarSettings();
-  const { data: collections, isLoading, refetch } = useCollections();
+  const { data: collections, isLoading } = useCollections();
   const deleteCollection = useDeleteCollection();
 
   const [tableData, setTableData] = useState<ICollectionDetails[]>(collections ?? []);
   const [selectedRow, setSelectedRow] = useState<ICollectionDetails | null>(null);
-
-  const [selectedRows, setSelectedRows] = useState<GridRowSelectionModel>({
-    type: 'include',
-    ids: new Set(),
-  });
 
   const filters = useSetState<ICollectionTableFilters>({
     publish: [],
@@ -125,16 +120,6 @@ export function CollectionListView() {
           action={
             <>
               <Button
-                onClick={() => refetch()}
-                variant="outlined"
-                startIcon={
-                  <Iconify
-                    icon="solar:restart-bold"
-                    color="secondary"
-                  />
-                }
-              />
-              <Button
                 component={RouterLink}
                 href={paths.dashboard.contribution.new}
                 variant="contained"
@@ -169,7 +154,6 @@ export function CollectionListView() {
             initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
             columnVisibilityModel={columnVisibilityModel}
             onColumnVisibilityModelChange={(newModel) => setColumnVisibilityModel(newModel)}
-            onRowSelectionModelChange={(newSelectionModel) => setSelectedRows(newSelectionModel)}
             slots={{
               noRowsOverlay: () => <EmptyContent />,
               noResultsOverlay: () => <EmptyContent title="No results found" />,
