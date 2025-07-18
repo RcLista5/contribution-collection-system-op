@@ -73,3 +73,19 @@ export const getContributionPerProvinceSummary =
       throw error;
     }
   };
+
+export const getContributionPerTypeProvinceSummary =
+  async (): Promise<IContributionPerProvinceSummary> => {
+    try {
+      const { data, error } = await supabase.rpc(
+        'fn_get_contribution_per_type_contributor_and_province_summary'
+      );
+      if (error) {
+        throw error;
+      }
+      return data || null;
+    } catch (error) {
+      console.error('Error fetching contributionPerTypeProvinceSummary:', error);
+      throw error;
+    }
+  };
