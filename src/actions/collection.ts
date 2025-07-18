@@ -1,5 +1,9 @@
 import type { SWRConfiguration } from 'swr';
-import type { ICollectionDetails, CollectionsData } from 'src/types/collection';
+import type { CollectionsData, ICollectionDetails } from 'src/types/collection';
+
+type CollectionData = {
+  products: ICollectionDetails;
+};
 
 import useSWR from 'swr';
 import { useMemo } from 'react';
@@ -36,10 +40,6 @@ export function useGetCollections() {
 }
 
 // ----------------------------------------------------------------------
-
-type CollectionData = {
-  products: ICollectionDetails;
-};
 
 export function useGetCollection(collectionId: string) {
   console.log('collectionId', collectionId);

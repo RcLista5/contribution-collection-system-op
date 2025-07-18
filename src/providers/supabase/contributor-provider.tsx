@@ -40,7 +40,11 @@ export const createContributor = async (
       } = supabase.storage.from('media').getPublicUrl(fileName);
       fotoUrl = publicUrl;
     }
-    const { photo: _, ...restContributor } = contributor ?? {};
+    // const { photo: _, ...restContributor } = contributor ?? {};
+    const restContributor = { ...(contributor ?? {}) };
+    if ('photo' in restContributor) {
+      delete (restContributor as { photo?: unknown }).photo;
+    }
     const contributorData = {
       ...restContributor,
       photo_url: fotoUrl,

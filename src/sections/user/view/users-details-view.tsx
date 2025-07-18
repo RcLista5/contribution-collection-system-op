@@ -21,7 +21,6 @@ import { DashboardContent } from 'src/layouts/dashboard';
 
 import { Iconify } from 'src/components/iconify';
 import { AnimateBorder } from 'src/components/animate';
-
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 // import { paths } from 'src/routes/paths';

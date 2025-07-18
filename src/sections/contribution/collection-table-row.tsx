@@ -1,5 +1,4 @@
 import type { GridCellParams } from '@mui/x-data-grid';
-import type { LinearProgressProps } from '@mui/material/LinearProgress';
 
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';

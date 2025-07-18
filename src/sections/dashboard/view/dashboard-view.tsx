@@ -35,12 +35,11 @@ export function DashboardView() {
   const { user } = useMockedUser();
   const theme = useTheme();
   const router = useRouter();
-  const { users, usersLoading, usersError } = useUsersSummary();
-  const { contributors, contributorsLoading, contributorsError } = useContributorsSummary();
-  const { contributions, contributionsLoading, contributionsError } = useContributionsSummary();
-  const { typeContributions, typeContributionsLoading, typeContributionsError } =
-    useTypeContributionsSummary();
-  const { contributionPerProvince, contributionPerProvinceLoading, contributionPerProvinceError } =
+  const { users } = useUsersSummary();
+  const { contributors } = useContributorsSummary();
+  const { contributions } = useContributionsSummary();
+  const { typeContributions } = useTypeContributionsSummary();
+  const { contributionPerProvince, contributionPerProvinceLoading } =
     useContributionPerProvinceSummary();
   // if (usersLoading) {
   //   return <div>Cargando estadísticas de usuarios...</div>;
