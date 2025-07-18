@@ -19,6 +19,8 @@ import { _appFeatured } from 'src/_mock';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { SeoIllustration } from 'src/assets/illustrations';
 
+import { LoadingScreen } from 'src/components/loading-screen';
+
 import { useMockedUser } from 'src/auth/hooks';
 
 import { WidgetUsers } from '../widget-users';
@@ -84,10 +86,24 @@ export function DashboardView() {
   // }
   // console.log('contributions useContributionsSummary:', contributions);
   // console.log('type contributions useContributionsSummary:', typeContributions);
-  // console.log(
-  //   'contributionPerProvince useContributionPerProvinceSummary:',
-  //   contributionPerProvince
-  // );
+
+  if (contributionPerProvinceLoading) {
+    return <LoadingScreen />;
+    // return <div>Cargando estadísticas de provincias...</div>;
+  }
+
+  // if (contributionPerProvinceError) {
+  //   return (
+  //     <div>
+  //       Error al cargar los datos
+  //       <button onClick={contributionsRefresh}>Reintentar</button>
+  //     </div>
+  //   );
+  // }
+  console.log(
+    'contributionPerProvince useContributionPerProvinceSummary:',
+    contributionPerProvince
+  );
 
   return (
     <DashboardContent>
