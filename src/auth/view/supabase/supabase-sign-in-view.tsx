@@ -34,12 +34,9 @@ import { signInWithPassword } from '../../context/supabase';
 export type SignInSchemaType = zod.infer<typeof SignInSchema>;
 
 export const SignInSchema = zod.object({
-  email: zod
-    .string()
-    .min(1, { message: 'Correo electrónico requerido!' })
-    .email({
-      message: 'El correo electrónico debe ser una dirección de correo electrónico válida!',
-    }),
+  email: zod.string().min(1, { message: 'Correo electrónico requerido!' }).email({
+    message: 'El correo electrónico debe ser una dirección de correo electrónico válida!',
+  }),
   password: zod
     .string()
     .min(1, { message: 'Contraseña requerida!' })
@@ -89,7 +86,7 @@ export function SupabaseSignInView() {
       dispatch(setSession(data.user));
       router.refresh();
     } catch (error) {
-      console.error(error);
+      console.error('getErrorMessage', error);
       const feedbackMessage = getErrorMessage(error);
       setErrorMessage(feedbackMessage);
     }

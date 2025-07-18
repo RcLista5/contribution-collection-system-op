@@ -86,25 +86,6 @@ export function RenderCellContact({ params }: ParamsProps) {
   );
 }
 
-// export function RenderCellStock({ params }: ParamsProps) {
-//   const color: LinearProgressProps['color'] =
-//     (params.row.inventoryType === 'out of stock' && 'error') ||
-//     (params.row.inventoryType === 'low stock' && 'warning') ||
-//     'success';
-
-//   return (
-//     <Box sx={{ width: 1, typography: 'caption', color: 'text.secondary' }}>
-//       <LinearProgress
-//         color={color}
-//         variant="determinate"
-//         value={(params.row.available * 100) / params.row.quantity}
-//         sx={[{ mb: 1, width: 80, height: 6 }]}
-//       />
-//       {!!params.row.available && params.row.available} {params.row.inventoryType}
-//     </Box>
-//   );
-// }
-
 export function RenderCellContributor({ params, href }: ParamsProps & { href: string }) {
   return (
     <Box
@@ -117,10 +98,8 @@ export function RenderCellContributor({ params, href }: ParamsProps & { href: st
       }}
     >
       <Avatar
-        alt={params.row.first_name}
+        alt={params.row.name}
         src={params.row.photo_url}
-        variant="rounded"
-        sx={{ width: 64, height: 64 }}
       />
 
       <ListItemText
@@ -142,3 +121,39 @@ export function RenderCellContributor({ params, href }: ParamsProps & { href: st
     </Box>
   );
 }
+
+// export function RenderCellContributor({ params, href }: ParamsProps & { href: string }) {
+//   return (
+//     <Box
+//       sx={{
+//         py: 2,
+//         gap: 2,
+//         width: 1,
+//         display: 'flex',
+//         alignItems: 'center',
+//       }}
+//     >
+//       <Avatar
+//         alt={params.row.name}
+//         src={params.row.photo_url}
+//       />
+
+//       <ListItemText
+//         primary={
+//           <Link
+//             component={RouterLink}
+//             href={href}
+//             color="inherit"
+//           >
+//             {params.row.first_name} {params.row.last_name}
+//           </Link>
+//         }
+//         // secondary={params.row.contributor_dni}
+//         slotProps={{
+//           primary: { noWrap: true },
+//           secondary: { sx: { color: 'text.disabled' } },
+//         }}
+//       />
+//     </Box>
+//   );
+// }
