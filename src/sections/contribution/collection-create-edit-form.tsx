@@ -34,6 +34,7 @@ import { toast } from 'src/components/snackbar';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
 import { ContributorsAutocomplete } from './contributor-autocomplete';
+import { b } from 'framer-motion/dist/types.d-D0HXPxHm';
 
 export type CollectionCreateSchemaType = zod.infer<typeof CollectionCreateSchema>;
 
@@ -67,12 +68,12 @@ export const CollectionCreateSchema = zod.object({
     .string()
     .transform((value) => value.replace(/_/g, ''))
     .superRefine((value, ctx) => {
-      if (value.length === 5) {
+      if (value.length === 4) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
           message: 'Referencia CCA requerido!',
         });
-      } else if (value.length !== 9) {
+      } else if (value.length !== 8) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
           message: 'Referencia CCA inválido!',
@@ -137,7 +138,6 @@ type Props = {
 
 export function CollectionCreateEditForm({ currentCollection }: Props) {
   const router = useRouter();
-
   const openCollection = useBoolean(true);
   const collection: ICollectionBase = {
     contributor_id: currentCollection?.contributor.id,
@@ -152,9 +152,9 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
     institution_id: currentCollection?.institution_id ?? 0,
     role_id: currentCollection?.role_id ?? 0,
   };
-  console.log('collection  omit', collection);
 
   const { data: contributorsNames } = useContributorsNames();
+  const isEdit = Boolean(currentCollection?.collection_id);
 
   const createMutation = useCreateCollection();
   const updateMutation = useUpdateCollection();
@@ -220,7 +220,6 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   const values = watch();
 
   const onSubmit = handleSubmit(async (data) => {
-    const isEdit = Boolean(currentCollection?.collection_id);
     console.log('entro al submit');
     try {
       if (isEdit) {
@@ -268,14 +267,30 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                 <Controller
                   name="contributor_id"
                   control={methods.control}
-                  render={({ field }) => (
-                    <Box sx={{ gridColumn: '1 / -1' }}>
-                      <ContributorsAutocomplete
-                        contributors={contributorsNames ?? []}
-                        onSelect={(contributor) => field.onChange(contributor.contributor_id)}
-                      />
-                    </Box>
-                  )}
+                  render={({ field }) => {
+                    const selectedContributor = contributorsNames?.find(
+                      (c) => c.contributor_id === field.value
+                    );
+
+                    return (
+                      <Box sx={{ gridColumn: '1 / -1' }}>
+                        {isEdit ? (
+                          <Field.Text
+                            name="contributor_display"
+                            label="Aportante"
+                            value={selectedContributor?.name_text || 'No disponible'}
+                            disabled
+                          />
+                        ) : (
+                          <ContributorsAutocomplete
+                            contributors={contributorsNames ?? []}
+                            onSelect={(contributor) => field.onChange(contributor.contributor_id)}
+                            placeholder="Selecciona un aportante"
+                          />
+                        )}
+                      </Box>
+                    );
+                  }}
                 />
                 <Field.DatePicker
                   name="collection_date"
