@@ -4,6 +4,7 @@ import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Avatar from '@mui/material/Avatar';
 import ListItemText from '@mui/material/ListItemText';
+import { Label } from 'src/components/label';
 
 import { RouterLink } from 'src/routes/components';
 
@@ -14,6 +15,21 @@ import { fTime, fDate } from 'src/utils/format-time';
 type ParamsProps = {
   params: GridCellParams;
 };
+
+export function RenderPaymentType({ params }: ParamsProps) {
+  return (
+    <Label
+      variant="soft"
+      color={
+        (params.row.payment_type === 'Efectivo' && 'success') ||
+        (params.row.payment_type === 'Transferencia' && 'primary') ||
+        'default'
+      }
+    >
+      {params.row.payment_type}
+    </Label>
+  );
+}
 
 export function RenderCellCreatedAt({ params }: ParamsProps) {
   return (

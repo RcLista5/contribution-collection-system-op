@@ -22,7 +22,7 @@ export function ContributorCardClient({ id }: Props) {
         const data = await getCardContributorById(Number(id));
         setCarnetData(data);
       } catch (err) {
-        console.log('error', err);
+        console.error('error', err);
       } finally {
         setLoading(false);
       }

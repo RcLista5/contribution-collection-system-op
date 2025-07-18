@@ -128,6 +128,7 @@ export default function ContributorDetailsView({ contributor }: Props) {
       <Avatar
         src={contributor?.photo_url}
         alt={contributor?.first_name}
+        variant="rounded"
         sx={{ width: 1, height: 1 }}
       >
         {contributor?.first_name?.charAt(0).toUpperCase()}

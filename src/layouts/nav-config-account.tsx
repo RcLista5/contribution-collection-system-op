@@ -18,7 +18,7 @@ export const _account: AccountDrawerProps['data'] = [
   { label: 'Inicio', href: '/dashboard', icon: <HomeRoundedIcon /> },
   {
     label: 'Cuenta',
-    href: '/dashboard/admin/account',
+    href: '/dashboard/account',
     icon: <AccountBoxRoundedIcon />,
   },
   {

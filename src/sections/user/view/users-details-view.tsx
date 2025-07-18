@@ -10,12 +10,14 @@ import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Avatar from '@mui/material/Avatar';
 import Divider from '@mui/material/Divider';
+import Button from '@mui/material/Button';
 import Collapse from '@mui/material/Collapse';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import CardHeader from '@mui/material/CardHeader';
 
 import { paths } from 'src/routes/paths';
+import { RouterLink } from 'src/routes/components';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 
@@ -92,13 +94,23 @@ export function UserDetailsView({ currentUser }: Readonly<Props>) {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Ver"
+        heading="Detalles del usuario"
         backHref={paths.dashboard.contribution.root}
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
           { name: 'Aportantes', href: paths.dashboard.contribution.root },
           { name: currentUser.names + ' ' + currentUser.last_names || 'Detalles del usuario' },
         ]}
+        action={
+          <Button
+            component={RouterLink}
+            href={paths.dashboard.users.edit(String(currentUser.id))}
+            variant="contained"
+            startIcon={<Iconify icon="solar:pen-bold" />}
+          >
+            Editar
+          </Button>
+        }
         sx={{ mb: { xs: 3, md: 5 } }}
       />
       <Stack spacing={3}>
@@ -124,6 +136,10 @@ export function UserDetailsView({ currentUser }: Readonly<Props>) {
                   label="Nombres completos"
                   value={user?.names + ' ' + user?.last_names}
                 />
+                <Item
+                  label="Correo electrónico"
+                  value={user?.email}
+                />
               </Box>
               <Box
                 sx={{
@@ -138,8 +154,8 @@ export function UserDetailsView({ currentUser }: Readonly<Props>) {
                   value={user?.dni}
                 />
                 <Item
-                  label="Año de afiliación"
-                  value={user?.dni}
+                  label="Rol"
+                  value={user?.user_type || 'No especificado'}
                 />
               </Box>
             </Grid>
@@ -164,80 +180,42 @@ export function UserDetailsView({ currentUser }: Readonly<Props>) {
                 }}
               >
                 <Item
-                  label="Fecha del aporte"
-                  value={collection?.collection_date}
+                  label="Telefono"
+                  value={user?.phone_number}
                 />
                 <Item
-                  label="Tipo de pago"
-                  value={collection?.payment_type_name ?? 'No especificado'}
-                />
-              </Box>
-              <Box
-                sx={{
-                  rowGap: 2,
-                  columnGap: 2,
-                  display: 'grid',
-                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
-                }}
-              >
-                <Item
-                  label="Numero de depósito"
-                  value={collection?.deposit_number ?? 'No especificado'}
+                  label="Género"
+                  value={
+                    user?.gender === 'M'
+                      ? 'Masculino'
+                      : user?.gender === 'F'
+                        ? 'Femenino'
+                        : 'No especificado'
+                  }
                 />
                 <Item
-                  label="Número de CRCA"
-                  value={collection?.reference_crca ?? 'No especificado'}
-                />
-              </Box>
-              <Box
-                sx={{
-                  rowGap: 2,
-                  columnGap: 2,
-                  display: 'grid',
-                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
-                }}
-              >
-                <Item
-                  label="Número de ingreso"
-                  value={collection?.reference_cing ?? 'No especificado'}
+                  label="Fecha de nacimiento"
+                  value={user?.birth_date ?? 'No especificado'}
                 />
                 <Item
-                  label="Valor del aporte"
-                  value={collection?.contribution_amount ?? 0}
-                />
-              </Box>
-              <Box
-                sx={{
-                  rowGap: 2,
-                  columnGap: 2,
-                  display: 'grid',
-                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
-                }}
-              >
-                <Item
-                  label="Tipo de aporte"
-                  value={collection?.contribution_type_name ?? 'No especificado'}
+                  label="Estado"
+                  value={user?.is_active ? 'Activo' : 'Inactivo'}
                 />
                 <Item
-                  label="Institución"
-                  value={collection?.institution_name ?? 'No especificado'}
-                />
-              </Box>
-              <Box
-                sx={{
-                  rowGap: 2,
-                  columnGap: 2,
-                  display: 'grid',
-                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
-                }}
-              >
-                <Item
-                  label="Actividad económica"
-                  value={collection?.economic_activity_name ?? 'No especificado'}
+                  label="Pais"
+                  value={user?.country_name}
                 />
                 <Item
-                  label="Cargo"
-                  value={collection?.role_name ?? 'No especificado'}
+                  label="Provincia"
+                  value={user?.province_name ?? 'No especificado'}
+                />
+                <Item
+                  label="Cantón"
+                  value={user?.county_name ?? 'No especificado'}
+                />
+                <Item
+                  label="Dirección"
+                  value={user?.address ?? 'No especificado'}
                 />
               </Box>
             </Grid>
