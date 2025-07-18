@@ -1,11 +1,9 @@
-import type { SWRConfiguration } from 'swr';
 import type { IContributorCard, IContributorItem } from 'src/types/contributor';
 
 import useSWR from 'swr';
 import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { fetcher, endpoints } from 'src/lib/axios';
 import {
   getContributors,
   createContributor,
@@ -27,7 +25,6 @@ export const useCardContributorById = (id: number) =>
     queryKey: ['contributors', id],
     queryFn: () => getCardContributorById(id),
   });
-
 
 export const useCreateContributor = () => {
   const queryClient = useQueryClient();
@@ -59,17 +56,9 @@ export const useDeleteContributor = () => {
   });
 };
 
-// GET
-
-const swrOptions: SWRConfiguration = {
-  revalidateIfStale: false,
-  revalidateOnFocus: false,
-  revalidateOnReconnect: false,
-};
-
 export function useContributors() {
-  const url = endpoints.contributor.list;
-  const { data, error, isLoading, isValidating } = useSWR(url, getContributors);
+  const keySWR = 'contributors';
+  const { data, error, isLoading, isValidating } = useSWR(keySWR, getContributors);
 
   const memoizedValue = useMemo(
     () => ({
@@ -80,59 +69,6 @@ export function useContributors() {
       contributorsEmpty: !isLoading && !isValidating && !data?.length,
     }),
     [data, error, isLoading, isValidating]
-  );
-
-  return memoizedValue;
-}
-
-// ----------------------------------------------------------------------
-
-type ContributorData = {
-  products: IContributorItem;
-};
-
-export function useGetContributor(contributorId: string) {
-  const url = contributorId ? [endpoints.contributor.details, { params: { contributorId } }] : '';
-
-  const { data, isLoading, error, isValidating } = useSWR<ContributorData>(url, fetcher, {
-    ...swrOptions,
-  });
-
-  const memoizedValue = useMemo(
-    () => ({
-      contributor: data?.products,
-      contributorLoading: isLoading,
-      contributorError: error,
-      contributorValidating: isValidating,
-    }),
-    [data?.products, error, isLoading, isValidating]
-  );
-
-  return memoizedValue;
-}
-
-// ----------------------------------------------------------------------
-
-type SearchResultsData = {
-  results: IContributorItem[];
-};
-
-export function useSearchContributors(query: string) {
-  const url = query ? [endpoints.contributor.search, { params: { query } }] : '';
-
-  const { data, isLoading, error, isValidating } = useSWR<SearchResultsData>(url, fetcher, {
-    ...swrOptions,
-    keepPreviousData: true,
-  });
-  const memoizedValue = useMemo(
-    () => ({
-      searchResults: data?.results || [],
-      searchLoading: isLoading,
-      searchError: error,
-      searchValidating: isValidating,
-      searchEmpty: !isLoading && !isValidating && !data?.results.length,
-    }),
-    [data?.results, error, isLoading, isValidating]
   );
 
   return memoizedValue;

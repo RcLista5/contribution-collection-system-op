@@ -4,16 +4,19 @@ import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import PeopleRoundedIcon from '@mui/icons-material/PeopleRounded';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
-import PriceCheckRoundedIcon from '@mui/icons-material/PriceCheckRounded';
 import AccountBoxRoundedIcon from '@mui/icons-material/AccountBoxRounded';
 import ContactEmergencyRoundedIcon from '@mui/icons-material/ContactEmergencyRounded';
 
 import { paths } from 'src/routes/paths';
 
+import { CONFIG } from 'src/global-config';
+
+import { SvgColor } from 'src/components/svg-color';
+
 const ICONS = {
   carnet: <ContactEmergencyRoundedIcon />,
   contributor: <PersonAddRoundedIcon />,
-  contribution: <PriceCheckRoundedIcon />,
+  contribution: <SvgColor src={`${CONFIG.assetsDir}/assets/icons/navbar/ic-invoice.svg`} />,
   principal: <HomeRoundedIcon />,
   account: <AccountBoxRoundedIcon />,
   users: <PeopleRoundedIcon />,
@@ -29,7 +32,7 @@ export const navData: NavSectionProps['data'] = [
   {
     subheader: 'Principal',
     items: [
-      { title: 'Inicio', path: paths.dashboard.principal, icon: ICONS.principal },
+      { title: 'Inicio', path: paths.dashboard.root, icon: ICONS.principal },
       { title: 'Cuenta', path: paths.dashboard.account, icon: ICONS.account },
     ],
   },

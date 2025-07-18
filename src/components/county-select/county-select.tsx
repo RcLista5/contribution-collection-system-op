@@ -186,7 +186,6 @@ export function CountySelect({
     (selected: unknown, getItemProps: AutocompleteRenderValueGetItemProps<Multiple>) =>
       (selected as Value[]).map((option, index) => {
         const county = getCounty(Number(option));
-        console.log('county', county);
         return (
           <Chip
             {...getItemProps({ index })}
@@ -194,9 +193,6 @@ export function CountySelect({
             label={county.name}
             size="small"
             variant="soft"
-            // icon={
-            //   <FlagIcon code={county.county_id} sx={[{ width: 16, height: 16, borderRadius: '50%' }]} />
-            // }
             {...slotProps?.chip}
           />
         );

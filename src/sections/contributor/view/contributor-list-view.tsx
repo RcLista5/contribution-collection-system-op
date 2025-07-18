@@ -11,6 +11,7 @@ import Card from '@mui/material/Card';
 import Button from '@mui/material/Button';
 import { useTheme } from '@mui/material/styles';
 import { esES } from '@mui/x-data-grid/locales';
+import BadgeIcon from '@mui/icons-material/Badge';
 import { DataGrid, gridClasses } from '@mui/x-data-grid';
 
 import { paths } from 'src/routes/paths';
@@ -271,7 +272,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
           <CustomGridActionsCellItem
             showInMenu
             label="Carnetización"
-            icon={<Iconify icon="solar:notes-bold-duotone" />}
+            icon={<BadgeIcon />}
             onClick={() => dispatch(setContributorData(params.row))}
             href={paths.dashboard.contributor.card(params.row.contributor_id)}
           />,

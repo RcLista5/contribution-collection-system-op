@@ -30,10 +30,7 @@ export const createOpInformation = async (
     const { data, error } = await supabase.rpc('fn_create_political_organization_data', {
       p_contributor_json: opInformationData,
     });
-    // .from('political_organization_data')
-    // .insert(opInformationData)
-    // .select('*')
-    // .single();
+
     if (error) throw error;
     return data as IOpInformationItem;
   } catch (error) {
@@ -62,15 +59,10 @@ export const updateOpInformation = async (
       ...restOpInformation,
       president_signature_url: fotoUrl,
     };
-    console.log('opInformationData', opInformationData);
     const { data, error } = await supabase.rpc('fn_update_political_organization_data', {
       p_contributor_json: opInformationData,
     });
-    // .from('political_organization_data')
-    // .update(opInformationData)
-    // .eq('data_id', opInformationData.data_id)
-    // .select('*')
-    // .single();
+
     if (error) throw error;
     return data as IOpInformationItem;
   } catch (error) {
@@ -82,12 +74,6 @@ export const updateOpInformation = async (
 export const getOpInformation = async (): Promise<IOpInformationItem> => {
   try {
     const { data, error } = await supabase.rpc('fn_get_political_organization_data');
-    // const { data: opInformations, error } = await (supabase as any)
-    //   .from('political_organization_data')
-    //   .select('*')
-    //   .limit(1)
-    //   .eq('status', true)
-    //   .maybeSingle();
     if (error) {
       throw error;
     }

@@ -35,6 +35,7 @@ import {
 import { fData } from 'src/utils/format-number';
 
 import { getCountries } from 'src/_mock/_countries';
+import { isValidEcuadorianID } from 'src/validations/utils';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
 import { toast } from 'src/components/snackbar';
@@ -90,8 +91,12 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
           invalid_type_error: ' DNI del aportante debe ser una cadena de texto',
         })
         .min(1, { message: 'DNI del aportante requerido!' })
+        // .max(10, { message: 'Debe tener máximo 10 dígitos' })
         .regex(/^\d{10}$/, {
           message: 'El DNI del aportante debe tener exactamente 10 dígitos numéricos',
+        })
+        .refine(isValidEcuadorianID, {
+          message: 'Cédula inválida',
         }),
       first_name: zod.string().nonempty('Primer nombre requerido'),
       middle_name: zod.string().optional(),
@@ -103,12 +108,6 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
           message: 'Tipo de aportante requerido!',
         }
       ),
-      // affiliation_date: schemaHelper.nullableInput(
-      //   zod.number().min(1, { message: 'Año de afiliación requerido!' }),
-      //   {
-      //     message: 'Año de afiliación requerido!',
-      //   }
-      // ),
       affiliation_date: schemaHelper.date({
         message: { required: 'Fecha de afiliación requerida!' },
       }),
@@ -453,23 +452,6 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
                   maxDate={dayjs()}
                   format="DD/MM/YYYY"
                 />
-                {/* <Field.Select
-                  name="affiliation_year"
-                  label="Año de afiliación"
-                >
-                  <Divider sx={{ borderStyle: 'dashed' }} />
-                  {[...Array(100)].map((_, i) => {
-                    const y = new Date().getFullYear() - i;
-                    return (
-                      <MenuItem
-                        key={y}
-                        value={y}
-                      >
-                        {y}
-                      </MenuItem>
-                    );
-                  })}
-                </Field.Select> */}
               </Box>
             </Grid>
           </Grid>
