@@ -14,9 +14,9 @@ import { PasswordIcon } from 'src/assets/icons';
 
 import { Form, Field } from 'src/components/hook-form';
 
-import { FormHead } from '../../components/form-head';
-import { resetPassword } from '../../context/supabase';
-import { FormReturnLink } from '../../components/form-return-link';
+import { FormHead } from 'src/components/form-head';
+import { resetPassword } from 'src/context/supabase';
+import { FormReturnLink } from 'src/components/form-return-link';
 
 // ----------------------------------------------------------------------
 
