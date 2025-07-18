@@ -67,19 +67,19 @@ export interface ICollectionDetails {
   contributor_name: string;
 
   payment_type_id: number | null;
-  payment_type_name: string | null;
+  payment_type: string | null;
 
   contribution_type_id: number | null;
-  contribution_type_name: string | null;
+  contribution_type: string | null;
 
   economic_activity_id: number | null;
-  economic_activity_name: string | null;
+  economic_activity: string | null;
 
   institution_id: number | null;
-  institution_name: string | null;
+  institution: string | null;
 
   role_id: number | null;
-  role_name: string | null;
+  role: string | null;
 
   status?: boolean;
   created_at?: string;

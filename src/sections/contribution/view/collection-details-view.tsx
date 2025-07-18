@@ -160,7 +160,7 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
                 />
                 <Item
                   label="Tipo de pago"
-                  value={collection?.payment_type_name ?? 'No especificado'}
+                  value={collection?.payment_type ?? 'No especificado'}
                 />
               </Box>
               <Box
@@ -194,7 +194,7 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
                 />
                 <Item
                   label="Valor del aporte"
-                  value={collection?.contribution_amount ?? 0}
+                  value={`$ ${collection?.contribution_amount ?? 0}`}
                 />
               </Box>
               <Box
@@ -207,11 +207,11 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
               >
                 <Item
                   label="Tipo de aporte"
-                  value={collection?.contribution_type_name ?? 'No especificado'}
+                  value={collection?.contribution_type ?? 'No especificado'}
                 />
                 <Item
                   label="Institución"
-                  value={collection?.institution_name ?? 'No especificado'}
+                  value={collection?.institution ?? 'No especificado'}
                 />
               </Box>
               <Box
@@ -224,11 +224,11 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
               >
                 <Item
                   label="Actividad económica"
-                  value={collection?.economic_activity_name ?? 'No especificado'}
+                  value={collection?.economic_activity ?? 'No especificado'}
                 />
                 <Item
                   label="Cargo"
-                  value={collection?.role_name ?? 'No especificado'}
+                  value={collection?.role ?? 'No especificado'}
                 />
               </Box>
             </Grid>
