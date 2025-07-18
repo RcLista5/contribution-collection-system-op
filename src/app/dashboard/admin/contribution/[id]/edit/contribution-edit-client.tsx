@@ -9,5 +9,5 @@ import { CollectionEditView } from 'src/sections/contribution/view/collection-ed
 export function ContributorEditClient() {
   const collectionData = useSelector((state: RootState) => state.collection.selected);
 
-  return <CollectionEditView currentCollection={collectionData} />;
+  return <CollectionEditView collection={collectionData} />;
 }

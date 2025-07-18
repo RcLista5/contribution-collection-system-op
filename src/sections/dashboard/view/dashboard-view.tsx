@@ -15,7 +15,6 @@ import {
   useContributionPerProvinceSummary,
 } from 'src/hooks/use-dashboard';
 
-import { _appFeatured } from 'src/_mock';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { SeoIllustration } from 'src/assets/illustrations';
 
@@ -25,7 +24,6 @@ import { useMockedUser } from 'src/auth/hooks';
 
 import { WidgetUsers } from '../widget-users';
 import { WidgetWelcome } from '../widget-welcome';
-import { WidgetFeatured } from '../widget-featured';
 import { WidgetContributors } from '../widget-contributors';
 import { WidgetContibutions } from '../widget-contributions';
 import { WidgetAreaContributions } from '../widget-area-contributions';
@@ -100,10 +98,10 @@ export function DashboardView() {
   //     </div>
   //   );
   // }
-  console.log(
-    'contributionPerProvince useContributionPerProvinceSummary:',
-    contributionPerProvince
-  );
+  // console.log(
+  //   'contributionPerProvince useContributionPerProvinceSummary:',
+  //   contributionPerProvince
+  // );
 
   return (
     <DashboardContent>
@@ -111,7 +109,7 @@ export function DashboardView() {
         container
         spacing={3}
       >
-        <Grid size={{ xs: 12, md: 8 }}>
+        <Grid size={{ xs: 12, md: 12 }}>
           <WidgetWelcome
             title={`Bienvenido de nuevo 👋 \n ${user?.displayName ?? 'User'}`}
             description="Sistema de recaudación de aportes."
@@ -128,9 +126,9 @@ export function DashboardView() {
           />
         </Grid>
 
-        <Grid size={{ xs: 12, md: 4 }}>
+        {/* <Grid size={{ xs: 12, md: 4 }}>
           <WidgetFeatured list={_appFeatured} />
-        </Grid>
+        </Grid> */}
         <Grid size={{ xs: 12, md: 4 }}>
           <WidgetUsers
             title="Total de usuarios activos"

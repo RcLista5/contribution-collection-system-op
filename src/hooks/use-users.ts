@@ -1,46 +1,52 @@
 import type {
-  IAdminCreate,
+  IUserType,
   IUpdateAdmin,
   IAdminDetails,
   IRegisterAdminPayload,
-  IUserType,
 } from 'src/types/users';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import {
-  getAllAdmins,
-  getAdminById,
-  registerFullAdmin,
   updateAdmin,
   deleteAdmin,
+  getAllAdmins,
+  getAdminById,
   fetchUserTypes,
+  registerFullAdmin,
 } from 'src/providers/supabase/user-provider';
 
 // GET user types
-export const useUserTypes = () => {
-  return useQuery<IUserType[]>({
+export const useUserTypes = () =>
+  useQuery<IUserType[]>({
     queryKey: ['user_types'],
     queryFn: fetchUserTypes,
   });
-};
 
 // GET all
-export const useAdmins = () => {
-  return useQuery<IAdminDetails[]>({
+export const useAdmins = () =>
+  useQuery<IAdminDetails[]>({
     queryKey: ['admins'],
     queryFn: getAllAdmins,
   });
-};
 
 // GET one
-export const useAdmin = (id: string) => {
-  return useQuery<IAdminDetails | null>({
-    queryKey: ['admin', id],
-    queryFn: () => getAdminById(id),
-    enabled: !!id,
+
+export const useAdmin = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => getAdminById(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin'] });
+    },
   });
 };
+// export const useAdmin = () =>
+//   useQuery<IAdminDetails | null>({
+//     queryKey: ['admin', id],
+//     queryFn: (id: string) => getAdminById(id),
+//     enabled: !!id,
+//   });
 
 // CREATE
 export const useRegisterAdmin = () => {

@@ -191,15 +191,15 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
       {
         field: 'contributor_number',
         headerName: 'Número',
-        filterable: false,
+        // filterable: false,
         width: 160,
       },
       {
-        field: 'first_name',
+        field: 'name_display',
         headerName: 'Aportante',
         flex: 1,
         minWidth: 220,
-        hideable: false,
+        filterable: true,
         renderCell: (params) => (
           <RenderCellContributor
             params={params}
@@ -208,7 +208,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         ),
       },
       {
-        field: 'email',
+        field: 'contact_display',
         headerName: 'Contacto',
         width: 220,
         renderCell: (params) => <RenderCellContact params={params} />,
@@ -223,14 +223,14 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         headerName: 'Fecha de afiliación',
         width: 170,
         renderCell: (params) => <RenderCellAffiliationDate params={params} />,
-        filterable: false,
+        // filterable: false,
       },
       {
         field: 'birth_date',
         headerName: 'Fecha de nacimiento',
         width: 170,
         renderCell: (params) => <RenderCellBirthDate params={params} />,
-        filterable: false,
+        // filterable: false,
       },
       {
         field: 'created_at',
@@ -242,6 +242,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         field: 'update_at',
         headerName: 'Fecha de actualización',
         width: 180,
+        filterable: false,
         renderCell: (params) => <RenderCellUpdatedAt params={params} />,
       },
       {

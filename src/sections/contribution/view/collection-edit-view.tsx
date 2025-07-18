@@ -17,6 +17,7 @@ type Props = {
 };
 
 export function CollectionEditView({ collection }: Props) {
+  console.log('CollectionEditView', collection);
   return (
     <DashboardContent>
       <CustomBreadcrumbs
@@ -30,7 +31,7 @@ export function CollectionEditView({ collection }: Props) {
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <CollectionCreateEditForm currentCollection={collection} />
+      {collection && <CollectionCreateEditForm currentCollection={collection} />}
     </DashboardContent>
   );
 }

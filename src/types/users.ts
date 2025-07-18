@@ -4,9 +4,9 @@ export interface IAdminCreate {
   names: string;
   last_names: string;
   phone_number?: string;
-  country?: string;
-  state?: string;
-  city?: string;
+  country_id?: number;
+  province_id?: number;
+  county_id?: number;
   address?: string;
   user_type_id: number;
   gender: 'F' | 'M';
@@ -19,6 +19,12 @@ export interface IUpdateAdmin extends IAdminCreate {
 }
 
 export interface IAdminDetails extends IUpdateAdmin {
+  full_info: string;
+  email: string;
+  country_name: string;
+  province_name: string;
+  county_name: string;
+  user_type: string;
   created_at?: string;
   updated_at?: string;
 }

@@ -82,7 +82,32 @@ export function WidgetAreaContributions({ title, subheader, chart, sx, ...other 
     setSelectedSeries(newValue);
   }, []);
 
-  const currentSeries = chart.series.find((i) => i.name === selectedSeries);
+  // const currentSeries = chart.series.find((i) => i.name === selectedSeries);
+  // const currentSeries = chart.series.find((i) => i.name === selectedSeries) ?? {
+  //   name: selectedSeries,
+  //   percentage: 0,
+  //   data: [],
+  // };
+
+  // const currentSeries =
+  //   Array.isArray(chart.series) && chart.series.length > 0
+  //     ? (chart.series.find((i) => i.name === selectedSeries) ?? {
+  //         name: selectedSeries,
+  //         percentage: 0,
+  //         data: [],
+  //       })
+  //     : {
+  //         name: selectedSeries,
+  //         percentage: 0,
+  //         data: [],
+  //       };
+
+  const seriesArray = Array.isArray(chart.series) ? chart.series : [];
+  const currentSeries = seriesArray.find((i) => i.name === selectedSeries) ?? {
+    name: selectedSeries,
+    percentage: 0,
+    data: [],
+  };
 
   return (
     <Card
@@ -95,7 +120,7 @@ export function WidgetAreaContributions({ title, subheader, chart, sx, ...other 
         // subheader={`(+${currentSeries?.percentage}%) que el año pasado`}
         action={
           <ChartSelect
-            options={chart.series.map((item) => item.name)}
+            options={seriesArray.map((item) => item.name)}
             value={selectedSeries}
             onChange={handleChangeSeries}
           />

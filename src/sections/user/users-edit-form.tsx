@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import { z as zod } from 'zod';
+import { useState, useEffect } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -21,7 +22,8 @@ import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 import { useUpdateAdmin, useUserTypes } from 'src/hooks/use-users';
 import { UserEditSchema } from 'src/validations/user.validation';
-
+import { getCountries } from 'src/_mock/_countries';
+import type { ICountry } from 'src/types/countries';
 export type UserEditSchemaType = zod.infer<typeof UserEditSchema>;
 
 // ----------------------------------------------------------------------
@@ -35,7 +37,17 @@ export function UserEditForm({ currentUser }: Props) {
   const openUser = useBoolean(true);
   const updateMutation = useUpdateAdmin();
   const user_types = useUserTypes();
+  const [countries, setCountries] = useState<ICountry[]>([]);
 
+  useEffect(() => {
+    const fetchData = async () => {
+      const countriesData = await getCountries();
+
+      setCountries(countriesData);
+    };
+
+    fetchData();
+  }, []);
   const methods = useForm<UserEditSchemaType>({
     resolver: zodResolver(UserEditSchema),
     defaultValues: {
@@ -52,12 +64,17 @@ export function UserEditForm({ currentUser }: Props) {
   const {
     reset,
     control,
+    watch,
     handleSubmit,
     formState: { isSubmitting, errors },
   } = methods;
 
+  const values = watch();
+  const countrySelectedId = methods.watch('country_id');
+  const selectedCountry = countries.find((c) => c.country_id === countrySelectedId);
+  const isEcuador = selectedCountry?.name.toLowerCase() === 'ecuador';
+
   const onSubmit = handleSubmit(async (data) => {
-    console.log('Form data:', data);
     try {
       if (!currentUser || !currentUser.id) {
         toast.error('Usuario no válido para actualizar.');
@@ -69,9 +86,9 @@ export function UserEditForm({ currentUser }: Props) {
         names: data.names,
         last_names: data.last_names,
         phone_number: data.phone_number,
-        country: data.country,
-        state: data.state,
-        city: data.city,
+        country_id: data.country_id,
+        province_id: data.province_id,
+        county_id: data.county_id,
         address: data.address,
         user_type_id: data.user_type_id,
         gender: data.gender ?? 'M',
@@ -130,19 +147,30 @@ export function UserEditForm({ currentUser }: Props) {
 
                 <Field.CountrySelect
                   fullWidth
-                  name="country"
+                  name="country_id"
                   label="País"
                   placeholder="Selecciona un país"
                 />
 
-                <Field.Text
-                  name="state"
-                  label="Estado/región"
-                />
-                <Field.Text
-                  name="city"
-                  label="Ciudad"
-                />
+                {isEcuador && (
+                  <>
+                    <Field.ProvinceSelect
+                      fullWidth
+                      name="province_id"
+                      label="Provincia"
+                      country_id={values.country_id!}
+                      placeholder="Seleccione una provincia"
+                    />
+                    <Field.CountySelect
+                      fullWidth
+                      name="county_id"
+                      label="Cantón"
+                      province_id={values.province_id!}
+                      placeholder="Seleccione un cantón"
+                    />
+                  </>
+                )}
+
                 <Field.Text
                   name="address"
                   label="Dirección"

@@ -11,11 +11,13 @@ import Stack from '@mui/material/Stack';
 import Avatar from '@mui/material/Avatar';
 import Divider from '@mui/material/Divider';
 import Collapse from '@mui/material/Collapse';
+import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import CardHeader from '@mui/material/CardHeader';
 
 import { paths } from 'src/routes/paths';
+import { RouterLink } from 'src/routes/components';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 
@@ -90,6 +92,16 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
           { name: 'Aportes', href: paths.dashboard.contribution.root },
           { name: collection?.reference_crca?.toString() },
         ]}
+        action={
+          <Button
+            component={RouterLink}
+            href={paths.dashboard.contribution.edit(String(collection.id))}
+            variant="contained"
+            startIcon={<Iconify icon="solar:pen-bold" />}
+          >
+            Editar
+          </Button>
+        }
         sx={{ mb: { xs: 3, md: 5 } }}
       />
       <Stack spacing={3}>
@@ -176,7 +188,7 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
                   value={collection?.deposit_number ?? 'No especificado'}
                 />
                 <Item
-                  label="Número de CRCA"
+                  label="Número de CCA"
                   value={collection?.reference_crca ?? 'No especificado'}
                 />
               </Box>

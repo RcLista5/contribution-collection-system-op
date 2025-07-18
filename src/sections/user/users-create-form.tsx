@@ -1,11 +1,14 @@
 import dayjs from 'dayjs';
 import { z as zod } from 'zod';
+import { useState, useEffect } from 'react';
+
 import { useBoolean } from 'minimal-shared/hooks';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { parseISO, differenceInYears } from 'date-fns';
 import { InputAdornment, IconButton } from '@mui/material';
 import { Iconify } from 'src/components/iconify';
+
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Grid from '@mui/material/Grid';
@@ -23,7 +26,8 @@ import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 import { useRegisterAdmin, useUserTypes } from 'src/hooks/use-users';
 import { UserCreateSchema } from 'src/validations/user.validation';
-
+import { getCountries } from 'src/_mock/_countries';
+import type { ICountry } from 'src/types/countries';
 export type UserCreateSchemaType = zod.infer<typeof UserCreateSchema> & { is_active: boolean };
 
 // ----------------------------------------------------------------------
@@ -35,6 +39,18 @@ export function UserCreateForm() {
   const createMutation = useRegisterAdmin();
   const user_types = useUserTypes();
 
+  const [countries, setCountries] = useState<ICountry[]>([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const countriesData = await getCountries();
+
+      setCountries(countriesData);
+    };
+
+    fetchData();
+  }, []);
+
   const defaultValues: UserCreateSchemaType = {
     email: '',
     password: '',
@@ -42,9 +58,9 @@ export function UserCreateForm() {
     names: '',
     last_names: '',
     phone_number: '',
-    country: '',
-    state: '',
-    city: '',
+    country_id: 0,
+    province_id: 0,
+    county_id: 0,
     address: '',
     user_type_id: 0,
     gender: 'M',
@@ -57,6 +73,10 @@ export function UserCreateForm() {
     defaultValues,
   });
 
+  const countrySelectedId = methods.watch('country_id');
+  const selectedCountry = countries.find((c) => c.country_id === countrySelectedId);
+  const isEcuador = selectedCountry?.name.toLowerCase() === 'ecuador';
+
   const genderOptions = [
     { id: 1, value: 'M', label: 'Masculino' },
     { id: 2, value: 'F', label: 'Femenino' },
@@ -66,11 +86,12 @@ export function UserCreateForm() {
     reset,
     control,
     handleSubmit,
+    watch,
     formState: { isSubmitting, errors },
   } = methods;
 
+  const values = watch();
   const onSubmit = handleSubmit(async (data) => {
-    console.log('Form data:', data);
     try {
       await createMutation.mutateAsync({
         email: data.email,
@@ -81,9 +102,9 @@ export function UserCreateForm() {
           names: data.names,
           last_names: data.last_names,
           phone_number: data.phone_number,
-          country: data.country,
-          state: data.state,
-          city: data.city,
+          country_id: data.country_id,
+          province_id: data.province_id,
+          county_id: data.county_id,
           address: data.address,
           user_type_id: data.user_type_id,
           gender: data.gender,
@@ -164,22 +185,32 @@ export function UserCreateForm() {
                   label="Celular"
                   defaultCountry="US"
                 />
-
                 <Field.CountrySelect
                   fullWidth
-                  name="country"
+                  name="country_id"
                   label="País"
                   placeholder="Selecciona un país"
                 />
 
-                <Field.Text
-                  name="state"
-                  label="Estado/región"
-                />
-                <Field.Text
-                  name="city"
-                  label="Ciudad"
-                />
+                {isEcuador && (
+                  <>
+                    <Field.ProvinceSelect
+                      fullWidth
+                      name="province_id"
+                      label="Provincia"
+                      country_id={values.country_id!}
+                      placeholder="Seleccione una provincia"
+                    />
+                    <Field.CountySelect
+                      fullWidth
+                      name="county_id"
+                      label="Cantón"
+                      province_id={values.province_id!}
+                      placeholder="Seleccione un cantón"
+                    />
+                  </>
+                )}
+
                 <Field.Text
                   name="address"
                   label="Dirección"

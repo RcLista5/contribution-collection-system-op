@@ -1,10 +1,6 @@
 'use client';
 
-import type {
-  GridColDef,
-  GridRowSelectionModel,
-  GridColumnVisibilityModel,
-} from '@mui/x-data-grid';
+import type { GridColDef, GridColumnVisibilityModel } from '@mui/x-data-grid';
 import type { ICollectionDetails, ICollectionTableFilters } from 'src/types/collection';
 
 import { useDispatch } from 'react-redux';
@@ -35,7 +31,11 @@ import { DeletePopup } from 'src/components/pop-up/delete-pop-up';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
 
-import { RenderCellCreatedAt, RenderCellUpdatedAt } from '../collection-table-row';
+import {
+  RenderCellCreatedAt,
+  RenderCellUpdatedAt,
+  RenderPaymentType,
+} from '../collection-table-row';
 
 // ----------------------------------------------------------------------
 
@@ -118,16 +118,14 @@ export function CollectionListView() {
             { name: 'Listar' },
           ]}
           action={
-            <>
-              <Button
-                component={RouterLink}
-                href={paths.dashboard.contribution.new}
-                variant="contained"
-                startIcon={<Iconify icon="mingcute:add-line" />}
-              >
-                Crear
-              </Button>
-            </>
+            <Button
+              component={RouterLink}
+              href={paths.dashboard.contribution.new}
+              variant="contained"
+              startIcon={<Iconify icon="mingcute:add-line" />}
+            >
+              Crear
+            </Button>
           }
           sx={{ mb: { xs: 3, md: 5 } }}
         />
@@ -199,7 +197,8 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
       {
         field: 'contributor',
         headerName: 'Aportante',
-        width: 250,
+        flex: 1,
+        minWidth: 250,
         filterable: false,
         sortable: false,
         renderCell: (params) => {
@@ -221,7 +220,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
       },
       {
         field: 'reference_crca',
-        headerName: 'N° CRCA',
+        headerName: 'N° CCA',
         filterable: false,
       },
       {
@@ -233,6 +232,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         field: 'payment_type',
         headerName: 'Tipo de pago',
         filterable: false,
+        renderCell: (params) => <RenderPaymentType params={params} />,
       },
       {
         field: 'contribution_amount',
@@ -243,6 +243,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
       },
       {
         field: 'contribution_type',
+        width: 100,
         headerName: 'Tipo de contribución',
         filterable: false,
       },
@@ -264,20 +265,20 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
       {
         field: 'created_at',
         headerName: 'Fecha de creación',
-        width: 200,
+        width: 120,
         renderCell: (params) => <RenderCellCreatedAt params={params} />,
       },
       {
         field: 'update_at',
         headerName: 'Fecha de actualización',
-        width: 200,
+        width: 120,
         renderCell: (params) => <RenderCellUpdatedAt params={params} />,
       },
       {
         type: 'actions',
         field: 'actions',
         headerName: 'Acciones',
-        width: 64,
+        width: 80,
         align: 'right',
         headerAlign: 'right',
         sortable: false,

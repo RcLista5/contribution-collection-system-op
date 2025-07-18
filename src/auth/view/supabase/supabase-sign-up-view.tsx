@@ -81,6 +81,7 @@ export function SupabaseSignUpView() {
     } catch (error) {
       console.error(error);
       const feedbackMessage = getErrorMessage(error);
+      console.log('getErrorMessag1:', feedbackMessage);
       setErrorMessage(feedbackMessage);
     }
   });
@@ -102,7 +103,11 @@ export function SupabaseSignUpView() {
         />
       </Box>
 
-      <Field.Text name="email" label="Email address" slotProps={{ inputLabel: { shrink: true } }} />
+      <Field.Text
+        name="email"
+        label="Email address"
+        slotProps={{ inputLabel: { shrink: true } }}
+      />
 
       <Field.Text
         name="password"
@@ -114,7 +119,10 @@ export function SupabaseSignUpView() {
           input: {
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton onClick={showPassword.onToggle} edge="end">
+                <IconButton
+                  onClick={showPassword.onToggle}
+                  edge="end"
+                >
                   <Iconify icon={showPassword.value ? 'solar:eye-bold' : 'solar:eye-closed-bold'} />
                 </IconButton>
               </InputAdornment>
@@ -144,7 +152,11 @@ export function SupabaseSignUpView() {
         description={
           <>
             {`Already have an account? `}
-            <Link component={RouterLink} href={paths.auth.supabase.signIn} variant="subtitle2">
+            <Link
+              component={RouterLink}
+              href={paths.auth.supabase.signIn}
+              variant="subtitle2"
+            >
               Get started
             </Link>
           </>
@@ -153,12 +165,18 @@ export function SupabaseSignUpView() {
       />
 
       {!!errorMessage && (
-        <Alert severity="error" sx={{ mb: 3 }}>
+        <Alert
+          severity="error"
+          sx={{ mb: 3 }}
+        >
           {errorMessage}
         </Alert>
       )}
 
-      <Form methods={methods} onSubmit={onSubmit}>
+      <Form
+        methods={methods}
+        onSubmit={onSubmit}
+      >
         {renderForm()}
       </Form>
 
