@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
 
@@ -12,10 +12,9 @@ import { ProgressBar } from 'src/components/progress-bar';
 import { MotionLazy } from 'src/components/animate/motion-lazy';
 import { SettingsDrawer, defaultSettings } from 'src/components/settings';
 
-
-type ClientProvidersProps = {
-  children: ReactNode;
-};
+// type ClientProvidersProps = {
+//   children: ReactNode;
+// };
 
 type Props = {
   children: ReactNode;

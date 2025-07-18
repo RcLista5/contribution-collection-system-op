@@ -1,5 +1,4 @@
 import type { PayloadAction } from '@reduxjs/toolkit';
-import type { RootState } from 'src/store';
 import type { AuthState } from 'src/types/auth';
 
 import { createSlice } from '@reduxjs/toolkit';

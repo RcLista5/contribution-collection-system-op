@@ -3,10 +3,10 @@ import storage from 'redux-persist/lib/storage';
 // store/root-reducer.ts
 import { combineReducers } from '@reduxjs/toolkit';
 
+import userReducer from '../slices/users';
 import collectionReducer from '../slices/collection';
 import { reducer as authReducer } from '../slices/auth';
 import { reducer as contributorReducer } from '../slices/contributor';
-import userReducer from '../slices/users';
 // Puedes elegir qué slices quieres persistir
 const persistConfig = {
   key: 'root',

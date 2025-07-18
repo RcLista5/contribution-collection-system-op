@@ -2,11 +2,10 @@
 
 import type { LinkProps } from '@mui/material/Link';
 
-import { useId } from 'react';
 import { mergeClasses } from 'minimal-shared/utils';
 
 import Link from '@mui/material/Link';
-import { styled, useTheme } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
 
 import { RouterLink } from 'src/routes/components';
 
@@ -29,8 +28,7 @@ export function Logo({
   isSingle = true,
   ...other
 }: LogoProps) {
-  const theme = useTheme();
-
+  // const theme = useTheme();
 
   /*
    * OR using local (public folder)
@@ -53,7 +51,6 @@ export function Logo({
       height="100%"
     />
   );
-
 
   return (
     <LogoRoot

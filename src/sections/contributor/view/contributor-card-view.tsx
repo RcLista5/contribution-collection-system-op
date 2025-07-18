@@ -20,8 +20,6 @@ type Props = {
 };
 
 export function ContributorCardView({ carnetData }: Props) {
-  // console.log('ContributorCardView', carnetData);
-
   const AffiliationYear = () => {
     const numeros = carnetData?.affiliation_year
       ? carnetData.affiliation_year.toString().split('')
