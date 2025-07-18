@@ -1,10 +1,6 @@
 'use client';
 
-import type {
-  GridColDef,
-  GridRowSelectionModel,
-  GridColumnVisibilityModel,
-} from '@mui/x-data-grid';
+import type { GridColDef, GridColumnVisibilityModel } from '@mui/x-data-grid';
 import type { ICollectionDetails, ICollectionTableFilters } from 'src/types/collection';
 
 import { useDispatch } from 'react-redux';
@@ -118,16 +114,14 @@ export function CollectionListView() {
             { name: 'Listar' },
           ]}
           action={
-            <>
-              <Button
-                component={RouterLink}
-                href={paths.dashboard.contribution.new}
-                variant="contained"
-                startIcon={<Iconify icon="mingcute:add-line" />}
-              >
-                Crear
-              </Button>
-            </>
+            <Button
+              component={RouterLink}
+              href={paths.dashboard.contribution.new}
+              variant="contained"
+              startIcon={<Iconify icon="mingcute:add-line" />}
+            >
+              Crear
+            </Button>
           }
           sx={{ mb: { xs: 3, md: 5 } }}
         />
@@ -199,6 +193,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
       {
         field: 'contributor',
         headerName: 'Aportante',
+        flex: 1,
         width: 250,
         filterable: false,
         sortable: false,
