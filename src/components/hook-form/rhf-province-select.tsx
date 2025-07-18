@@ -20,11 +20,10 @@ export function RHFProvinceSelect({ name, helperText, ...other }: RHFProvinceSel
       render={({ field, fieldState: { error } }) => (
         <ProvinceSelect
           id={`${name}-rhf-province-select`}
-          value={field.value}
+          value={field.value ?? null}
           onChange={(event, newValue) => {
             setValue(name, Number(newValue), { shouldValidate: true });
           }}
-
           error={!!error}
           helperText={error?.message ?? helperText}
           {...other}

@@ -42,7 +42,6 @@ type CollectionData = {
 };
 
 export function useGetCollection(collectionId: string) {
-  console.log('collectionId', collectionId);
   const url = collectionId ? [endpoints.collection.details, { params: { collectionId } }] : '';
 
   const { data, isLoading, error, isValidating } = useSWR<CollectionData>(url, fetcher, {
@@ -75,7 +74,6 @@ export function useSearchCollections(query: string) {
     ...swrOptions,
     keepPreviousData: true,
   });
-  console.log('useSearchCollections');
   const memoizedValue = useMemo(
     () => ({
       searchResults: data?.results || [],

@@ -12,6 +12,8 @@ import { useBoolean, useSetState } from 'minimal-shared/hooks';
 import { useMemo, useState, useEffect, useCallback } from 'react';
 
 import Card from '@mui/material/Card';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import { useTheme } from '@mui/material/styles';
 import { esES } from '@mui/x-data-grid/locales';
@@ -31,7 +33,13 @@ import { DeletePopup } from 'src/components/pop-up/delete-pop-up';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
 
-import { RenderCellCreatedAt, RenderCellUpdatedAt, RenderCellUser } from '../users-table-row';
+import {
+  RenderCellCreatedAt,
+  RenderCellUpdatedAt,
+  RenderCellUser,
+  RenderLocation,
+  RenderStatus,
+} from '../users-table-row';
 import { Typography } from '@mui/material';
 
 // ----------------------------------------------------------------------
@@ -96,8 +104,8 @@ export function UsersListView() {
   const renderConfirmDialog = () => (
     <DeletePopup
       open={confirmDialog.value}
-      sectionName="Aportes"
-      itemName={`Depósito ${selectedRow?.names ?? ''}`}
+      sectionName="Usuario"
+      itemName={`${selectedRow?.names} ${selectedRow?.last_names ?? ''}`}
       onConfirm={() => handleDeleteRow(selectedRow?.id ?? '')}
       onCancel={confirmDialog.onFalse}
     />
@@ -192,25 +200,27 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
   const columns: GridColDef[] = useMemo(
     () => [
       {
-        field: 'photo',
-        headerName: 'Foto',
-        width: 200,
+        field: 'full_info',
+        headerName: 'Nombres',
+        width: 250,
         renderCell: (params) => <RenderCellUser params={params} />,
       },
       {
-        field: 'names',
-        headerName: 'Nombres',
-        width: 250,
+        field: 'dni',
+        headerName: 'DNI',
+        width: 120,
         filterable: false,
         sortable: false,
         renderCell: (params) => {
           return (
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography variant="body1">
-                {params.row.names?.toUpperCase() + ' ' + params.row.last_name?.toUpperCase()}
-              </Typography>
-              <Typography variant="subtitle2">{params.row.dni}</Typography>
-            </div>
+            <Stack sx={{ typography: 'body2', flex: '1 1 auto', alignItems: 'flex-start' }}>
+              <Box
+                component="span"
+                sx={{ color: 'text.primary' }}
+              >
+                {params.row.dni}
+              </Box>
+            </Stack>
           );
         },
       },
@@ -230,8 +240,15 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
       },
       {
         field: 'phone_number',
+        width: 150,
         headerName: 'Teléfono',
         filterable: false,
+      },
+      {
+        field: 'country',
+        headerName: 'País / Estado / Ciudad',
+        filterable: false,
+        renderCell: (params) => <RenderLocation params={params} />,
       },
       {
         field: 'address',
@@ -239,15 +256,22 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         filterable: false,
       },
       {
+        field: 'is_active',
+        headerName: 'Estado',
+        align: 'center',
+        filterable: false,
+        renderCell: (params) => <RenderStatus params={params} />,
+      },
+      {
         field: 'created_at',
         headerName: 'Fecha de creación',
-        width: 200,
+        width: 150,
         renderCell: (params) => <RenderCellCreatedAt params={params} />,
       },
       {
         field: 'update_at',
         headerName: 'Fecha de actualización',
-        width: 200,
+        width: 150,
         renderCell: (params) => <RenderCellUpdatedAt params={params} />,
       },
       {

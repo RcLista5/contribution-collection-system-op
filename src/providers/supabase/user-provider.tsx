@@ -10,7 +10,7 @@ export const fetchUserTypes = async () => {
 };
 
 export const getAllAdmins = async () => {
-  const { data, error } = await supabase.from('admin').select('*');
+  const { data, error } = await supabase.rpc('fn_get_all_admins');
 
   if (error) throw error;
   return data as IAdminDetails[];
@@ -29,10 +29,9 @@ export const registerFullAdmin = async (
   adminData: Omit<IAdminCreate, 'id'>
 ): Promise<string> => {
   const authUser = await createAuthUser(email, password);
-  console.log('Auth user created:', authUser, adminData);
   const newId = authUser.id;
 
-  await createAdmin({ ...adminData, id: newId });
+  await createAdmin(adminData, newId);
 
   return newId;
 };
@@ -62,9 +61,13 @@ const createAuthUser = async (email: string, password: string) => {
   return data.user;
 };
 
-const createAdmin = async (adminData: Omit<IAdminCreate, 'id'>): Promise<string> => {
+const createAdmin = async (
+  adminData: Omit<IAdminCreate, 'id'>,
+  userId: string
+): Promise<string> => {
   const { data, error } = await supabase.rpc('fn_create_admin', {
     i_data: adminData,
+    i_user_id: userId,
   });
   if (error) throw error;
   return data;

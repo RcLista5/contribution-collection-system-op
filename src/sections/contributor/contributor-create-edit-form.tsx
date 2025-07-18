@@ -231,7 +231,6 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const {
     reset,
     watch,
-    setValue,
     handleSubmit,
     formState: { isSubmitting, errors },
   } = methods;
