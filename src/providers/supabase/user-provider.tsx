@@ -1,4 +1,4 @@
-import type { IAdminCreate, IAdminDetails, IUserType } from 'src/types/users';
+import type { IUserType, IAdminCreate, IAdminDetails } from 'src/types/users';
 
 import { supabase } from 'src/lib/supabase';
 import { supabaseServerClient } from 'src/lib/supabase-admin';
@@ -17,7 +17,7 @@ export const getAllAdmins = async () => {
 };
 
 export const getAdminById = async (id: string) => {
-  const { data, error } = await supabase.from('admin').select('*').eq('id', id).single();
+  const { error, data } = await supabase.rpc('fn_get_admin_by_id', { i_id: id });
 
   if (error) throw error;
   return data as IAdminDetails;

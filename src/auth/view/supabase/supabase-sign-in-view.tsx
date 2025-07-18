@@ -18,6 +18,10 @@ import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 import { RouterLink } from 'src/routes/components';
 
+import { useAdmin } from 'src/hooks/use-users';
+
+import { translateSupabaseError } from 'src/utils/supabase/error-messages';
+
 import { setSession } from 'src/slices/auth';
 
 import { Iconify } from 'src/components/iconify';
@@ -52,7 +56,7 @@ export function SupabaseSignInView() {
   const showPassword = useBoolean();
 
   const { checkUserSession } = useAuthContext();
-
+  const adminMutation = useAdmin();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const defaultValues: SignInSchemaType = {
@@ -76,19 +80,24 @@ export function SupabaseSignInView() {
         email: dataUser.email,
         password: dataUser.password,
       });
-      console.log('signInWithPassword data:', data);
+
+      console.log('auth:', data);
 
       await checkUserSession?.();
       if (error) {
         throw error;
       }
-      console.log('signInWithPassword data1:', data.user);
-      dispatch(setSession(data.user));
+      const user = await adminMutation.mutateAsync(data.user.id);
+      const userWithDisplayName = {
+        ...data.user,
+        displayName: `${user.names} ${user.last_names}`,
+      };
+      dispatch(setSession(userWithDisplayName));
       router.refresh();
     } catch (error) {
-      console.error('getErrorMessage', error);
+      console.log(error);
       const feedbackMessage = getErrorMessage(error);
-      setErrorMessage(feedbackMessage);
+      setErrorMessage(translateSupabaseError(feedbackMessage));
     }
   });
 

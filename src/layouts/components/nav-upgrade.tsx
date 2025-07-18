@@ -43,8 +43,7 @@ export function NavUpgrade({ sx, ...other }: BoxProps) {
             noWrap
             sx={{ mb: 1, color: 'var(--layout-nav-text-primary-color)' }}
           >
-            {/* {user?.displayName ?? 'SPLENDER CODE'} */}
-            SPLENDER CODE
+            {user?.displayName}
           </Typography>
 
           <Typography
@@ -52,20 +51,9 @@ export function NavUpgrade({ sx, ...other }: BoxProps) {
             noWrap
             sx={{ color: 'var(--layout-nav-text-disabled-color)' }}
           >
-            {/* {user?.email ?? 'contacto.splendercode@gmail.com'} */}
-            contacto.splendercode@gmail.com
+            {user?.email}
           </Typography>
         </Box>
-
-        <Button
-          variant="outlined"
-          color="primary"
-          href={paths.splenderCode}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Acerca de nosotros
-        </Button>
       </Box>
       <Divider />
       <Typography
@@ -76,6 +64,15 @@ export function NavUpgrade({ sx, ...other }: BoxProps) {
       >
         Desarrollado por: <Label color="primary">SPLENDER CODE</Label>
       </Typography>
+      <Button
+        variant="outlined"
+        color="primary"
+        href={paths.splenderCode}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Acerca de nosotros
+      </Button>
     </Box>
   );
 }
