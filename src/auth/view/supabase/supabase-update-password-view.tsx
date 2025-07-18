@@ -89,7 +89,10 @@ export function SupabaseUpdatePasswordView() {
           input: {
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton onClick={showPassword.onToggle} edge="end">
+                <IconButton
+                  onClick={showPassword.onToggle}
+                  edge="end"
+                >
                   <Iconify icon={showPassword.value ? 'solar:eye-bold' : 'solar:eye-closed-bold'} />
                 </IconButton>
               </InputAdornment>
@@ -107,7 +110,10 @@ export function SupabaseUpdatePasswordView() {
           input: {
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton onClick={showPassword.onToggle} edge="end">
+                <IconButton
+                  onClick={showPassword.onToggle}
+                  edge="end"
+                >
                   <Iconify icon={showPassword.value ? 'solar:eye-bold' : 'solar:eye-closed-bold'} />
                 </IconButton>
               </InputAdornment>
@@ -138,12 +144,18 @@ export function SupabaseUpdatePasswordView() {
       />
 
       {!!errorMessage && (
-        <Alert severity="error" sx={{ mb: 3 }}>
+        <Alert
+          severity="error"
+          sx={{ mb: 3 }}
+        >
           {errorMessage}
         </Alert>
       )}
 
-      <Form methods={methods} onSubmit={onSubmit}>
+      <Form
+        methods={methods}
+        onSubmit={onSubmit}
+      >
         {renderForm()}
       </Form>
     </>

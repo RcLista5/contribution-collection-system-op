@@ -98,10 +98,10 @@ export function DashboardView() {
   //     </div>
   //   );
   // }
-  console.log(
-    'contributionPerProvince useContributionPerProvinceSummary:',
-    contributionPerProvince
-  );
+  // console.log(
+  //   'contributionPerProvince useContributionPerProvinceSummary:',
+  //   contributionPerProvince
+  // );
 
   return (
     <DashboardContent>

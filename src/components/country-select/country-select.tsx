@@ -70,19 +70,9 @@ export function CountrySelect({
       },
     [countries]
   );
-  // const options = useMemo(
-  //   () => countries.map((country) => (displayValue === 'country_id' ? Number(country.country_id) : country.name)),
-  //   [displayValue]
-  // );
-  // const options = useMemo(() => countries.map((c) => c.country_id.toString()), [countries]);
-  const options = useMemo(
-    () => countries.map((c) => c.country_id.toString()),
-    [countries] // 👈 AGREGAR AQUÍ
-  );
-  // const getOptionLabel = (option: string) => {
-  //   const match = countries.find((c) => c.country_id.toString() === option.toString());
-  //   return match?.name ?? '';
-  // };
+
+  const options = useMemo(() => countries.map((c) => c.country_id.toString()), [countries]);
+
   const getOptionLabel = useCallback(
     (option: string) => {
       const match = countries.find((c) => c.country_id.toString() === option.toString());
@@ -101,15 +91,6 @@ export function CountrySelect({
           key={key}
           {...otherProps}
         >
-          {/* <FlagIcon
-            code={country.code}
-            sx={{
-              mr: 1,
-              width: 22,
-              height: 22,
-              borderRadius: '50%',
-            }}
-          /> */}
           {country.name}
         </li>
       );
@@ -119,9 +100,6 @@ export function CountrySelect({
 
   const renderInput = useCallback(
     (params: AutocompleteRenderInputParams) => {
-      //const country = getCountry(Number(params.inputProps.value));
-      // const hasAdornment = !multiple && !!country.country_id;
-
       const textFieldStyles: SxProps<Theme> = {
         [`& .${inputAdornmentClasses.root}`]: {
           ml: 0.5,
