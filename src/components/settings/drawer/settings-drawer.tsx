@@ -15,7 +15,6 @@ import Typography from '@mui/material/Typography';
 import { useColorScheme } from '@mui/material/styles';
 
 import { themeConfig } from 'src/theme/theme-config';
-import { primaryColorPresets } from 'src/theme/with-settings';
 
 import { Label } from 'src/components/label';
 
@@ -24,7 +23,6 @@ import { Iconify } from '../../iconify';
 import { BaseOption } from './base-option';
 import { Scrollbar } from '../../scrollbar';
 import { SmallBlock, LargeBlock } from './styles';
-import { PresetsOptions } from './presets-options';
 import { FullScreenButton } from './fullscreen-button';
 import { FontSizeOptions, FontFamilyOptions } from './font-options';
 import { useSettingsContext } from '../context/use-settings-context';
@@ -70,7 +68,10 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
         alignItems: 'center',
       }}
     >
-      <Typography variant="h6" sx={{ flexGrow: 1 }}>
+      <Typography
+        variant="h6"
+        sx={{ flexGrow: 1 }}
+      >
         Configuración de la aplicación
       </Typography>
 
@@ -78,7 +79,11 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
 
       <Tooltip title="Reestablecr configuración">
         <IconButton onClick={handleReset}>
-          <Badge color="error" variant="dot" invisible={!settings.canReset}>
+          <Badge
+            color="error"
+            variant="dot"
+            invisible={!settings.canReset}
+          >
             <Iconify icon="solar:restart-bold" />
           </Badge>
         </IconButton>
@@ -132,7 +137,11 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
   );
 
   const renderNav = () => (
-    <LargeBlock title="Navegación" tooltip="Solo para usuarios logueados" sx={{ gap: 2.5 }}>
+    <LargeBlock
+      title="Navegación"
+      tooltip="Solo para usuarios logueados"
+      sx={{ gap: 2.5 }}
+    >
       {visibility.navLayout && (
         <SmallBlock
           label="Disposición"
@@ -193,10 +202,13 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
   );
 
   const renderFont = () => (
-    <LargeBlock title="Font" sx={{ gap: 2.5 }}>
+    <LargeBlock
+      title="Estilo de letras"
+      sx={{ gap: 2.5 }}
+    >
       {visibility.fontFamily && (
         <SmallBlock
-          label="Family"
+          label=""
           canReset={settings.state.fontFamily !== defaultSettings.fontFamily}
           onReset={() => {
             settings.setState({ fontFamily: defaultSettings.fontFamily });
@@ -219,7 +231,7 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
       )}
       {visibility.fontSize && (
         <SmallBlock
-          label="Size"
+          label="Tamaño"
           canReset={settings.state.fontSize !== defaultSettings.fontSize}
           onReset={() => {
             settings.setState({ fontSize: defaultSettings.fontSize });
@@ -268,8 +280,8 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
             px: 2.5,
             display: 'flex',
             flexDirection: 'column',
-          }} 
-        > 
+          }}
+        >
           <Box sx={{ gap: 2, display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)' }}>
             {visibility.mode && renderMode()}
             {visibility.contrast && renderContrast()}

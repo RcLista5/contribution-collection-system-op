@@ -54,7 +54,15 @@ export const CollectionCreateSchema = zod.object({
       message: 'Tipo de pago requerido!',
     }
   ),
-  deposit_number: zod.string().min(1, { message: 'Número de depósito requerido!' }),
+  deposit_number: zod
+    .string({
+      required_error: 'El número de depósito requerido!',
+      invalid_type_error: 'El número de depósito debe ser una cadena de texto',
+    })
+    .min(1, { message: 'El número de depósito requerido!' })
+    .regex(/^\d{10}$/, {
+      message: 'El número de depósito debe tener exactamente 10 dígitos numéricos',
+    }),
   reference_crca: zod
     .string()
     .transform((value) => value.replace(/_/g, ''))
@@ -62,12 +70,12 @@ export const CollectionCreateSchema = zod.object({
       if (value.length === 5) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
-          message: 'Referencia CRCA requerido!',
+          message: 'Referencia CCA requerido!',
         });
       } else if (value.length !== 9) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
-          message: 'Referencia CRCA inválido!',
+          message: 'Referencia CCA inválido!',
         });
       }
     }),
@@ -87,9 +95,13 @@ export const CollectionCreateSchema = zod.object({
         });
       }
     }),
-  // reference_cing: zod.string().min(1, { message: 'Número de CING requerido!' }),
   contribution_amount: schemaHelper.nullableInput(
-    zod.number().min(0.01, { message: 'Valor del aporte requerido!' }),
+    zod
+      .number()
+      .min(0.01, { message: 'Valor del aporte requerido!' })
+      .refine((val) => /^\d+(\.\d{1,2})?$/.test(val.toString()), {
+        message: 'Máximo dos decimales permitidos',
+      }),
     {
       message: 'Valor del aporte requerido!',
     }
@@ -290,10 +302,10 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                 />
                 <Field.InputMask
                   name="reference_crca"
-                  label="Referencia CRCA"
-                  mask="CRCA-0000"
+                  label="Referencia CCA"
+                  mask="CCA-0000"
                   lazy
-                  placeholderChar="CRCA-"
+                  placeholderChar="CCA-"
                 />
                 <Field.InputMask
                   name="reference_cing"
