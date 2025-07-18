@@ -69,13 +69,13 @@ export const paths = {
     account: `${ROOTS.DASHBOARD}/account`,
     principal: `${ROOTS.DASHBOARD}/principal`,
     users: {
-      root: `${ROOTS.DASHBOARD_ADMIN}/users`,
-      new: `${ROOTS.DASHBOARD_ADMIN}/users/new`,
-      edit: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/users/${id}/edit`,
+      root: `${ROOTS.DASHBOARD_SUPERADMIN}/users`,
+      new: `${ROOTS.DASHBOARD_SUPERADMIN}/users/new`,
+      edit: (id: string) => `${ROOTS.DASHBOARD_SUPERADMIN}/users/${id}/edit`,
+      details: (id: string) => `${ROOTS.DASHBOARD_SUPERADMIN}/users/${id}/details`,
     },
     opInformation: {
       new: `${ROOTS.DASHBOARD_SUPERADMIN}/op-information/new`,
-      // edit: (id: string) => `${ROOTS.DASHBOARD_SUPERADMIN}/op-information/${id}/edit`,
     },
     contribution: {
       root: `${ROOTS.DASHBOARD_ADMIN}/contribution`,
@@ -83,16 +83,12 @@ export const paths = {
       details: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contribution/${id}/details`,
       edit: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contribution/${id}/edit`,
     },
-    carnetization: {
-      root: `${ROOTS.DASHBOARD_ADMIN}/carnetization`,
-      new: `${ROOTS.DASHBOARD_ADMIN}/carnetization/new`,
-      edit: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/carnetization/${id}/edit`,
-    },
     contributor: {
       root: `${ROOTS.DASHBOARD_ADMIN}/contributor`,
       new: `${ROOTS.DASHBOARD_ADMIN}/contributor/new`,
       details: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contributor/${id}`,
       edit: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contributor/${id}/edit`,
+      card: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contributor/${id}/card`,
       demo: {
         details: `${ROOTS.DASHBOARD_ADMIN}/contributor/${MOCK_ID}`,
         edit: `${ROOTS.DASHBOARD_ADMIN}/contributor/${MOCK_ID}/edit`,

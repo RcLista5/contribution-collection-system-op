@@ -4,16 +4,19 @@ import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import PeopleRoundedIcon from '@mui/icons-material/PeopleRounded';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
-import PriceCheckRoundedIcon from '@mui/icons-material/PriceCheckRounded';
 import AccountBoxRoundedIcon from '@mui/icons-material/AccountBoxRounded';
 import ContactEmergencyRoundedIcon from '@mui/icons-material/ContactEmergencyRounded';
 
 import { paths } from 'src/routes/paths';
 
+import { CONFIG } from 'src/global-config';
+
+import { SvgColor } from 'src/components/svg-color';
+
 const ICONS = {
   carnet: <ContactEmergencyRoundedIcon />,
   contributor: <PersonAddRoundedIcon />,
-  contribution: <PriceCheckRoundedIcon />,
+  contribution: <SvgColor src={`${CONFIG.assetsDir}/assets/icons/navbar/ic-invoice.svg`} />,
   principal: <HomeRoundedIcon />,
   account: <AccountBoxRoundedIcon />,
   users: <PeopleRoundedIcon />,
@@ -29,13 +32,7 @@ export const navData: NavSectionProps['data'] = [
   {
     subheader: 'Principal',
     items: [
-      // {
-      //   title: 'Panel Principal',
-      //   path: paths.dashboard.root,
-      //   icon: ICONS.principal,
-      //   info: <Label>v{CONFIG.appVersion}</Label>,
-      // },
-      { title: 'Inicio', path: paths.dashboard.principal, icon: ICONS.principal },
+      { title: 'Inicio', path: paths.dashboard.root, icon: ICONS.principal },
       { title: 'Cuenta', path: paths.dashboard.account, icon: ICONS.account },
     ],
   },
@@ -49,12 +46,7 @@ export const navData: NavSectionProps['data'] = [
         title: 'Organización Política',
         path: paths.dashboard.opInformation.new,
         icon: ICONS.opInformation,
-        children: [
-          // { title: 'Listar', path: paths.dashboard.users.root },
-          // { title: 'Detalles', path: paths.dashboard.users.demo.details },
-          { title: 'Actualizar información', path: paths.dashboard.opInformation.new },
-          // { title: 'Editar', path: paths.dashboard.product.demo.edit },
-        ],
+        children: [{ title: 'Actualizar información', path: paths.dashboard.opInformation.new }],
       },
     ],
   },
@@ -70,20 +62,7 @@ export const navData: NavSectionProps['data'] = [
         icon: ICONS.users,
         children: [
           { title: 'Listar', path: paths.dashboard.users.root },
-          // { title: 'Detalles', path: paths.dashboard.users.demo.details },
           { title: 'Crear', path: paths.dashboard.users.new },
-          // { title: 'Editar', path: paths.dashboard.product.demo.edit },
-        ],
-      },
-      {
-        title: 'Carnetización',
-        path: paths.dashboard.carnetization.root,
-        icon: ICONS.carnet,
-        children: [
-          { title: 'Listar', path: paths.dashboard.carnetization.root },
-          // { title: 'Detalles', path: paths.dashboard.carnetization.demo.details },
-          { title: 'Crear', path: paths.dashboard.carnetization.new },
-          // { title: 'Editar', path: paths.dashboard.product.demo.edit },
         ],
       },
       {
@@ -92,9 +71,7 @@ export const navData: NavSectionProps['data'] = [
         icon: ICONS.contributor,
         children: [
           { title: 'Listar', path: paths.dashboard.contributor.root },
-          // { title: 'Detalles', path: paths.dashboard.contributor.demo.details },
           { title: 'Create', path: paths.dashboard.contributor.new },
-          // { title: 'Edit', path: paths.dashboard.contributor.demo.edit },
         ],
       },
       {
@@ -103,9 +80,7 @@ export const navData: NavSectionProps['data'] = [
         icon: ICONS.contribution,
         children: [
           { title: 'Listar', path: paths.dashboard.contribution.root },
-          // { title: 'Detalles', path: paths.dashboard.contribution.demo.details },
           { title: 'Crear', path: paths.dashboard.contribution.new },
-          // { title: 'Editar', path: paths.dashboard.contributor.demo.edit },
         ],
       },
     ],

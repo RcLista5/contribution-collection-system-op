@@ -2,6 +2,7 @@ import type { ICatalogs } from 'src/types/catalog';
 import type { ICountry } from 'src/types/countries';
 import type { IContributorItem } from 'src/types/contributor';
 
+import dayjs from 'dayjs';
 import { z as zod } from 'zod';
 import { useForm } from 'react-hook-form';
 import { useState, useEffect } from 'react';
@@ -25,15 +26,17 @@ import Typography from '@mui/material/Typography';
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
+import {
+  useCreateContributor,
+  useUpdateContributor,
+  useValidateUniqueContributorDni,
+} from 'src/hooks/use-cotributors';
+
 import { fData } from 'src/utils/format-number';
 
 import { getCountries } from 'src/_mock/_countries';
+import { isValidEcuadorianID } from 'src/validations/utils';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
-import {
-  createContributor,
-  updateContributor,
-  validateUniqueContributorDni,
-} from 'src/providers/supabase/contributor-provider';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
@@ -60,6 +63,9 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const [countries, setCountries] = useState<ICountry[]>([]);
   const [catalogs, setCatalogs] = useState<ICatalogs[]>([]);
 
+  const createMutation = useCreateContributor();
+  const updateMutation = useUpdateContributor();
+
   useEffect(() => {
     const fetchData = async () => {
       const countriesData = await getCountries();
@@ -85,8 +91,12 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
           invalid_type_error: ' DNI del aportante debe ser una cadena de texto',
         })
         .min(1, { message: 'DNI del aportante requerido!' })
+        // .max(10, { message: 'Debe tener máximo 10 dígitos' })
         .regex(/^\d{10}$/, {
           message: 'El DNI del aportante debe tener exactamente 10 dígitos numéricos',
+        })
+        .refine(isValidEcuadorianID, {
+          message: 'Cédula inválida',
         }),
       first_name: zod.string().nonempty('Primer nombre requerido'),
       middle_name: zod.string().optional(),
@@ -98,13 +108,9 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
           message: 'Tipo de aportante requerido!',
         }
       ),
-      affiliation_year: schemaHelper.nullableInput(
-        zod.number().min(1, { message: 'Año de afiliación requerido!' }),
-        {
-          message: 'Año de afiliación requerido!',
-        }
-      ),
-      // Fecha de nacimiento
+      affiliation_date: schemaHelper.date({
+        message: { required: 'Fecha de afiliación requerida!' },
+      }),
       birth_date: zod
         .string()
         .nonempty('Fecha de nacimiento requerida!')
@@ -199,7 +205,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     last_name: '',
     second_last_name: '',
     contributor_type_id: null,
-    affiliation_year: null,
+    affiliation_date: '',
     birth_date: '',
     birth_country_id: 0,
     birth_province_id: 0,
@@ -239,7 +245,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         errors.first_name?.message ||
         errors.last_name?.message ||
         errors.contributor_type_id?.message ||
-        errors.affiliation_year?.message ||
+        errors.affiliation_date?.message ||
         errors.birth_date?.message ||
         errors.birth_country_id?.message ||
         errors.birth_province_id?.message ||
@@ -265,7 +271,10 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const isEcuadorResidence = selectedCountryResidence?.name === 'Ecuador';
   const selectedCountryBirth = countries.find((c) => c.country_id === values.birth_country_id);
   const isEcuadorBirth = selectedCountryBirth?.name === 'Ecuador';
-
+  const dni = watch('contributor_dni');
+  const shouldFetch = dni?.length === 10;
+  const { data: isUnique } = useValidateUniqueContributorDni(shouldFetch ? dni : '');
+  // console.log('isUnique', isUnique);
   const onSubmit = handleSubmit(async (data) => {
     const { contributor_id, ...restData } = data;
     const updatedData = contributor_id != null ? { ...restData, contributor_id } : { ...restData };
@@ -273,21 +282,21 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     try {
       if (contributor_id) {
         if (currentContributor && currentContributor.contributor_dni !== contributor_dni) {
-          const isUnique = await validateUniqueContributorDni(contributor_dni);
+          // const isUnique = useValidateUniqueContributorDni(contributor_dni);
           if (!isUnique) {
             toast.error('Ya existe un aportante con este DNI.');
             return;
           }
         }
-        updatedData.updated_at = new Date().toISOString();
-        await updateContributor(updatedData as IContributorItem);
+        // updatedData.updated_at = new Date().toISOString();
+        await updateMutation.mutateAsync(updatedData as IContributorItem);
       } else {
-        const isUnique = await validateUniqueContributorDni(contributor_dni);
+        // const isUnique = await validateUniqueContributorDni(contributor_dni);
         if (!isUnique) {
           toast.error('Ya existe un aportante con este DNI.');
           return;
         }
-        await createContributor(updatedData as IContributorItem);
+        await createMutation.mutateAsync(updatedData as IContributorItem);
       }
       reset();
       toast.success(
@@ -311,7 +320,6 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     <Card>
       <CardHeader
         title="Datos personales"
-        // subheader="Title, short description, image..."
         action={renderCollapseButton(openPersonal.value, openPersonal.onToggle)}
         sx={{ mb: 3 }}
       />
@@ -438,23 +446,12 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
                     </MenuItem>
                   ))}
                 </Field.Select>
-                <Field.Select
-                  name="affiliation_year"
-                  label="Año de afiliación"
-                >
-                  <Divider sx={{ borderStyle: 'dashed' }} />
-                  {[...Array(100)].map((_, i) => {
-                    const y = new Date().getFullYear() - i;
-                    return (
-                      <MenuItem
-                        key={y}
-                        value={y}
-                      >
-                        {y}
-                      </MenuItem>
-                    );
-                  })}
-                </Field.Select>
+                <Field.DatePicker
+                  label="Fecha de afiliación"
+                  name="affiliation_date"
+                  maxDate={dayjs()}
+                  format="DD/MM/YYYY"
+                />
               </Box>
             </Grid>
           </Grid>

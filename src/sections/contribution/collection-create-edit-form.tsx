@@ -1,5 +1,5 @@
 import type { ICatalogs } from 'src/types/catalog';
-import type { ICollectionUpdate, ICollectionBase } from 'src/types/collection';
+import type { ICollectionBase, ICollectionUpdate, ICollectionDetails } from 'src/types/collection';
 
 import dayjs from 'dayjs';
 import { z as zod } from 'zod';
@@ -23,7 +23,6 @@ import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
 import {
-  useCollections,
   useCreateCollection,
   useUpdateCollection,
   useContributorsNames,
@@ -35,12 +34,6 @@ import { toast } from 'src/components/snackbar';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
 import { ContributorsAutocomplete } from './contributor-autocomplete';
-
-const OPTIONS_CONTRIBUTOR = [
-  { id: 1, name: 'Myriam Rojas' },
-  { id: 2, name: 'Jazmin Rodríguez' },
-  { id: 3, name: 'Carlos Anchundia' },
-];
 
 export type CollectionCreateSchemaType = zod.infer<typeof CollectionCreateSchema>;
 
@@ -61,8 +54,15 @@ export const CollectionCreateSchema = zod.object({
       message: 'Tipo de pago requerido!',
     }
   ),
-  deposit_number: zod.string().min(1, { message: 'Número de depósito requerido!' }),
-  //reference_crca: zod.string().min(6, { message: 'Número de CRCA requerido!' }),
+  deposit_number: zod
+    .string({
+      required_error: 'El número de depósito requerido!',
+      invalid_type_error: 'El número de depósito debe ser una cadena de texto',
+    })
+    .min(1, { message: 'El número de depósito requerido!' })
+    .regex(/^\d{10}$/, {
+      message: 'El número de depósito debe tener exactamente 10 dígitos numéricos',
+    }),
   reference_crca: zod
     .string()
     .transform((value) => value.replace(/_/g, ''))
@@ -70,12 +70,12 @@ export const CollectionCreateSchema = zod.object({
       if (value.length === 5) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
-          message: 'Referencia CRCA requerido!',
+          message: 'Referencia CCA requerido!',
         });
       } else if (value.length !== 9) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
-          message: 'Referencia CRCA inválido!',
+          message: 'Referencia CCA inválido!',
         });
       }
     }),
@@ -95,9 +95,13 @@ export const CollectionCreateSchema = zod.object({
         });
       }
     }),
-  // reference_cing: zod.string().min(1, { message: 'Número de CING requerido!' }),
   contribution_amount: schemaHelper.nullableInput(
-    zod.number().min(0.01, { message: 'Valor del aporte requerido!' }),
+    zod
+      .number()
+      .min(0.01, { message: 'Valor del aporte requerido!' })
+      .refine((val) => /^\d+(\.\d{1,2})?$/.test(val.toString()), {
+        message: 'Máximo dos decimales permitidos',
+      }),
     {
       message: 'Valor del aporte requerido!',
     }
@@ -128,13 +132,27 @@ export const CollectionCreateSchema = zod.object({
 // ----------------------------------------------------------------------
 
 type Props = {
-  currentCollection?: ICollectionUpdate;
+  currentCollection: ICollectionDetails;
 };
 
 export function CollectionCreateEditForm({ currentCollection }: Props) {
   const router = useRouter();
 
   const openCollection = useBoolean(true);
+  const collection: ICollectionBase = {
+    contributor_id: currentCollection?.contributor.id,
+    collection_date: currentCollection?.collection_date,
+    payment_type_id: currentCollection?.payment_type_id ?? 0,
+    deposit_number: currentCollection?.deposit_number ?? '',
+    reference_crca: currentCollection?.reference_crca ?? '',
+    reference_cing: currentCollection?.reference_cing ?? '',
+    contribution_amount: currentCollection?.contribution_amount,
+    contribution_type_id: currentCollection?.contribution_type_id ?? 0,
+    economic_activity_id: currentCollection?.economic_activity_id ?? 0,
+    institution_id: currentCollection?.institution_id ?? 0,
+    role_id: currentCollection?.role_id ?? 0,
+  };
+  console.log('collection  omit', collection);
 
   const { data: contributorsNames } = useContributorsNames();
 
@@ -189,7 +207,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
 
   const methods = useForm<CollectionCreateSchemaType>({
     resolver: zodResolver(CollectionCreateSchema),
-    defaultValues: currentCollection ?? defaultValues,
+    defaultValues: collection ?? defaultValues,
   });
 
   const {
@@ -280,14 +298,14 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                 </Field.Select>
                 <Field.Text
                   name="deposit_number"
-                  label="Número de deposito"
+                  label="Número de depósito"
                 />
                 <Field.InputMask
                   name="reference_crca"
-                  label="Referencia CRCA"
-                  mask="CRCA-0000"
+                  label="Referencia CCA"
+                  mask="CCA-0000"
                   lazy
-                  placeholderChar="CRCA-"
+                  placeholderChar="CCA-"
                 />
                 <Field.InputMask
                   name="reference_cing"
@@ -401,7 +419,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
         disabled={isSubmitting}
         onClick={() => console.log('errors', errors)}
       >
-        {!currentCollection ? 'Crear' : 'Actualizar'}
+        {!currentCollection ? 'Guardar' : 'Actualizar'}
       </Button>
     </Box>
   );

@@ -27,7 +27,7 @@ export interface IContributorItem {
   last_name: string;
   second_last_name: string;
   contributor_type_id: number;
-  affiliation_year: number;
+  affiliation_date: string;
   birth_date: string;
   birth_country_id: number;
   birth_province_id: number;
@@ -57,4 +57,23 @@ export interface IContributorStore {
   contributorList: IContributorDetails[];
   loading: boolean;
   error: string | null;
+}
+
+export interface IContributorCard {
+  city: string;
+  name: string;
+  dni: string;
+  code: string;
+  birth_date: string;
+  type: string;
+  photo_url: string;
+  affiliation_year: number;
+  name_op: string;
+  president_signature_url: string;
+  president_name: string;
+  president_position: string;
+  mobile_number: string;
+  text_back_one: string;
+  text_back_two: string;
+  text_back_three: string;
 }

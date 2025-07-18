@@ -81,7 +81,11 @@ export function JwtSignInView() {
 
   const renderForm = () => (
     <Box sx={{ gap: 3, display: 'flex', flexDirection: 'column' }}>
-      <Field.Text name="email" label="Email address" slotProps={{ inputLabel: { shrink: true } }} />
+      <Field.Text
+        name="email"
+        label="Email address"
+        slotProps={{ inputLabel: { shrink: true } }}
+      />
 
       <Box sx={{ gap: 1.5, display: 'flex', flexDirection: 'column' }}>
         <Link
@@ -104,7 +108,10 @@ export function JwtSignInView() {
             input: {
               endAdornment: (
                 <InputAdornment position="end">
-                  <IconButton onClick={showPassword.onToggle} edge="end">
+                  <IconButton
+                    onClick={showPassword.onToggle}
+                    edge="end"
+                  >
                     <Iconify
                       icon={showPassword.value ? 'solar:eye-bold' : 'solar:eye-closed-bold'}
                     />
@@ -137,7 +144,11 @@ export function JwtSignInView() {
         description={
           <>
             {`Don’t have an account? `}
-            <Link component={RouterLink} href={paths.auth.jwt.signUp} variant="subtitle2">
+            <Link
+              component={RouterLink}
+              href={paths.auth.jwt.signUp}
+              variant="subtitle2"
+            >
               Get started
             </Link>
           </>
@@ -145,19 +156,28 @@ export function JwtSignInView() {
         sx={{ textAlign: { xs: 'center', md: 'left' } }}
       />
 
-      <Alert severity="info" sx={{ mb: 3 }}>
+      <Alert
+        severity="info"
+        sx={{ mb: 3 }}
+      >
         Use <strong>{defaultValues.email}</strong>
         {' with password '}
         <strong>{defaultValues.password}</strong>
       </Alert>
 
       {!!errorMessage && (
-        <Alert severity="error" sx={{ mb: 3 }}>
+        <Alert
+          severity="error"
+          sx={{ mb: 3 }}
+        >
           {errorMessage}
         </Alert>
       )}
 
-      <Form methods={methods} onSubmit={onSubmit}>
+      <Form
+        methods={methods}
+        onSubmit={onSubmit}
+      >
         {renderForm()}
       </Form>
     </>

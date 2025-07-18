@@ -57,7 +57,7 @@ export const useUpdateCollection = () => {
 export const useDeleteCollection = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: deleteCollection,
+    mutationFn: (collection_id: number) => deleteCollection(collection_id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['collections'] });
     },

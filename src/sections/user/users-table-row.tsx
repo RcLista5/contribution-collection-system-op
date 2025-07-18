@@ -1,0 +1,60 @@
+import type { GridCellParams } from '@mui/x-data-grid';
+
+import Box from '@mui/material/Box';
+import Avatar from '@mui/material/Avatar';
+
+import { fTime, fDate } from 'src/utils/format-time';
+
+// ----------------------------------------------------------------------
+
+type ParamsProps = {
+  params: GridCellParams;
+};
+
+export function RenderCellCreatedAt({ params }: ParamsProps) {
+  return (
+    <Box sx={{ gap: 0.5, display: 'flex', flexDirection: 'column' }}>
+      <span>{fDate(params.row.created_at)}</span>
+      <Box
+        component="span"
+        sx={{ typography: 'caption', color: 'text.secondary' }}
+      >
+        {fTime(params.row.created_at)}
+      </Box>
+    </Box>
+  );
+}
+export function RenderCellUpdatedAt({ params }: ParamsProps) {
+  return (
+    <Box sx={{ gap: 0.5, display: 'flex', flexDirection: 'column' }}>
+      <span>{fDate(params.row.updated_at)}</span>
+      <Box
+        component="span"
+        sx={{ typography: 'caption', color: 'text.secondary' }}
+      >
+        {fTime(params.row.updated_at)}
+      </Box>
+    </Box>
+  );
+}
+
+export function RenderCellUser({ params }: ParamsProps) {
+  return (
+    <Box
+      sx={{
+        py: 2,
+        gap: 2,
+        width: 1,
+        display: 'flex',
+        alignItems: 'center',
+      }}
+    >
+      <Avatar
+        alt={params.row.name}
+        src={params.row.coverUrl}
+        variant="rounded"
+        sx={{ width: 64, height: 64 }}
+      />
+    </Box>
+  );
+}

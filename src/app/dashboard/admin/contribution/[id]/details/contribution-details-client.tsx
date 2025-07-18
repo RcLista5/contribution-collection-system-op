@@ -8,6 +8,5 @@ import { CollectionDetailsView } from 'src/sections/contribution/view/collection
 
 export function ContributorDetailsClient() {
   const collectionData = useSelector((state: RootState) => state.collection.selected);
-
-  return <CollectionDetailsView {...collectionData} />;
+  return <CollectionDetailsView collectionData={collectionData} />;
 }

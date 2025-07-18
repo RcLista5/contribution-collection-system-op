@@ -3,12 +3,11 @@ import type {
   ICollectionUpdate,
   ICollectionDetails,
   IContributorsNames,
-  ICollectionGrid,
 } from 'src/types/collection';
 
 import { supabase } from 'src/lib/supabase';
 
-export const getCollections = async (): Promise<ICollectionGrid[]> => {
+export const getCollections = async (): Promise<ICollectionDetails[]> => {
   const { data, error } = await supabase.rpc('fn_get_collections');
   if (error) throw error;
   return data;
@@ -42,7 +41,6 @@ export const updateCollection = async (
 ): Promise<ICollectionDetails> => {
   const { data, error } = await supabase.rpc('fn_update_collection', {
     p_collection_id: collection.collection_id,
-    ...collection,
     p_contributor_id: collection.contributor_id,
     p_collection_date: collection.collection_date,
     p_payment_type_id: collection.payment_type_id,
@@ -59,7 +57,6 @@ export const updateCollection = async (
   return data;
 };
 
-// Delete (soft delete)
 export const deleteCollection = async (id: number) => {
   const { error } = await supabase.rpc('fn_delete_collection', { p_id: id });
   if (error) throw error;

@@ -1,9 +1,9 @@
 import type { BoxProps } from '@mui/material/Box';
 
-import { m } from 'framer-motion';
 import { varAlpha } from 'minimal-shared/utils';
 
 import Box from '@mui/material/Box';
+import { Divider } from '@mui/material';
 import Button from '@mui/material/Button';
 import Avatar from '@mui/material/Avatar';
 import Typography from '@mui/material/Typography';
@@ -15,7 +15,6 @@ import { CONFIG } from 'src/global-config';
 import { Label } from 'src/components/label';
 
 import { useMockedUser } from 'src/auth/hooks';
-import { Divider } from '@mui/material';
 
 // ----------------------------------------------------------------------
 
@@ -29,7 +28,11 @@ export function NavUpgrade({ sx, ...other }: BoxProps) {
     >
       <Box sx={{ display: 'flex', alignItems: 'center', flexDirection: 'column', py: 2 }}>
         <Box sx={{ position: 'relative' }}>
-          <Avatar src={user?.photoURL} alt={user?.displayName} sx={{ width: 48, height: 48 }}>
+          <Avatar
+            src={user?.photoURL}
+            alt={user?.displayName}
+            sx={{ width: 48, height: 48 }}
+          >
             {user?.displayName?.charAt(0).toUpperCase()}
           </Avatar>
         </Box>
@@ -40,7 +43,8 @@ export function NavUpgrade({ sx, ...other }: BoxProps) {
             noWrap
             sx={{ mb: 1, color: 'var(--layout-nav-text-primary-color)' }}
           >
-            {user?.displayName}
+            {/* {user?.displayName ?? 'SPLENDER CODE'} */}
+            SPLENDER CODE
           </Typography>
 
           <Typography
@@ -48,13 +52,14 @@ export function NavUpgrade({ sx, ...other }: BoxProps) {
             noWrap
             sx={{ color: 'var(--layout-nav-text-disabled-color)' }}
           >
-            {user?.email}
+            {/* {user?.email ?? 'contacto.splendercode@gmail.com'} */}
+            contacto.splendercode@gmail.com
           </Typography>
         </Box>
 
         <Button
           variant="outlined"
-          color='primary'
+          color="primary"
           href={paths.splenderCode}
           target="_blank"
           rel="noopener noreferrer"
@@ -66,10 +71,10 @@ export function NavUpgrade({ sx, ...other }: BoxProps) {
       <Typography
         variant="body2"
         noWrap
-        padding={3}
+        padding={2}
         sx={{ color: 'var(--layout-nav-text-disabled-color)' }}
       >
-      Desarrollado por: <Label color="primary">SPLENDER CODE</Label>
+        Desarrollado por: <Label color="primary">SPLENDER CODE</Label>
       </Typography>
     </Box>
   );
@@ -96,8 +101,6 @@ export function UpgradeBlock({ sx, ...other }: BoxProps) {
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
       {...other}
-    >
-
-    </Box>
+    />
   );
 }

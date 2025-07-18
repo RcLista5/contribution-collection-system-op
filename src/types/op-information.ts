@@ -1,16 +1,6 @@
-// ----------------------------------------------------------------------
-
 export type IOpInformationsData = {
   opInformations: IOpInformationItem[];
 };
-
-// export type IOpInformationFilters = {
-//   rating: string;
-//   gender: string[];
-//   category: string;
-//   colors: string[];
-//   priceRange: number[];
-// };
 
 export type IOpInformationTableFilters = {
   first_name: string[];
@@ -29,7 +19,12 @@ export interface IOpInformationItem {
   president_name: string;
   president_position: number;
   president_dni: string;
+  address: string;
+  abbreviation: string;
   status: boolean;
+  created_at: string;
+  updated_at: string;
+  president_alias: string;
 }
 export interface IEditOpInformationItem extends IOpInformationItem {
   data_id: number;

@@ -15,8 +15,8 @@ export function OpInformationCreateView() {
         heading="Organización Política"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Actualizar información', href: paths.dashboard.opInformation.new },
-          { name: 'Formulario' },
+          // { name: 'Actualizar información', href: paths.dashboard.opInformation.new },
+          { name: 'Actualizar información' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />

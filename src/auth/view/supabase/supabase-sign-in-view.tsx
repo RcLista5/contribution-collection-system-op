@@ -36,12 +36,14 @@ export type SignInSchemaType = zod.infer<typeof SignInSchema>;
 export const SignInSchema = zod.object({
   email: zod
     .string()
-    .min(1, { message: 'Email is required!' })
-    .email({ message: 'Email must be a valid email address!' }),
+    .min(1, { message: 'Correo electrónico requerido!' })
+    .email({
+      message: 'El correo electrónico debe ser una dirección de correo electrónico válida!',
+    }),
   password: zod
     .string()
-    .min(1, { message: 'Password is required!' })
-    .min(6, { message: 'Password must be at least 6 characters!' }),
+    .min(1, { message: 'Contraseña requerida!' })
+    .min(6, { message: 'La contraseña debe tener al menos 6 caracteres!' }),
 });
 
 // ----------------------------------------------------------------------
@@ -97,7 +99,7 @@ export function SupabaseSignInView() {
     <Box sx={{ gap: 3, display: 'flex', flexDirection: 'column' }}>
       <Field.Text
         name="email"
-        label="Email address"
+        label="Correo electrónico"
         slotProps={{ inputLabel: { shrink: true } }}
       />
 
@@ -109,13 +111,13 @@ export function SupabaseSignInView() {
           color="inherit"
           sx={{ alignSelf: 'flex-end' }}
         >
-          Forgot password?
+          ¿Olvidó su contraseña?
         </Link>
 
         <Field.Text
           name="password"
-          label="Password"
-          placeholder="6+ characters"
+          label="Contraseña"
+          placeholder="6+ caracteres"
           type={showPassword.value ? 'text' : 'password'}
           slotProps={{
             inputLabel: { shrink: true },
@@ -144,9 +146,9 @@ export function SupabaseSignInView() {
         type="submit"
         variant="contained"
         loading={isSubmitting}
-        loadingIndicator="Sign in..."
+        loadingIndicator="Iniciar sesión..."
       >
-        Sign in
+        Iniciar sesión
       </Button>
     </Box>
   );
@@ -154,16 +156,16 @@ export function SupabaseSignInView() {
   return (
     <>
       <FormHead
-        title="Sign in to your account"
+        title="Inicia sesión en tu cuenta"
         description={
           <>
-            {`Don’t have an account? `}
+            {`¿No tienes cuenta? `}
             <Link
               component={RouterLink}
               href={paths.auth.supabase.signUp}
               variant="subtitle2"
             >
-              Get started
+              Registrate
             </Link>
           </>
         }

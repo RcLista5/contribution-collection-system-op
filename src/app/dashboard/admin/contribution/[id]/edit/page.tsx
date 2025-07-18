@@ -7,7 +7,7 @@ import { getContributor } from 'src/actions/contributor-ssr';
 
 import { useCollections } from 'src/hooks/use-collections';
 
-import { ContributorEditView } from 'src/sections/contributor/view';
+import { ContributorEditClient } from './contribution-edit-client';
 
 // ----------------------------------------------------------------------
 
@@ -17,12 +17,8 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-export default async function Page({ params }: Props) {
-  const { id } = await params;
-  const { data: collections, isLoading } = useCollections();
-  const { contributor } = await getContributor(id);
-
-  return <ContributorEditView contributor={contributor} />;
+export default async function Page() {
+  return <ContributorEditClient />;
 }
 
 // ----------------------------------------------------------------------
@@ -38,15 +34,15 @@ export default async function Page({ params }: Props) {
  *
  * NOTE: Remove all "generateStaticParams()" functions if not using static exports.
  */
-export async function generateStaticParams() {
-  console.log('res1-->:', endpoints.contributor.list);
-  const res = await axios.get(endpoints.contributor.list);
-  console.log('res1:', res);
-  const data: IContributorItem[] = CONFIG.isStaticExport
-    ? res.data.products
-    : res.data.products.slice(0, 1);
+// export async function generateStaticParams() {
+//   console.log('res1-->:', endpoints.contributor.list);
+//   const res = await axios.get(endpoints.contributor.list);
+//   console.log('res1:', res);
+//   const data: IContributorItem[] = CONFIG.isStaticExport
+//     ? res.data.products
+//     : res.data.products.slice(0, 1);
 
-  return data.map((contributor) => ({
-    id: contributor.address,
-  }));
-}
+//   return data.map((contributor) => ({
+//     id: contributor.address,
+//   }));
+// }

@@ -5,7 +5,7 @@ import type {
   GridRowSelectionModel,
   GridColumnVisibilityModel,
 } from '@mui/x-data-grid';
-import type { ICollectionTableFilters, ICollectionDetails } from 'src/types/collection';
+import type { ICollectionDetails, ICollectionTableFilters } from 'src/types/collection';
 
 import { useDispatch } from 'react-redux';
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
@@ -13,6 +13,7 @@ import { useMemo, useState, useEffect, useCallback } from 'react';
 
 import Card from '@mui/material/Card';
 import Button from '@mui/material/Button';
+import { Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { esES } from '@mui/x-data-grid/locales';
 import { DataGrid, gridClasses } from '@mui/x-data-grid';
@@ -20,19 +21,21 @@ import { DataGrid, gridClasses } from '@mui/x-data-grid';
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
+import { useCollections, useDeleteCollection } from 'src/hooks/use-collections';
+
+import { fCurrency } from 'src/utils/format-number';
+
 import { DashboardContent } from 'src/layouts/dashboard';
 import { setSelectedCollection } from 'src/slices/collection';
-import { useCollections } from 'src/hooks/use-collections';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { EmptyContent } from 'src/components/empty-content';
-import { ConfirmDialog } from 'src/components/custom-dialog';
+import { DeletePopup } from 'src/components/pop-up/delete-pop-up';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
 
 import { RenderCellCreatedAt, RenderCellUpdatedAt } from '../collection-table-row';
-import { Typography } from '@mui/material';
 
 // ----------------------------------------------------------------------
 
@@ -44,13 +47,11 @@ const HIDE_COLUMNS_TOGGLABLE = ['payment_type'];
 export function CollectionListView() {
   const confirmDialog = useBoolean();
   const toolbarOptions = useToolbarSettings();
-  const { data: collections, isLoading, refetch } = useCollections();
+  const { data: collections, isLoading } = useCollections();
+  const deleteCollection = useDeleteCollection();
 
   const [tableData, setTableData] = useState<ICollectionDetails[]>(collections ?? []);
-  const [selectedRows, setSelectedRows] = useState<GridRowSelectionModel>({
-    type: 'include',
-    ids: new Set(),
-  });
+  const [selectedRow, setSelectedRow] = useState<ICollectionDetails | null>(null);
 
   const filters = useSetState<ICollectionTableFilters>({
     publish: [],
@@ -68,41 +69,41 @@ export function CollectionListView() {
     inputData: tableData,
     filters: filters.state,
   });
+  const handleDeleteRow = useCallback(
+    async (collection_id: number) => {
+      if (!collection_id) {
+        toast.error('ID inválido para eliminar.');
+        return;
+      }
 
-  const handleDeleteRow = useCallback((collection_id: number) => {
-    setTableData((prev) => prev.filter((row) => row.collection_id !== collection_id));
-    toast.success('Delete success!');
-  }, []);
+      try {
+        // Optimistic UI update: eliminamos de la tabla
+        setTableData((prev) => prev.filter((row) => row.collection_id !== collection_id));
 
-  const handleDeleteRows = useCallback(() => {
-    setTableData((prev) => prev.filter((row) => !selectedRows.ids.has(row.collection_id)));
-    toast.success('Delete success!');
-  }, [selectedRows.ids]);
+        confirmDialog.onFalse();
 
-  const columns = useGetColumns({ onDeleteRow: handleDeleteRow });
+        if (deleteCollection) {
+          await deleteCollection.mutateAsync(collection_id);
+          toast.success('¡Eliminado correctamente!');
+        } else {
+          toast.error('La acción de eliminación no está disponible.');
+        }
+      } catch (error: any) {
+        toast.error(`Error al eliminar: ${error.message}`);
+      }
+    },
+    [deleteCollection, confirmDialog, setTableData]
+  );
+
+  const columns = useGetColumns({ confirmDialog, setSelectedRow });
 
   const renderConfirmDialog = () => (
-    <ConfirmDialog
+    <DeletePopup
       open={confirmDialog.value}
-      onClose={confirmDialog.onFalse}
-      title="Delete"
-      content={
-        <>
-          Are you sure want to delete <strong> {selectedRows.ids.size} </strong> items?
-        </>
-      }
-      action={
-        <Button
-          variant="contained"
-          color="error"
-          onClick={() => {
-            handleDeleteRows();
-            confirmDialog.onFalse();
-          }}
-        >
-          Delete
-        </Button>
-      }
+      sectionName="Aportes"
+      itemName={`Depósito ${selectedRow?.deposit_number ?? ''}`}
+      onConfirm={() => handleDeleteRow(selectedRow?.collection_id ?? 0)}
+      onCancel={confirmDialog.onFalse}
     />
   );
 
@@ -118,16 +119,6 @@ export function CollectionListView() {
           ]}
           action={
             <>
-              <Button
-                onClick={() => refetch()}
-                variant="outlined"
-                startIcon={
-                  <Iconify
-                    icon="solar:restart-bold"
-                    color="secondary"
-                  />
-                }
-              />
               <Button
                 component={RouterLink}
                 href={paths.dashboard.contribution.new}
@@ -163,7 +154,6 @@ export function CollectionListView() {
             initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
             columnVisibilityModel={columnVisibilityModel}
             onColumnVisibilityModelChange={(newModel) => setColumnVisibilityModel(newModel)}
-            onRowSelectionModelChange={(newSelectionModel) => setSelectedRows(newSelectionModel)}
             slots={{
               noRowsOverlay: () => <EmptyContent />,
               noResultsOverlay: () => <EmptyContent title="No results found" />,
@@ -194,10 +184,14 @@ export function CollectionListView() {
 // ----------------------------------------------------------------------
 
 type UseGetColumnsProps = {
-  onDeleteRow: (collection_id: number) => void;
+  confirmDialog: {
+    onTrue: () => void;
+    onFalse: () => void;
+  };
+  setSelectedRow: (row: ICollectionDetails) => void;
 };
 
-const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
+const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) => {
   const theme = useTheme();
   const dispatch = useDispatch();
   const columns: GridColDef[] = useMemo(
@@ -222,7 +216,7 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
       },
       {
         field: 'deposit_number',
-        headerName: 'N° Deposito',
+        headerName: 'N° Depósito',
         filterable: false,
       },
       {
@@ -244,6 +238,8 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
         field: 'contribution_amount',
         headerName: 'Valor del aporte',
         filterable: false,
+        renderCell: (params) =>
+          fCurrency(params.value, { currency: 'USD', minimumFractionDigits: 2 }),
       },
       {
         field: 'contribution_type',
@@ -306,13 +302,16 @@ const useGetColumns = ({ onDeleteRow }: UseGetColumnsProps) => {
             showInMenu
             label="Eliminar"
             icon={<Iconify icon="solar:trash-bin-trash-bold" />}
-            onClick={() => onDeleteRow(params.row.collection_id)}
+            onClick={() => {
+              setSelectedRow(params.row);
+              confirmDialog.onTrue();
+            }}
             style={{ color: theme.vars.palette.error.main }}
           />,
         ],
       },
     ],
-    [onDeleteRow, theme.vars.palette.error.main]
+    [confirmDialog, theme.vars.palette.error.main]
   );
 
   return columns;

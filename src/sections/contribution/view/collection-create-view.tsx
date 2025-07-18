@@ -22,7 +22,7 @@ export function CollectionCreateView() {
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <CollectionCreateEditForm />
+      <CollectionCreateEditForm currentCollection={undefined as any} />
     </DashboardContent>
   );
 }

@@ -1,8 +1,5 @@
 'use client';
 
-// Este componente es una vista de solo lectura (Visualizar)
-// Se reemplazan los campos de texto y selects por Typography con los valores correspondientes
-
 import type { ICatalogs } from 'src/types/catalog';
 import type { IContributorDetails } from 'src/types/contributor';
 import type { ICounty, ICountry, IProvince } from 'src/types/countries';
@@ -13,6 +10,7 @@ import { useBoolean } from 'minimal-shared/hooks';
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Card from '@mui/material/Card';
+import { Avatar } from '@mui/material';
 import Stack from '@mui/material/Stack';
 import Divider from '@mui/material/Divider';
 import Collapse from '@mui/material/Collapse';
@@ -22,6 +20,8 @@ import CardHeader from '@mui/material/CardHeader';
 
 import { paths } from 'src/routes/paths';
 
+import { fDate } from 'src/utils/format-time';
+
 import { getCountries } from 'src/_mock/_countries';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { getCountiesByProvinceId } from 'src/_mock/_counties';
@@ -29,9 +29,9 @@ import { getProvincesByCountryId } from 'src/_mock/_provinces';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
 import { Iconify } from 'src/components/iconify';
+import { AnimateBorder } from 'src/components/animate';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-// Props
 interface Props {
   contributor: IContributorDetails;
 }
@@ -118,6 +118,23 @@ export default function ContributorDetailsView({ contributor }: Props) {
     </Card>
   );
 
+  const renderAvatar = () => (
+    <AnimateBorder
+      sx={{ mb: 2, p: '6px', width: 96, height: 96, borderRadius: '50%' }}
+      slotProps={{
+        primaryBorder: { size: 120, sx: { color: 'primary.main' } },
+      }}
+    >
+      <Avatar
+        src={contributor?.photo_url}
+        alt={contributor?.first_name}
+        sx={{ width: 1, height: 1 }}
+      >
+        {contributor?.first_name?.charAt(0).toUpperCase()}
+      </Avatar>
+    </AnimateBorder>
+  );
+
   return (
     <DashboardContent>
       <CustomBreadcrumbs
@@ -126,7 +143,7 @@ export default function ContributorDetailsView({ contributor }: Props) {
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
           { name: 'Aportantes', href: paths.dashboard.contributor.root },
-          { name: contributor?.first_name },
+          { name: contributor?.first_name + ' ' + contributor?.last_name },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
@@ -145,34 +162,17 @@ export default function ContributorDetailsView({ contributor }: Props) {
                 variant="caption"
                 color="text.secondary"
                 textAlign="center"
-                sx={{ display: 'block', width: '100%' }}
+                sx={{ width: '100%', padding: '0 0 15px 35px !important', lineHeight: '2.5' }}
               >
                 Foto
               </Typography>
               <Box
                 sx={{
-                  textAlign: 'center',
-                  position: 'relative',
                   width: '100%',
                 }}
               >
                 {contributor.photo_url ? (
-                  <Box
-                    component="img"
-                    src={contributor.photo_url}
-                    alt="Foto del aportante"
-                    sx={{
-                      mt: 1,
-                      maxWidth: 160,
-                      maxHeight: 160,
-                      top: 0,
-                      gap: 1,
-                      left: 0,
-                      width: 1,
-                      height: 1,
-                      borderRadius: '50%',
-                    }}
-                  />
+                  renderAvatar()
                 ) : (
                   <Typography variant="body1">-</Typography>
                 )}
@@ -242,8 +242,8 @@ export default function ContributorDetailsView({ contributor }: Props) {
                   value={getCatalogName(contributor.contributor_type_id)}
                 />
                 <Item
-                  label="Año de afiliación"
-                  value={contributor.affiliation_year}
+                  label="Fecha de afiliación"
+                  value={fDate(contributor.affiliation_date)}
                 />
               </Box>
             </Grid>
@@ -268,7 +268,7 @@ export default function ContributorDetailsView({ contributor }: Props) {
               >
                 <Item
                   label="Fecha de nacimiento"
-                  value={contributor.birth_date}
+                  value={fDate(contributor.birth_date)}
                 />
                 <Item
                   label="País de nacimiento"

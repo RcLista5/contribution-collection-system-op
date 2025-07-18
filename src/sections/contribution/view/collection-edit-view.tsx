@@ -1,6 +1,6 @@
 'use client';
 
-import type { ICollectionItem } from 'src/types/collection';
+import type { ICollectionDetails } from 'src/types/collection';
 
 import { paths } from 'src/routes/paths';
 
@@ -13,19 +13,19 @@ import { CollectionCreateEditForm } from '../collection-create-edit-form';
 // ----------------------------------------------------------------------
 
 type Props = {
-  collection?: ICollectionItem;
+  collection?: ICollectionDetails;
 };
 
 export function CollectionEditView({ collection }: Props) {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Edit"
+        heading="Editar aporte"
         backHref={paths.dashboard.contribution.root}
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Collection', href: paths.dashboard.contribution.root },
-          { name: collection?.name },
+          { name: 'Aportes', href: paths.dashboard.contribution.root },
+          { name: 'Editar aporte' },
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />

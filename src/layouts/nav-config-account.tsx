@@ -1,17 +1,25 @@
 import type { AccountDrawerProps } from './components/account-drawer';
 
+import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
+import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
+import AccountBoxRoundedIcon from '@mui/icons-material/AccountBoxRounded';
 
-import { Iconify } from 'src/components/iconify';
+import { CONFIG } from 'src/global-config';
 
+import { SvgColor } from 'src/components/svg-color';
+
+const ICONS = {
+  contribution: <SvgColor src={`${CONFIG.assetsDir}/assets/icons/navbar/ic-invoice.svg`} />,
+};
 // ----------------------------------------------------------------------
 
 export const _account: AccountDrawerProps['data'] = [
-  { label: 'Inicio', href: '/dashboard', icon: <Iconify icon="solar:home-angle-bold-duotone" /> },
+  { label: 'Inicio', href: '/dashboard', icon: <HomeRoundedIcon /> },
   {
     label: 'Cuenta',
     href: '/dashboard/admin/account',
-    icon: <Iconify icon="custom:profile-duotone" />,
+    icon: <AccountBoxRoundedIcon />,
   },
   {
     label: 'Organización Política',
@@ -19,18 +27,13 @@ export const _account: AccountDrawerProps['data'] = [
     icon: <AccountBalanceIcon />,
   },
   {
-    label: 'Carnetización',
-    href: '/dashboard/admin/carnetization',
-    icon: <Iconify icon="solar:notes-bold-duotone" />,
-  },
-  {
     label: 'Aportantes',
     href: '/dashboard/admin/contributor',
-    icon: <Iconify icon="solar:user-plus-bold" />,
+    icon: <PersonAddRoundedIcon />,
   },
   {
     label: 'Aportes',
     href: '/dashboard/admin/contribution',
-    icon: <Iconify icon="solar:wad-of-money-bold" />,
+    icon: ICONS.contribution,
   },
 ];
