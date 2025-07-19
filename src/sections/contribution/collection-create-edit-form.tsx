@@ -211,7 +211,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   const {
     reset,
     handleSubmit,
-    formState: { isSubmitting, errors },
+    formState: { isSubmitting },
   } = methods;
 
   const onSubmit = handleSubmit(async (data) => {
