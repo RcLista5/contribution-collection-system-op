@@ -88,7 +88,7 @@ export const updateAccount = async (userData: IUpdateAdmin): Promise<boolean> =>
       fotoUrl = data.publicUrl;
     }
 
-    const { avatar, ...restUser } = userData;
+    const { ...restUser } = userData;
     const payload = {
       ...restUser,
       avatar: fotoUrl,

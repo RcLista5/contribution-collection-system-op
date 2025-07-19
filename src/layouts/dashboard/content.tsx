@@ -1,16 +1,16 @@
 'use client';
 
-import type { Breakpoint } from '@mui/material/styles';
-import type { ContainerProps } from '@mui/material/Container';
+import Container from '@mui/material/Container';
+import { styled } from '@mui/material/styles';
 
 import { mergeClasses } from 'minimal-shared/utils';
-
-import { styled } from '@mui/material/styles';
-import Container from '@mui/material/Container';
 
 import { useSettingsContext } from 'src/components/settings';
 
 import { layoutClasses } from '../core';
+
+import type { ContainerProps } from '@mui/material/Container';
+import type { Breakpoint } from '@mui/material/styles';
 
 // ----------------------------------------------------------------------
 
@@ -35,7 +35,7 @@ export function DashboardContent({
   return (
     <Container
       className={mergeClasses([layoutClasses.content, className])}
-      maxWidth={settings.state.compactLayout ? maxWidth : false}
+      maxWidth={settings.state.navLayout ? maxWidth : false}
       sx={[
         (theme) => ({
           display: 'flex',

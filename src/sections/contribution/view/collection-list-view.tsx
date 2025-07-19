@@ -3,19 +3,19 @@
 import type { GridColDef, GridColumnVisibilityModel } from '@mui/x-data-grid';
 import type { ICollectionDetails, ICollectionTableFilters } from 'src/types/collection';
 
-import { useBoolean, useSetState } from 'minimal-shared/hooks';
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
+import { useBoolean, useSetState } from 'minimal-shared/hooks';
+import { useMemo, useState, useEffect, useCallback } from 'react';
 
-import { Typography } from '@mui/material';
-import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
+import Button from '@mui/material/Button';
+import { Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
-import { DataGrid, gridClasses } from '@mui/x-data-grid';
 import { esES } from '@mui/x-data-grid/locales';
+import { DataGrid, gridClasses } from '@mui/x-data-grid';
 
-import { RouterLink } from 'src/routes/components';
 import { paths } from 'src/routes/paths';
+import { RouterLink } from 'src/routes/components';
 
 import { useCollections, useDeleteCollection } from 'src/hooks/use-collections';
 
@@ -24,17 +24,17 @@ import { fCurrency } from 'src/utils/format-number';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { setSelectedCollection } from 'src/slices/collection';
 
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { CustomGridActionsCellItem, useToolbarSettings } from 'src/components/custom-data-grid';
-import { EmptyContent } from 'src/components/empty-content';
-import { Iconify } from 'src/components/iconify';
-import { DeletePopup } from 'src/components/pop-up/delete-pop-up';
 import { toast } from 'src/components/snackbar';
+import { Iconify } from 'src/components/iconify';
+import { EmptyContent } from 'src/components/empty-content';
+import { DeletePopup } from 'src/components/pop-up/delete-pop-up';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
 
 import {
+  RenderPaymentType,
   RenderCellCreatedAt,
   RenderCellUpdatedAt,
-  RenderPaymentType,
 } from '../collection-table-row';
 
 // ----------------------------------------------------------------------
@@ -315,7 +315,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         ],
       },
     ],
-    [confirmDialog, theme.vars.palette.error.main]
+    [confirmDialog, theme.vars.palette.error.main, dispatch, setSelectedRow]
   );
 
   return columns;

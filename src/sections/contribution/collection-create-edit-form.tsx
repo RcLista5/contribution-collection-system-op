@@ -1,37 +1,37 @@
 import type { ICatalogs } from 'src/types/catalog';
-import type { ICollectionBase, ICollectionDetails, ICollectionUpdate } from 'src/types/collection';
+import type { ICollectionBase, ICollectionUpdate, ICollectionDetails } from 'src/types/collection';
 
-import { zodResolver } from '@hookform/resolvers/zod';
 import dayjs from 'dayjs';
-import { useBoolean } from 'minimal-shared/hooks';
-import { useEffect, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
 import { z as zod } from 'zod';
+import { useState, useEffect } from 'react';
+import { useBoolean } from 'minimal-shared/hooks';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, Controller } from 'react-hook-form';
 
-import { InputAdornment } from '@mui/material';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
-import CardHeader from '@mui/material/CardHeader';
-import Collapse from '@mui/material/Collapse';
-import Divider from '@mui/material/Divider';
 import Grid from '@mui/material/Grid';
-import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
+import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
+import Collapse from '@mui/material/Collapse';
+import MenuItem from '@mui/material/MenuItem';
+import { InputAdornment } from '@mui/material';
+import CardHeader from '@mui/material/CardHeader';
 
-import { useRouter } from 'src/routes/hooks';
 import { paths } from 'src/routes/paths';
+import { useRouter } from 'src/routes/hooks';
 
 import {
-  useContributorsNames,
   useCreateCollection,
   useUpdateCollection,
+  useContributorsNames,
 } from 'src/hooks/use-collections';
 
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
-import { Field, Form, schemaHelper } from 'src/components/hook-form';
 import { toast } from 'src/components/snackbar';
+import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
 import { ContributorsAutocomplete } from './contributor-autocomplete';
 
@@ -211,7 +211,6 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
 
   const {
     reset,
-    watch,
     handleSubmit,
     formState: { isSubmitting, errors },
   } = methods;

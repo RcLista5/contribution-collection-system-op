@@ -1,8 +1,8 @@
 'use client';
 
 import type {
-  IContributorItem,
   IContributorCard,
+  IContributorItem,
   IContributorDetails,
 } from 'src/types/contributor';
 
@@ -83,7 +83,7 @@ export const updateContributor = async (
       } = supabase.storage.from('media').getPublicUrl(fileName);
       fotoUrl = publicUrl;
     }
-    const { photo: _, ...restContributor } = contributor ?? {};
+    const { ...restContributor } = contributor ?? {};
     const contributorData = {
       ...restContributor,
       photo_url: fotoUrl,

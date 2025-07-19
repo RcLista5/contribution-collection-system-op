@@ -1,5 +1,4 @@
 {
-  "plugins": ["import", "perfectionist"],
   "extends": [
     "eslint:recommended",
     "plugin:react/recommended",
@@ -9,6 +8,7 @@
     "plugin:@typescript-eslint/recommended",
     "prettier"
   ],
+  "plugins": ["import", "perfectionist"],
   "overrides": [
     {
       "files": ["*.js", "*.jsx", "*.ts", "*.tsx"]
@@ -30,23 +30,6 @@
     }
   },
   "rules": {
-    "import/order": [
-  "warn",
-  {
-    "groups": ["builtin", "external", "internal", "parent", "sibling", "index"],
-    "alphabetize": { "order": "asc", "caseInsensitive": true },
-    "newlines-between": "always"
-  }
-],
-"perfectionist/sort-imports": [
-  "warn",
-  {
-    "type": "natural",
-    "order": "asc",
-    "groups": ["builtin", "external", "internal", "parent", "sibling", "index"],
-    "newlines-between": "always"
-  }
-],
     "react/jsx-max-props-per-line": [
       "error",
       {
@@ -64,7 +47,34 @@
     "@typescript-eslint/no-non-null-assertion": "off",
     "@typescript-eslint/no-unused-vars": "off",
     "import/newline-after-import": "error",
-    "jsx-a11y/alt-text": "off",
-    "no-unused-vars": "off"
+    "no-unused-vars": "off",
+
+    "import/order": [
+      "warn",
+      {
+        "groups": ["builtin", "external", "internal", "parent", "sibling", "index"],
+        "alphabetize": { "order": "asc", "caseInsensitive": true },
+        "newlines-between": "always"
+      }
+    ],
+
+    "perfectionist/sort-imports": [
+      "error",
+      {
+        "order": "asc",
+        "type": "natural",
+        "groups": [
+          "builtin",
+          "external",
+          "internal",
+          "parent",
+          "sibling",
+          "index",
+          "object",
+          "type"
+        ],
+        "newlines-between": "always"
+      }
+    ]
   }
 }
