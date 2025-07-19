@@ -16,6 +16,7 @@ import IconButton from '@mui/material/IconButton';
 import { paths } from 'src/routes/paths';
 import { usePathname } from 'src/routes/hooks';
 import { RouterLink } from 'src/routes/components';
+import type { RootState } from 'src/store';
 
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
@@ -26,7 +27,7 @@ import { useMockedUser } from 'src/auth/hooks';
 
 import { AccountButton } from './account-button';
 import { SignOutButton } from './sign-out-button';
-
+import { useSelector } from 'react-redux';
 // ----------------------------------------------------------------------
 
 export type AccountDrawerProps = IconButtonProps & {
@@ -41,7 +42,7 @@ export type AccountDrawerProps = IconButtonProps & {
 export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
   const pathname = usePathname();
 
-  const { user } = useMockedUser();
+  const user = useSelector((state: RootState) => state.auth.userData);
 
   const { value: open, onFalse: onClose, onTrue: onOpen } = useBoolean();
 
@@ -53,11 +54,12 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
       }}
     >
       <Avatar
-        src={user?.photoURL}
-        alt={user?.displayName}
+        src={user?.avatar}
+        alt={user?.id}
         sx={{ width: 1, height: 1 }}
       >
-        {user?.displayName?.charAt(0).toUpperCase()}
+        {(user?.names?.charAt(0)?.toUpperCase() ?? '') +
+          (user?.last_names?.charAt(0)?.toUpperCase() ?? '')}
       </Avatar>
     </AnimateBorder>
   );
@@ -126,8 +128,8 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
     <>
       <AccountButton
         onClick={onOpen}
-        photoURL={user?.photoURL}
-        displayName={user?.displayName}
+        photoURL={user?.avatar ?? ''}
+        displayName={`${user?.names} ${user?.last_names}`}
         sx={sx}
         {...other}
       />
@@ -169,7 +171,14 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
               noWrap
               sx={{ mt: 2 }}
             >
-              {user?.displayName}
+              {user?.names} {user?.last_names}
+            </Typography>
+            <Typography
+              variant="subtitle2"
+              sx={{ color: 'text.secondary', mt: 0.5 }}
+              noWrap
+            >
+              {user?.user_type_name}
             </Typography>
 
             <Typography

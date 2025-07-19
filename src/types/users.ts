@@ -34,7 +34,7 @@ export interface IAdminDetails extends IUpdateAdmin {
   country_name: string;
   province_name: string;
   county_name: string;
-  user_type: string;
+  user_type_name: string;
   created_at?: string;
   updated_at?: string;
 }

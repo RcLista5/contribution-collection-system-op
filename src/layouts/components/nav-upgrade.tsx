@@ -1,4 +1,5 @@
 import type { BoxProps } from '@mui/material/Box';
+import type { RootState } from 'src/store';
 
 import { varAlpha } from 'minimal-shared/utils';
 
@@ -14,12 +15,12 @@ import { CONFIG } from 'src/global-config';
 
 import { Label } from 'src/components/label';
 
-import { useMockedUser } from 'src/auth/hooks';
+import { useSelector } from 'react-redux';
 
 // ----------------------------------------------------------------------
 
 export function NavUpgrade({ sx, ...other }: BoxProps) {
-  const { user } = useMockedUser();
+  const user = useSelector((state: RootState) => state.auth.userData);
 
   return (
     <Box
@@ -29,11 +30,12 @@ export function NavUpgrade({ sx, ...other }: BoxProps) {
       <Box sx={{ display: 'flex', alignItems: 'center', flexDirection: 'column', py: 2 }}>
         <Box sx={{ position: 'relative' }}>
           <Avatar
-            src={user?.photoURL}
-            alt={user?.displayName}
+            src={user?.avatar}
+            alt={user?.id}
             sx={{ width: 48, height: 48 }}
           >
-            {user?.displayName?.charAt(0).toUpperCase()}
+            {(user?.names?.charAt(0)?.toUpperCase() ?? '') +
+              (user?.last_names?.charAt(0)?.toUpperCase() ?? '')}
           </Avatar>
         </Box>
 
@@ -43,9 +45,16 @@ export function NavUpgrade({ sx, ...other }: BoxProps) {
             noWrap
             sx={{ mb: 1, color: 'var(--layout-nav-text-primary-color)' }}
           >
-            {user?.displayName}
+            {user?.names} {user?.last_names}
           </Typography>
 
+          <Typography
+            variant="body1"
+            noWrap
+            sx={{ color: 'var(--layout-nav-text-disabled-color)' }}
+          >
+            {user?.user_type_name}
+          </Typography>
           <Typography
             variant="body2"
             noWrap

@@ -12,6 +12,7 @@ import Typography from '@mui/material/Typography';
 import { paths } from 'src/routes/paths';
 import { usePathname } from 'src/routes/hooks';
 import { RouterLink } from 'src/routes/components';
+import type { RootState } from 'src/store';
 
 import { Label } from 'src/components/label';
 import { CustomPopover } from 'src/components/custom-popover';
@@ -20,6 +21,7 @@ import { useMockedUser } from 'src/auth/hooks';
 
 import { AccountButton } from './account-button';
 import { SignOutButton } from './sign-out-button';
+import { useSelector } from 'react-redux';
 
 // ----------------------------------------------------------------------
 
@@ -36,8 +38,7 @@ export function AccountPopover({ data = [], sx, ...other }: AccountPopoverProps)
   const pathname = usePathname();
 
   const { open, anchorEl, onClose, onOpen } = usePopover();
-
-  const { user } = useMockedUser();
+  const user = useSelector((state: RootState) => state.auth.userData);
 
   const renderMenuActions = () => (
     <CustomPopover
@@ -47,11 +48,25 @@ export function AccountPopover({ data = [], sx, ...other }: AccountPopoverProps)
       slotProps={{ paper: { sx: { p: 0, width: 200 } }, arrow: { offset: 20 } }}
     >
       <Box sx={{ p: 2, pb: 1.5 }}>
-        <Typography variant="subtitle2" noWrap>
-          {user?.displayName}
+        <Typography
+          variant="subtitle1"
+          noWrap
+        >
+          {user?.user_type_name}
         </Typography>
 
-        <Typography variant="body2" sx={{ color: 'text.secondary' }} noWrap>
+        <Typography
+          variant="subtitle2"
+          noWrap
+        >
+          {user?.province_name}, {user?.country_name}
+        </Typography>
+
+        <Typography
+          variant="body2"
+          sx={{ color: 'text.secondary' }}
+          noWrap
+        >
           {user?.email}
         </Typography>
       </Box>
@@ -85,12 +100,18 @@ export function AccountPopover({ data = [], sx, ...other }: AccountPopoverProps)
               >
                 {option.icon}
 
-                <Box component="span" sx={{ ml: 2 }}>
+                <Box
+                  component="span"
+                  sx={{ ml: 2 }}
+                >
                   {option.label === 'Home' ? rootLabel : option.label}
                 </Box>
 
                 {option.info && (
-                  <Label color="error" sx={{ ml: 1 }}>
+                  <Label
+                    color="error"
+                    sx={{ ml: 1 }}
+                  >
                     {option.info}
                   </Label>
                 )}
@@ -117,8 +138,8 @@ export function AccountPopover({ data = [], sx, ...other }: AccountPopoverProps)
     <>
       <AccountButton
         onClick={onOpen}
-        photoURL={user?.photoURL}
-        displayName={user?.displayName}
+        photoURL={user?.avatar ?? ''}
+        displayName={user?.names + ' ' + user?.last_names || ''}
         sx={sx}
         {...other}
       />
