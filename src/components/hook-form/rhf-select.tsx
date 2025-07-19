@@ -116,14 +116,20 @@ export function RHFMultiSelect({
       control={control}
       render={({ field, fieldState: { error } }) => {
         const renderLabel = () => (
-          <InputLabel htmlFor={labelId} {...slotProps?.inputLabel}>
+          <InputLabel
+            htmlFor={labelId}
+            {...slotProps?.inputLabel}
+          >
             {label}
           </InputLabel>
         );
 
         const renderOptions = () =>
           options.map((option) => (
-            <MenuItem key={option.value} value={option.value}>
+            <MenuItem
+              key={option.value}
+              value={option.value}
+            >
               {checkbox && (
                 <Checkbox
                   size="small"
@@ -138,7 +144,10 @@ export function RHFMultiSelect({
           ));
 
         return (
-          <FormControl error={!!error} {...other}>
+          <FormControl
+            error={!!error}
+            {...other}
+          >
             {label && renderLabel()}
 
             <Select
@@ -150,7 +159,6 @@ export function RHFMultiSelect({
                 const selectedItems = options.filter((item) =>
                   (selected as string[]).includes(item.value)
                 );
-                console.log("selectedItems",selectedItems)
                 if (!selectedItems.length && placeholder) {
                   return <Box sx={{ color: 'text.disabled' }}>{placeholder}</Box>;
                 }

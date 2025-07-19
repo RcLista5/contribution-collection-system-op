@@ -273,7 +273,6 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const dni = watch('contributor_dni');
   const shouldFetch = dni?.length === 10;
   const { data: isUnique } = useValidateUniqueContributorDni(shouldFetch ? dni : '');
-  // console.log('isUnique', isUnique);
   const onSubmit = handleSubmit(async (data) => {
     const { contributor_id, ...restData } = data;
     const updatedData = contributor_id != null ? { ...restData, contributor_id } : { ...restData };

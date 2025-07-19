@@ -33,7 +33,6 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
   const openContributor = useBoolean(true);
   const openCollection = useBoolean(true);
   const collection: ICollectionDetails = collectionData;
-  console.log('Collection Details View', collectionData);
   const renderCollapseButton = (value: boolean, onToggle: () => void) => (
     <IconButton onClick={onToggle}>
       <Iconify icon={value ? 'eva:arrow-ios-downward-fill' : 'eva:arrow-ios-forward-fill'} />

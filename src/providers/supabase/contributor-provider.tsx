@@ -18,7 +18,7 @@ export const validateUniqueContributorDni = async (contributor_dni: string): Pro
     .maybeSingle();
 
   if (error) {
-    console.log('Error al validar el DNI:', error);
+    console.error('Error al validar el DNI:', error);
     return false;
   }
 

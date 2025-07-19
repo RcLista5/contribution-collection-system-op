@@ -1,12 +1,12 @@
 {
-  "name": "@minimal-kit/starter-next-ts",
-  "author": "Minimals",
+  "name": "@sira",
+  "author": "SIFA",
   "version": "7.3.0",
   "description": "Next Starter & TypeScript",
   "private": true,
   "scripts": {
     "dev": "next dev -p 8082",
-    "start": "next start -p 8083",
+    "start": "next start -p $PORT",
     "build": "next build",
     "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
     "lint:fix": "eslint --fix \"src/**/*.{js,jsx,ts,tsx}\"",

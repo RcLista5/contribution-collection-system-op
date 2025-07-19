@@ -188,7 +188,6 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   const OPTIONS_PAYMENT_TYPES =
     catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'TIPO_PAGO')?.catalogs ??
     [];
-  console.log('catalog', catalogs, OPTIONS_CONTRIBUTOR_TYPES);
 
   const defaultValues: ICollectionBase = {
     contributor_id: 0,
@@ -214,10 +213,8 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
     handleSubmit,
     formState: { isSubmitting, errors },
   } = methods;
-  console.log('errors', errors);
 
   const onSubmit = handleSubmit(async (data) => {
-    console.log('entro al submit');
     try {
       if (isEdit) {
         const payload = {
@@ -429,7 +426,6 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
         variant="contained"
         size="large"
         disabled={isSubmitting}
-        onClick={() => console.log('errors', errors)}
       >
         {!currentCollection ? 'Guardar' : 'Actualizar'}
       </Button>

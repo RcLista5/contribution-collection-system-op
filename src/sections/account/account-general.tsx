@@ -331,10 +331,6 @@ export function AccountGeneral({ user }: AccountGeneralProps) {
                   type="submit"
                   variant="contained"
                   loading={isSubmitting}
-                  onClick={() => {
-                    console.log('Form values:', values);
-                    console.log('Form errors:', errors);
-                  }}
                 >
                   Guardar cambios
                 </Button>

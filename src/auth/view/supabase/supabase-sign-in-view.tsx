@@ -80,8 +80,6 @@ export function SupabaseSignInView() {
         password: dataUser.password,
       });
 
-      console.log('auth:', data);
-
       await checkUserSession?.();
       if (error) {
         throw error;
@@ -91,12 +89,11 @@ export function SupabaseSignInView() {
         ...data.user,
         displayName: `${user.names} ${user.last_names}`,
       };
-      console.log('userWithDisplayName:', userWithDisplayName);
       dispatch(setSession(userWithDisplayName));
       dispatch(setData(user));
       router.refresh();
     } catch (error) {
-      console.log(error);
+      console.error(error);
       const feedbackMessage = getErrorMessage(error);
       setErrorMessage(translateSupabaseError(feedbackMessage));
     }
@@ -131,7 +128,10 @@ export function SupabaseSignInView() {
             input: {
               endAdornment: (
                 <InputAdornment position="end">
-                  <IconButton onClick={showPassword.onToggle} edge="end">
+                  <IconButton
+                    onClick={showPassword.onToggle}
+                    edge="end"
+                  >
                     <Iconify
                       icon={showPassword.value ? 'solar:eye-bold' : 'solar:eye-closed-bold'}
                     />
@@ -164,7 +164,11 @@ export function SupabaseSignInView() {
         description={
           <>
             {`¿No tienes cuenta? `}
-            <Link component={RouterLink} href={paths.auth.supabase.signUp} variant="subtitle2">
+            <Link
+              component={RouterLink}
+              href={paths.auth.supabase.signUp}
+              variant="subtitle2"
+            >
               Registrate
             </Link>
           </>
@@ -173,12 +177,18 @@ export function SupabaseSignInView() {
       />
 
       {!!errorMessage && (
-        <Alert severity="error" sx={{ mb: 3 }}>
+        <Alert
+          severity="error"
+          sx={{ mb: 3 }}
+        >
           {errorMessage}
         </Alert>
       )}
 
-      <Form methods={methods} onSubmit={onSubmit}>
+      <Form
+        methods={methods}
+        onSubmit={onSubmit}
+      >
         {renderForm()}
       </Form>
     </>
