@@ -10,6 +10,7 @@ import {
   getContributionsSummary,
   getTypeContributionsSummary,
   getContributionPerProvinceSummary,
+  getContributionPerTypeProvinceSummary,
 } from 'src/providers/supabase/dashboard-provider';
 
 const swrOptions: SWRConfiguration = {
@@ -132,6 +133,7 @@ const defaultContributionPerProvinceSummary = {
     },
   ],
 };
+
 export function useContributionPerProvinceSummary() {
   const keySWR = 'contribution_per_province';
   const { data, error, isLoading, isValidating } = useSWR(
@@ -150,6 +152,32 @@ export function useContributionPerProvinceSummary() {
       contributionPerProvinceError: error,
       contributionPerProvinceValidating: isValidating,
       contributionPerProvinceEmpty: !isLoading && !isValidating && !data,
+      // contributionsRefresh: mutate,
+    }),
+    [data, error, isLoading, isValidating]
+  );
+
+  return memoizedValue;
+}
+
+export function useContributionPerTypeProvinceSummary() {
+  const keySWR = 'contribution_per_type_province';
+  const { data, error, isLoading, isValidating } = useSWR(
+    keySWR,
+    getContributionPerTypeProvinceSummary,
+    {
+      // refreshInterval: 30000,
+      // revalidateOnFocus: true,
+    }
+  );
+
+  const memoizedValue = useMemo(
+    () => ({
+      contributionPerTypeProvince: data || defaultContributionPerProvinceSummary,
+      contributionPerTypeProvinceLoading: isLoading,
+      contributionPerTypeProvinceError: error,
+      contributionPerTypeProvinceValidating: isValidating,
+      contributionPerTypeProvinceEmpty: !isLoading && !isValidating && !data,
       // contributionsRefresh: mutate,
     }),
     [data, error, isLoading, isValidating]

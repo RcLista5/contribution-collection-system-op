@@ -13,6 +13,7 @@ import {
   useContributionsSummary,
   useTypeContributionsSummary,
   useContributionPerProvinceSummary,
+  useContributionPerTypeProvinceSummary,
 } from 'src/hooks/use-dashboard';
 
 import { DashboardContent } from 'src/layouts/dashboard';
@@ -41,6 +42,8 @@ export function DashboardView() {
   const { typeContributions } = useTypeContributionsSummary();
   const { contributionPerProvince, contributionPerProvinceLoading } =
     useContributionPerProvinceSummary();
+  const { contributionPerTypeProvince, contributionPerTypeProvinceLoading } =
+    useContributionPerTypeProvinceSummary();
   // if (usersLoading) {
   //   return <div>Cargando estadísticas de usuarios...</div>;
   // }
@@ -84,7 +87,7 @@ export function DashboardView() {
   // console.log('contributions useContributionsSummary:', contributions);
   // console.log('type contributions useContributionsSummary:', typeContributions);
 
-  if (contributionPerProvinceLoading) {
+  if (contributionPerTypeProvinceLoading) {
     return <LoadingScreen />;
     // return <div>Cargando estadísticas de provincias...</div>;
   }
@@ -130,7 +133,7 @@ export function DashboardView() {
         </Grid> */}
         <Grid size={{ xs: 12, md: 4 }}>
           <WidgetUsers
-            title="Total de usuarios activos"
+            title="Total de usuarios"
             percent={users.percent}
             total={users.total}
             chart={{
@@ -142,7 +145,7 @@ export function DashboardView() {
         </Grid>
         <Grid size={{ xs: 12, md: 4 }}>
           <WidgetContributors
-            title="Total de aportantes activos"
+            title="Total de aportantes"
             percent={contributors.percent}
             total={contributors.total}
             chart={{
@@ -176,11 +179,21 @@ export function DashboardView() {
 
         <Grid size={{ xs: 12, md: 6, lg: 8 }}>
           <WidgetAreaContributions
-            title="Recaudación de aportes por provincias"
+            title="Aportes por provincias en meses"
             subheader="0"
             chart={{
               categories: contributionPerProvince.categories,
               series: contributionPerProvince.series,
+            }}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, md: 12, lg: 12 }}>
+          <WidgetAreaContributions
+            title="Aportes por tipo de aportante en provincias"
+            subheader="0"
+            chart={{
+              categories: contributionPerTypeProvince.categories,
+              series: contributionPerTypeProvince.series,
             }}
           />
         </Grid>
