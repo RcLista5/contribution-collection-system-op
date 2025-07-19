@@ -14,7 +14,17 @@ export interface IAdminCreate {
   birth_date: string;
 }
 
+export type IUserProfileCover = {
+  name: string;
+  email: string;
+  id: string;
+  userType: string;
+  coverUrl: string;
+  avatarUrl: string;
+};
+
 export interface IUpdateAdmin extends IAdminCreate {
+  avatarFile?: File;
   avatar?: string;
 }
 

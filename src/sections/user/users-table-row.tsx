@@ -74,7 +74,7 @@ export function RenderCellUser({ params }: ParamsProps) {
     <Box sx={{ gap: 2, display: 'flex', alignItems: 'center' }}>
       <Avatar
         alt={params.row.dni}
-        src={params.row.avatarUrl}
+        src={params.row.avatar}
       />
 
       <Stack sx={{ typography: 'body2', flex: '1 1 auto', alignItems: 'flex-start' }}>

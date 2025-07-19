@@ -1,3 +1,5 @@
+import { IAdminDetails } from './users';
+
 export interface AuthBase {
   email: string;
   password: string;
@@ -8,7 +10,6 @@ export interface AuthVerify {
 }
 
 export interface AuthState {
-  // isAuthenticated: boolean;
-  // token: string | null;
   user: any | null;
+  userData: IAdminDetails | null;
 }

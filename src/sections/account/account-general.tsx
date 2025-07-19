@@ -1,5 +1,7 @@
 import { z as zod } from 'zod';
-import { useForm } from 'react-hook-form';
+import { useState, useEffect } from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import { useDispatch } from 'react-redux';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isValidPhoneNumber } from 'react-phone-number-input/input';
 
@@ -9,218 +11,335 @@ import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
+import MenuItem from '@mui/material/MenuItem';
+
+import { paths } from 'src/routes/paths';
 
 import { fData } from 'src/utils/format-number';
 
 import { toast } from 'src/components/snackbar';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
-
-import { useMockedUser } from 'src/auth/hooks';
-
-// ----------------------------------------------------------------------
-
-export type UpdateUserSchemaType = zod.infer<typeof UpdateUserSchema>;
-
-export const UpdateUserSchema = zod.object({
-  displayName: zod.string().min(1, { message: 'Name is required!' }),
-  email: zod
-    .string()
-    .min(1, { message: 'Email is required!' })
-    .email({ message: 'Email must be a valid email address!' }),
-  photoURL: schemaHelper.file({ message: 'Avatar is required!' }),
-  phoneNumber: schemaHelper.phoneNumber({ isValid: isValidPhoneNumber }),
-  country: schemaHelper.nullableInput(zod.string().min(1, { message: 'Country is required!' }), {
-    // message for null value
-    message: 'Country is required!',
-  }),
-  address: zod.string().min(1, { message: 'Address is required!' }),
-  state: zod.string().min(1, { message: 'State is required!' }),
-  city: zod.string().min(1, { message: 'City is required!' }),
-  zipCode: zod.string().min(1, { message: 'Zip code is required!' }),
-  about: zod.string().min(1, { message: 'About is required!' }),
-  // Not required
-  isPublic: zod.boolean(),
-});
+import { DashboardContent } from 'src/layouts/dashboard';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { UserAccountSchema } from 'src/validations/user.validation';
+import type { ICountry } from 'src/types/countries';
+import type { IAdminDetails } from 'src/types/users';
+import { getCountries } from 'src/_mock/_countries';
+import { useAdmin, useUpdateAccount } from 'src/hooks/use-users';
+import { useRouter } from 'src/routes/hooks';
+import { ProfileCover } from './profile-cover';
+import { TextField } from '@mui/material';
+import { setData } from 'src/slices/auth';
 
 // ----------------------------------------------------------------------
 
-export function AccountGeneral() {
-  const { user } = useMockedUser();
+export type AccountUserSchemaType = zod.infer<typeof UserAccountSchema>;
 
-  const currentUser: UpdateUserSchemaType = {
-    displayName: user?.displayName,
-    email: user?.email,
-    photoURL: user?.photoURL,
-    phoneNumber: user?.phoneNumber,
-    country: user?.country,
-    address: user?.address,
-    state: user?.state,
-    city: user?.city,
-    zipCode: user?.zipCode,
-    about: user?.about,
-    isPublic: user?.isPublic,
+// ----------------------------------------------------------------------
+
+interface AccountGeneralProps {
+  user: IAdminDetails;
+}
+
+export function AccountGeneral({ user }: AccountGeneralProps) {
+  const [countries, setCountries] = useState<ICountry[]>([]);
+  const updateAccountMutation = useUpdateAccount();
+  const router = useRouter();
+  const dispatch = useDispatch();
+  const accountUser = useAdmin();
+  useEffect(() => {
+    const fetchData = async () => {
+      const countriesData = await getCountries();
+
+      setCountries(countriesData);
+    };
+
+    fetchData();
+  }, []);
+
+  const currentUser: AccountUserSchemaType = {
+    names: user?.names ?? '',
+    last_names: user?.last_names ?? '',
+    phone_number: user?.phone_number ?? '',
+    dni: user?.dni ?? '',
+    gender: user?.gender ?? '',
+    birth_date: user?.birth_date ?? '',
+    avatar: '',
+    avatarFile: null,
+    user_type_id: user?.user_type_id ?? 0,
+    country_id: user?.country_id ?? 0,
+    province_id: user?.province_id ?? 0,
+    county_id: user?.county_id ?? 0,
+    address: user?.address ?? '',
+    is_active: user?.is_active ?? false,
   };
 
-  const defaultValues: UpdateUserSchemaType = {
-    displayName: '',
-    email: '',
-    photoURL: null,
-    phoneNumber: '',
-    country: null,
-    address: '',
-    state: '',
-    city: '',
-    zipCode: '',
-    about: '',
-    isPublic: false,
-  };
+  const genderOptions = [
+    { id: 1, value: 'M', label: 'Masculino' },
+    { id: 2, value: 'F', label: 'Femenino' },
+  ];
 
-  const methods = useForm<UpdateUserSchemaType>({
+  const methods = useForm<AccountUserSchemaType>({
     mode: 'all',
-    resolver: zodResolver(UpdateUserSchema),
-    defaultValues,
+    resolver: zodResolver(UserAccountSchema),
     values: currentUser,
   });
 
   const {
+    control,
+    reset,
+    watch,
     handleSubmit,
-    formState: { isSubmitting },
+    formState: { isSubmitting, errors },
   } = methods;
+
+  const values = watch();
+  const countrySelectedId = methods.watch('country_id');
+  const selectedCountry = countries.find((c) => c.country_id === countrySelectedId);
+  const isEcuador = selectedCountry?.name.toLowerCase() === 'ecuador';
 
   const onSubmit = handleSubmit(async (data) => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      toast.success('Update success!');
-      console.info('DATA', data);
+      try {
+        if (!user?.id) {
+          toast.error('Usuario no válido para actualizar.');
+          return;
+        }
+        const payload = {
+          id: user.id,
+          dni: data.dni,
+          names: data.names,
+          last_names: data.last_names,
+          avatarFile: data.avatarFile,
+          phone_number: data.phone_number,
+          country_id: data.country_id,
+          province_id: data.province_id,
+          county_id: data.county_id,
+          address: data.address,
+          user_type_id: user.user_type_id,
+          gender: data.gender ?? 'M',
+          is_active: data.is_active,
+          birth_date: data.birth_date,
+          avatar: '',
+        };
+        await updateAccountMutation.mutateAsync(payload);
+        const updatedUser = await accountUser.mutateAsync(user.id);
+        dispatch(setData(updatedUser));
+        toast.success('Usuario actualizado correctamente!');
+        reset();
+        router.push(paths.dashboard.users.root);
+      } catch (error) {
+        console.error('Error al guardar usuario:', error);
+        toast.error('Ocurrió un error. Intenta nuevamente.');
+      }
     } catch (error) {
       console.error(error);
     }
   });
 
   return (
-    <Form
-      methods={methods}
-      onSubmit={onSubmit}
-    >
-      <Grid
-        container
-        spacing={3}
+    <DashboardContent>
+      <CustomBreadcrumbs
+        heading="Cuenta de usuario"
+        backHref={paths.dashboard.contributor.root}
+        links={[
+          { name: 'Dashboard', href: paths.dashboard.root },
+          { name: 'Cuenta' },
+          { name: user?.names + ' ' + user?.last_names },
+        ]}
+        sx={{ mb: { xs: 3, md: 5 } }}
+      />
+      <Card sx={{ height: 290 }}>
+        <ProfileCover
+          name={user?.names + ' ' + user?.last_names}
+          email={user?.email}
+          userType={user?.user_type}
+          id={user?.id ?? ''}
+          avatarUrl={user?.avatar ?? ''}
+          coverUrl="/assets/cover.webp"
+        />
+
+        <Box
+          sx={{
+            width: 1,
+            bottom: 0,
+            zIndex: 9,
+            px: { md: 3 },
+            display: 'flex',
+            position: 'absolute',
+            bgcolor: 'background.paper',
+            justifyContent: { xs: 'center', md: 'flex-end' },
+          }}
+        />
+      </Card>
+
+      <Form
+        methods={methods}
+        onSubmit={onSubmit}
       >
-        <Grid size={{ xs: 12, md: 4 }}>
-          <Card
-            sx={{
-              pt: 10,
-              pb: 5,
-              px: 3,
-              textAlign: 'center',
-            }}
-          >
-            <Field.UploadAvatar
-              name="photoURL"
-              maxSize={3145728}
-              helperText={
-                <Typography
-                  variant="caption"
-                  sx={{
-                    mt: 3,
-                    mx: 'auto',
-                    display: 'block',
-                    textAlign: 'center',
-                    color: 'text.disabled',
-                  }}
-                >
-                  Allowed *.jpeg, *.jpg, *.png, *.gif
-                  <br /> max size of {fData(3145728)}
-                </Typography>
-              }
-            />
-
-            <Field.Switch
-              name="isPublic"
-              labelPlacement="start"
-              label="Public profile"
-              sx={{ mt: 5 }}
-            />
-
-            <Button
-              variant="soft"
-              color="error"
-              sx={{ mt: 3 }}
-            >
-              Delete user
-            </Button>
-          </Card>
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 8 }}>
-          <Card sx={{ p: 3 }}>
-            <Box
+        <Grid
+          container
+          spacing={3}
+        >
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Card
               sx={{
-                rowGap: 3,
-                columnGap: 2,
-                display: 'grid',
-                gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                pt: 10,
+                pb: 5,
+                px: 3,
+                textAlign: 'center',
               }}
             >
-              <Field.Text
-                name="displayName"
-                label="Name"
-              />
-              <Field.Text
-                name="email"
-                label="Email address"
-              />
-              <Field.Phone
-                name="phoneNumber"
-                label="Phone number"
-              />
-              <Field.Text
-                name="address"
-                label="Address"
-              />
-
-              <Field.CountrySelect
-                name="country"
-                label="Country"
-                placeholder="Choose a country"
+              <Field.UploadAvatar
+                name="avatarFile"
+                maxSize={3145728}
+                helperText={
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      mt: 3,
+                      mx: 'auto',
+                      display: 'block',
+                      textAlign: 'center',
+                      color: 'text.disabled',
+                    }}
+                  >
+                    Permite *.jpeg, *.jpg, *.png, *.gif
+                    <br /> tamaño máximo de {fData(3145728)}
+                  </Typography>
+                }
               />
 
-              <Field.Text
-                name="state"
-                label="State/region"
-              />
-              <Field.Text
-                name="city"
-                label="City"
-              />
-              <Field.Text
-                name="zipCode"
-                label="Zip/code"
-              />
-            </Box>
-
-            <Stack
-              spacing={3}
-              sx={{ mt: 3, alignItems: 'flex-end' }}
-            >
-              <Field.Text
-                name="about"
-                multiline
-                rows={4}
-                label="About"
+              <Field.Switch
+                name="is_active"
+                labelPlacement="start"
+                label="Estado del usuario"
+                disabled={true}
+                sx={{ mt: 5 }}
               />
 
               <Button
-                type="submit"
-                variant="contained"
-                loading={isSubmitting}
+                variant="soft"
+                color="error"
+                sx={{ mt: 3 }}
               >
-                Save changes
+                Eliminar usuario
               </Button>
-            </Stack>
-          </Card>
+            </Card>
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 8 }}>
+            <Card sx={{ p: 3 }}>
+              <Box
+                sx={{
+                  rowGap: 3,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Field.Text
+                  name="names"
+                  label="nombre"
+                />
+                <Field.Text
+                  name="last_names"
+                  label="Apellido"
+                />
+
+                <Field.Text
+                  name="dni"
+                  label="Cédula"
+                />
+
+                <Field.Phone
+                  name="phone_number"
+                  label="Teléfono"
+                />
+                <Controller
+                  name="gender"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      label="Género"
+                      select
+                      fullWidth
+                      error={!!errors.gender}
+                      helperText={
+                        typeof errors.gender?.message === 'string'
+                          ? errors.gender.message
+                          : undefined
+                      }
+                    >
+                      {genderOptions.map((option) => (
+                        <MenuItem
+                          key={option.value}
+                          value={option.value}
+                        >
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  )}
+                />
+                <Field.DatePicker
+                  name="birth_date"
+                  label="Fecha de nacimiento"
+                />
+
+                <Field.CountrySelect
+                  fullWidth
+                  name="country_id"
+                  label="País"
+                  placeholder="Selecciona un país"
+                />
+
+                {isEcuador && (
+                  <>
+                    <Field.ProvinceSelect
+                      fullWidth
+                      name="province_id"
+                      label="Provincia"
+                      country_id={values.country_id!}
+                      placeholder="Seleccione una provincia"
+                    />
+                    <Field.CountySelect
+                      fullWidth
+                      name="county_id"
+                      label="Cantón"
+                      province_id={values.province_id!}
+                      placeholder="Seleccione un cantón"
+                    />
+                  </>
+                )}
+
+                <Field.Text
+                  name="address"
+                  label="Dirección"
+                />
+              </Box>
+
+              <Stack
+                spacing={3}
+                sx={{ mt: 3, alignItems: 'flex-end' }}
+              >
+                <Button
+                  type="submit"
+                  variant="contained"
+                  loading={isSubmitting}
+                  onClick={() => {
+                    console.log('Form values:', values);
+                    console.log('Form errors:', errors);
+                  }}
+                >
+                  Guardar cambios
+                </Button>
+              </Stack>
+            </Card>
+          </Grid>
         </Grid>
-      </Grid>
-    </Form>
+      </Form>
+    </DashboardContent>
   );
 }

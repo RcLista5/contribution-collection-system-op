@@ -18,19 +18,18 @@ import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 import { RouterLink } from 'src/routes/components';
 
-import { useAdmin } from 'src/hooks/use-users';
-
 import { translateSupabaseError } from 'src/utils/supabase/error-messages';
 
-import { setSession } from 'src/slices/auth';
+import { setSession, setData } from 'src/slices/auth';
 
 import { Iconify } from 'src/components/iconify';
 import { Form, Field } from 'src/components/hook-form';
 
-import { useAuthContext } from '../../hooks';
-import { getErrorMessage } from '../../utils';
-import { FormHead } from '../../components/form-head';
-import { signInWithPassword } from '../../context/supabase';
+import { useAuthContext } from 'src/auth/hooks';
+import { useAdmin } from 'src/hooks/use-users';
+import { getErrorMessage } from 'src/auth/utils';
+import { FormHead } from 'src/auth/components/form-head';
+import { signInWithPassword } from 'src/auth/context/supabase';
 //import { JWT_STORAGE_KEY } from 'src/auth/context/jwt/constant';
 
 // ----------------------------------------------------------------------
@@ -92,7 +91,9 @@ export function SupabaseSignInView() {
         ...data.user,
         displayName: `${user.names} ${user.last_names}`,
       };
+      console.log('userWithDisplayName:', userWithDisplayName);
       dispatch(setSession(userWithDisplayName));
+      dispatch(setData(user));
       router.refresh();
     } catch (error) {
       console.log(error);

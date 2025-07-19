@@ -94,6 +94,7 @@ export function UserEditForm({ currentUser }: Props) {
         gender: data.gender ?? 'M',
         is_active: data.is_active,
         birth_date: data.birth_date,
+        avatar: '',
       };
       await updateMutation.mutateAsync(payload);
       toast.success('Usuario actualizado correctamente!');
@@ -202,7 +203,11 @@ export function UserEditForm({ currentUser }: Props) {
                       select
                       fullWidth
                       error={!!errors.gender}
-                      helperText={errors.gender ? errors.gender.message : null}
+                      helperText={
+                        typeof errors.gender?.message === 'string'
+                          ? errors.gender.message
+                          : undefined
+                      }
                     >
                       {genderOptions.map((option) => (
                         <MenuItem
