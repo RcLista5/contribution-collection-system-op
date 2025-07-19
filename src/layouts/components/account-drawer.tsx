@@ -1,7 +1,9 @@
 'use client';
 
 import type { IconButtonProps } from '@mui/material/IconButton';
+import type { RootState } from 'src/store';
 
+import { useSelector } from 'react-redux';
 import { useBoolean } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
@@ -16,18 +18,15 @@ import IconButton from '@mui/material/IconButton';
 import { paths } from 'src/routes/paths';
 import { usePathname } from 'src/routes/hooks';
 import { RouterLink } from 'src/routes/components';
-import type { RootState } from 'src/store';
 
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { AnimateBorder } from 'src/components/animate';
 
-import { useMockedUser } from 'src/auth/hooks';
-
 import { AccountButton } from './account-button';
 import { SignOutButton } from './sign-out-button';
-import { useSelector } from 'react-redux';
+
 // ----------------------------------------------------------------------
 
 export type AccountDrawerProps = IconButtonProps & {
@@ -53,11 +52,7 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
         primaryBorder: { size: 120, sx: { color: 'primary.main' } },
       }}
     >
-      <Avatar
-        src={user?.avatar}
-        alt={user?.id}
-        sx={{ width: 1, height: 1 }}
-      >
+      <Avatar src={user?.avatar} alt={user?.id} sx={{ width: 1, height: 1 }}>
         {(user?.names?.charAt(0)?.toUpperCase() ?? '') +
           (user?.last_names?.charAt(0)?.toUpperCase() ?? '')}
       </Avatar>
@@ -102,18 +97,12 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
             >
               {option.icon}
 
-              <Box
-                component="span"
-                sx={{ ml: 2 }}
-              >
+              <Box component="span" sx={{ ml: 2 }}>
                 {option.label === 'Inicio' ? rootLabel : option.label}
               </Box>
 
               {option.info && (
-                <Label
-                  color="error"
-                  sx={{ ml: 1 }}
-                >
+                <Label color="error" sx={{ ml: 1 }}>
                   {option.info}
                 </Label>
               )}
@@ -166,26 +155,14 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
           >
             {renderAvatar()}
 
-            <Typography
-              variant="subtitle1"
-              noWrap
-              sx={{ mt: 2 }}
-            >
+            <Typography variant="subtitle1" noWrap sx={{ mt: 2 }}>
               {user?.names} {user?.last_names}
             </Typography>
-            <Typography
-              variant="subtitle2"
-              sx={{ color: 'text.secondary', mt: 0.5 }}
-              noWrap
-            >
+            <Typography variant="subtitle2" sx={{ color: 'text.secondary', mt: 0.5 }} noWrap>
               {user?.user_type_name}
             </Typography>
 
-            <Typography
-              variant="body2"
-              sx={{ color: 'text.secondary', mt: 0.5 }}
-              noWrap
-            >
+            <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }} noWrap>
               {user?.email}
             </Typography>
           </Box>

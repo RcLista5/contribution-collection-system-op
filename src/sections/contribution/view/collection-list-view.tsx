@@ -3,19 +3,19 @@
 import type { GridColDef, GridColumnVisibilityModel } from '@mui/x-data-grid';
 import type { ICollectionDetails, ICollectionTableFilters } from 'src/types/collection';
 
-import { useDispatch } from 'react-redux';
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useDispatch } from 'react-redux';
 
-import Card from '@mui/material/Card';
-import Button from '@mui/material/Button';
 import { Typography } from '@mui/material';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
 import { useTheme } from '@mui/material/styles';
-import { esES } from '@mui/x-data-grid/locales';
 import { DataGrid, gridClasses } from '@mui/x-data-grid';
+import { esES } from '@mui/x-data-grid/locales';
 
-import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
+import { paths } from 'src/routes/paths';
 
 import { useCollections, useDeleteCollection } from 'src/hooks/use-collections';
 
@@ -24,12 +24,12 @@ import { fCurrency } from 'src/utils/format-number';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { setSelectedCollection } from 'src/slices/collection';
 
-import { toast } from 'src/components/snackbar';
-import { Iconify } from 'src/components/iconify';
-import { EmptyContent } from 'src/components/empty-content';
-import { DeletePopup } from 'src/components/pop-up/delete-pop-up';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
+import { CustomGridActionsCellItem, useToolbarSettings } from 'src/components/custom-data-grid';
+import { EmptyContent } from 'src/components/empty-content';
+import { Iconify } from 'src/components/iconify';
+import { DeletePopup } from 'src/components/pop-up/delete-pop-up';
+import { toast } from 'src/components/snackbar';
 
 import {
   RenderCellCreatedAt,
@@ -286,6 +286,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         disableColumnMenu: true,
         getActions: (params) => [
           <CustomGridActionsCellItem
+            key="view"
             showInMenu
             label="Ver"
             icon={<Iconify icon="solar:eye-bold" />}
@@ -293,6 +294,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
             href={paths.dashboard.contribution.details(params.row.collection_id)}
           />,
           <CustomGridActionsCellItem
+            key="edit"
             showInMenu
             label="Editar"
             icon={<Iconify icon="solar:pen-bold" />}
@@ -300,6 +302,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
             href={paths.dashboard.contribution.edit(params.row.collection_id)}
           />,
           <CustomGridActionsCellItem
+            key="delete"
             showInMenu
             label="Eliminar"
             icon={<Iconify icon="solar:trash-bin-trash-bold" />}

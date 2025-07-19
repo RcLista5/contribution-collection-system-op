@@ -1,37 +1,35 @@
 'use client';
 
-import type {
-  GridColDef,
-  GridRowSelectionModel,
-  GridColumnVisibilityModel,
-} from '@mui/x-data-grid';
-import type { IUsersTableFilters, IAdminDetails } from 'src/types/users';
+import type { GridColDef, GridColumnVisibilityModel } from '@mui/x-data-grid';
+import type { IAdminDetails, IUsersTableFilters } from 'src/types/users';
 
-import { useDispatch } from 'react-redux';
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useDispatch } from 'react-redux';
 
-import Card from '@mui/material/Card';
+import { Typography } from '@mui/material';
 import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import Stack from '@mui/material/Stack';
 import { useTheme } from '@mui/material/styles';
-import { esES } from '@mui/x-data-grid/locales';
 import { DataGrid, gridClasses } from '@mui/x-data-grid';
+import { esES } from '@mui/x-data-grid/locales';
 
-import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
+import { paths } from 'src/routes/paths';
+
+import { useAdmins, useDeleteAdmin } from 'src/hooks/use-users';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import { setSelectedUser } from 'src/slices/users';
-import { useAdmins, useDeleteAdmin } from 'src/hooks/use-users';
 
-import { toast } from 'src/components/snackbar';
-import { Iconify } from 'src/components/iconify';
-import { EmptyContent } from 'src/components/empty-content';
-import { DeletePopup } from 'src/components/pop-up/delete-pop-up';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
+import { CustomGridActionsCellItem, useToolbarSettings } from 'src/components/custom-data-grid';
+import { EmptyContent } from 'src/components/empty-content';
+import { Iconify } from 'src/components/iconify';
+import { DeletePopup } from 'src/components/pop-up/delete-pop-up';
+import { toast } from 'src/components/snackbar';
 
 import {
   RenderCellCreatedAt,
@@ -40,7 +38,6 @@ import {
   RenderLocation,
   RenderStatus,
 } from '../users-table-row';
-import { Typography } from '@mui/material';
 
 // ----------------------------------------------------------------------
 
@@ -122,16 +119,14 @@ export function UsersListView() {
             { name: 'Listar' },
           ]}
           action={
-            <>
-              <Button
-                component={RouterLink}
-                href={paths.dashboard.users.new}
-                variant="contained"
-                startIcon={<Iconify icon="mingcute:add-line" />}
-              >
-                Crear
-              </Button>
-            </>
+            <Button
+              component={RouterLink}
+              href={paths.dashboard.users.new}
+              variant="contained"
+              startIcon={<Iconify icon="mingcute:add-line" />}
+            >
+              Crear
+            </Button>
           }
           sx={{ mb: { xs: 3, md: 5 } }}
         />
@@ -211,32 +206,28 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         width: 120,
         filterable: false,
         sortable: false,
-        renderCell: (params) => {
-          return (
-            <Stack sx={{ typography: 'body2', flex: '1 1 auto', alignItems: 'flex-start' }}>
-              <Box
-                component="span"
-                sx={{ color: 'text.primary' }}
-              >
-                {params.row.dni}
-              </Box>
-            </Stack>
-          );
-        },
+        renderCell: (params) => (
+          <Stack sx={{ typography: 'body2', flex: '1 1 auto', alignItems: 'flex-start' }}>
+            <Box
+              component="span"
+              sx={{ color: 'text.primary' }}
+            >
+              {params.row.dni}
+            </Box>
+          </Stack>
+        ),
       },
       {
         field: 'gender',
         headerName: 'Género',
         filterable: false,
-        renderCell: (params) => {
-          return (
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography variant="body1">
-                {params.row.gender === 'M' ? 'Masculino' : 'Femenino'}
-              </Typography>
-            </div>
-          );
-        },
+        renderCell: (params) => (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <Typography variant="body1">
+              {params.row.gender === 'M' ? 'Masculino' : 'Femenino'}
+            </Typography>
+          </div>
+        ),
       },
       {
         field: 'phone_number',
@@ -286,6 +277,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         disableColumnMenu: true,
         getActions: (params) => [
           <CustomGridActionsCellItem
+            key="view"
             showInMenu
             label="Ver"
             icon={<Iconify icon="solar:eye-bold" />}
@@ -293,6 +285,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
             href={paths.dashboard.users.details(params.row.id)}
           />,
           <CustomGridActionsCellItem
+            key="edit"
             showInMenu
             label="Editar"
             icon={<Iconify icon="solar:pen-bold" />}
@@ -300,6 +293,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
             href={paths.dashboard.users.edit(params.row.id)}
           />,
           <CustomGridActionsCellItem
+            key="delete"
             showInMenu
             label="Eliminar"
             icon={<Iconify icon="solar:trash-bin-trash-bold" />}

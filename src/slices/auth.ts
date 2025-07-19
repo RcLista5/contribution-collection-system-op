@@ -1,6 +1,7 @@
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { AuthState } from 'src/types/auth';
 import type { IAdminDetails } from 'src/types/users';
+
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState: AuthState = {

@@ -1,35 +1,38 @@
-import { z as zod } from 'zod';
+import type { z as zod } from 'zod';
+import type { ICountry } from 'src/types/countries';
+import type { IAdminDetails } from 'src/types/users';
+
+import { useDispatch } from 'react-redux';
 import { useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
-import { useDispatch } from 'react-redux';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { isValidPhoneNumber } from 'react-phone-number-input/input';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
+import { TextField } from '@mui/material';
 import MenuItem from '@mui/material/MenuItem';
+import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
+import { useRouter } from 'src/routes/hooks';
+
+import { useAdmin, useUpdateAccount } from 'src/hooks/use-users';
 
 import { fData } from 'src/utils/format-number';
 
-import { toast } from 'src/components/snackbar';
-import { Form, Field, schemaHelper } from 'src/components/hook-form';
-import { DashboardContent } from 'src/layouts/dashboard';
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { UserAccountSchema } from 'src/validations/user.validation';
-import type { ICountry } from 'src/types/countries';
-import type { IAdminDetails } from 'src/types/users';
-import { getCountries } from 'src/_mock/_countries';
-import { useAdmin, useUpdateAccount } from 'src/hooks/use-users';
-import { useRouter } from 'src/routes/hooks';
-import { ProfileCover } from './profile-cover';
-import { TextField } from '@mui/material';
 import { setData } from 'src/slices/auth';
+import { getCountries } from 'src/_mock/_countries';
+import { DashboardContent } from 'src/layouts/dashboard';
+import { UserAccountSchema } from 'src/validations/user.validation';
+
+import { toast } from 'src/components/snackbar';
+import { Form, Field } from 'src/components/hook-form';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+
+import { ProfileCover } from './profile-cover';
 
 // ----------------------------------------------------------------------
 
@@ -214,7 +217,7 @@ export function AccountGeneral({ user }: AccountGeneralProps) {
                 name="is_active"
                 labelPlacement="start"
                 label="Estado del usuario"
-                disabled={true}
+                disabled
                 sx={{ mt: 5 }}
               />
 

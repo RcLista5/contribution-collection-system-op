@@ -1,6 +1,7 @@
 'use client';
 
 import type { ICounty, ICountry, IProvince } from 'src/types/countries';
+
 import { supabase } from 'src/lib/supabase';
 
 export const fetchCountries = async (): Promise<ICountry[]> => {

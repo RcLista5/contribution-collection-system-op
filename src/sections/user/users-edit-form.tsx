@@ -1,5 +1,6 @@
-import dayjs from 'dayjs';
-import { z as zod } from 'zod';
+import type { z as zod } from 'zod';
+import type { ICountry } from 'src/types/countries';
+
 import { useState, useEffect } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
 import { useForm, Controller } from 'react-hook-form';
@@ -13,17 +14,21 @@ import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import MenuItem from '@mui/material/MenuItem';
 import Collapse from '@mui/material/Collapse';
-import CardHeader from '@mui/material/CardHeader';
 import TextField from '@mui/material/TextField';
+import CardHeader from '@mui/material/CardHeader';
 import Typography from '@mui/material/Typography';
-import { toast } from 'src/components/snackbar';
-import { Form, Field } from 'src/components/hook-form';
+
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
-import { useUpdateAdmin, useUserTypes } from 'src/hooks/use-users';
-import { UserEditSchema } from 'src/validations/user.validation';
+
+import { useUserTypes, useUpdateAdmin } from 'src/hooks/use-users';
+
 import { getCountries } from 'src/_mock/_countries';
-import type { ICountry } from 'src/types/countries';
+import { UserEditSchema } from 'src/validations/user.validation';
+
+import { toast } from 'src/components/snackbar';
+import { Form, Field } from 'src/components/hook-form';
+
 export type UserEditSchemaType = zod.infer<typeof UserEditSchema>;
 
 // ----------------------------------------------------------------------
@@ -269,7 +274,7 @@ export function UserEditForm({ currentUser }: Props) {
         size="large"
         disabled={isSubmitting}
       >
-        {'Actualizar'}
+        Actualizar
       </Button>
     </Box>
   );

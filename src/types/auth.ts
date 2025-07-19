@@ -1,4 +1,4 @@
-import { IAdminDetails } from './users';
+import type { IAdminDetails } from './users';
 
 export interface AuthBase {
   email: string;

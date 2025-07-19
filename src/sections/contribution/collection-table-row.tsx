@@ -4,11 +4,12 @@ import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Avatar from '@mui/material/Avatar';
 import ListItemText from '@mui/material/ListItemText';
-import { Label } from 'src/components/label';
 
 import { RouterLink } from 'src/routes/components';
 
 import { fTime, fDate } from 'src/utils/format-time';
+
+import { Label } from 'src/components/label';
 
 // ----------------------------------------------------------------------
 

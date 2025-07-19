@@ -2,8 +2,8 @@
 
 import { z as zod } from 'zod';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
+import { useForm } from 'react-hook-form';
 import { useBoolean } from 'minimal-shared/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -18,19 +18,19 @@ import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 import { RouterLink } from 'src/routes/components';
 
+import { useAdmin } from 'src/hooks/use-users';
+
 import { translateSupabaseError } from 'src/utils/supabase/error-messages';
 
-import { setSession, setData } from 'src/slices/auth';
+import { setData, setSession } from 'src/slices/auth';
 
 import { Iconify } from 'src/components/iconify';
 import { Form, Field } from 'src/components/hook-form';
 
 import { useAuthContext } from 'src/auth/hooks';
-import { useAdmin } from 'src/hooks/use-users';
 import { getErrorMessage } from 'src/auth/utils';
 import { FormHead } from 'src/auth/components/form-head';
 import { signInWithPassword } from 'src/auth/context/supabase';
-//import { JWT_STORAGE_KEY } from 'src/auth/context/jwt/constant';
 
 // ----------------------------------------------------------------------
 
@@ -131,10 +131,7 @@ export function SupabaseSignInView() {
             input: {
               endAdornment: (
                 <InputAdornment position="end">
-                  <IconButton
-                    onClick={showPassword.onToggle}
-                    edge="end"
-                  >
+                  <IconButton onClick={showPassword.onToggle} edge="end">
                     <Iconify
                       icon={showPassword.value ? 'solar:eye-bold' : 'solar:eye-closed-bold'}
                     />
@@ -167,11 +164,7 @@ export function SupabaseSignInView() {
         description={
           <>
             {`¿No tienes cuenta? `}
-            <Link
-              component={RouterLink}
-              href={paths.auth.supabase.signUp}
-              variant="subtitle2"
-            >
+            <Link component={RouterLink} href={paths.auth.supabase.signUp} variant="subtitle2">
               Registrate
             </Link>
           </>
@@ -180,18 +173,12 @@ export function SupabaseSignInView() {
       />
 
       {!!errorMessage && (
-        <Alert
-          severity="error"
-          sx={{ mb: 3 }}
-        >
+        <Alert severity="error" sx={{ mb: 3 }}>
           {errorMessage}
         </Alert>
       )}
 
-      <Form
-        methods={methods}
-        onSubmit={onSubmit}
-      >
+      <Form methods={methods} onSubmit={onSubmit}>
         {renderForm()}
       </Form>
     </>

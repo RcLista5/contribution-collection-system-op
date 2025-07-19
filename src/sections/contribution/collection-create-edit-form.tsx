@@ -1,40 +1,39 @@
 import type { ICatalogs } from 'src/types/catalog';
-import type { ICollectionBase, ICollectionUpdate, ICollectionDetails } from 'src/types/collection';
+import type { ICollectionBase, ICollectionDetails, ICollectionUpdate } from 'src/types/collection';
 
-import dayjs from 'dayjs';
-import { z as zod } from 'zod';
-import { useState, useEffect } from 'react';
-import { useBoolean } from 'minimal-shared/hooks';
-import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import dayjs from 'dayjs';
+import { useBoolean } from 'minimal-shared/hooks';
+import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { z as zod } from 'zod';
 
-import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
-import Grid from '@mui/material/Grid';
-import Stack from '@mui/material/Stack';
-import Button from '@mui/material/Button';
-import Divider from '@mui/material/Divider';
-import MenuItem from '@mui/material/MenuItem';
-import Collapse from '@mui/material/Collapse';
 import { InputAdornment } from '@mui/material';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';
+import Collapse from '@mui/material/Collapse';
+import Divider from '@mui/material/Divider';
+import Grid from '@mui/material/Grid';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
 
-import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
+import { paths } from 'src/routes/paths';
 
 import {
+  useContributorsNames,
   useCreateCollection,
   useUpdateCollection,
-  useContributorsNames,
 } from 'src/hooks/use-collections';
 
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
+import { Field, Form, schemaHelper } from 'src/components/hook-form';
 import { toast } from 'src/components/snackbar';
-import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
 import { ContributorsAutocomplete } from './contributor-autocomplete';
-import { b } from 'framer-motion/dist/types.d-D0HXPxHm';
 
 export type CollectionCreateSchemaType = zod.infer<typeof CollectionCreateSchema>;
 
@@ -217,7 +216,6 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
     formState: { isSubmitting, errors },
   } = methods;
   console.log('errors', errors);
-  const values = watch();
 
   const onSubmit = handleSubmit(async (data) => {
     console.log('entro al submit');
@@ -225,7 +223,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
       if (isEdit) {
         const payload = {
           ...data,
-          collection_id: currentCollection?.collection_id!,
+          collection_id: currentCollection?.collection_id,
         };
         await updateMutation.mutateAsync(payload as ICollectionUpdate);
       } else {
@@ -440,17 +438,28 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   );
 
   return (
-    <Form
-      methods={methods}
-      onSubmit={onSubmit}
-    >
-      <Stack
-        spacing={{ xs: 2, md: 4 }}
-        sx={{ mx: 'auto' }}
-      >
-        {renderCollection()}
-        {renderActions()}
-      </Stack>
-    </Form>
+    <>
+      {loadingCatalogs ? (
+        <Stack
+          spacing={{ xs: 2, md: 4 }}
+          sx={{ mx: 'auto' }}
+        >
+          Cargando...
+        </Stack>
+      ) : (
+        <Form
+          methods={methods}
+          onSubmit={onSubmit}
+        >
+          <Stack
+            spacing={{ xs: 2, md: 4 }}
+            sx={{ mx: 'auto' }}
+          >
+            {renderCollection()}
+            {renderActions()}
+          </Stack>
+        </Form>
+      )}
+    </>
   );
 }

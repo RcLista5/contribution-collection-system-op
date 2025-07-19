@@ -1,6 +1,7 @@
 import type { BoxProps } from '@mui/material/Box';
 import type { RootState } from 'src/store';
 
+import { useSelector } from 'react-redux';
 import { varAlpha } from 'minimal-shared/utils';
 
 import Box from '@mui/material/Box';
@@ -15,8 +16,6 @@ import { CONFIG } from 'src/global-config';
 
 import { Label } from 'src/components/label';
 
-import { useSelector } from 'react-redux';
-
 // ----------------------------------------------------------------------
 
 export function NavUpgrade({ sx, ...other }: BoxProps) {
@@ -29,11 +28,7 @@ export function NavUpgrade({ sx, ...other }: BoxProps) {
     >
       <Box sx={{ display: 'flex', alignItems: 'center', flexDirection: 'column', py: 2 }}>
         <Box sx={{ position: 'relative' }}>
-          <Avatar
-            src={user?.avatar}
-            alt={user?.id}
-            sx={{ width: 48, height: 48 }}
-          >
+          <Avatar src={user?.avatar} alt={user?.id} sx={{ width: 48, height: 48 }}>
             {(user?.names?.charAt(0)?.toUpperCase() ?? '') +
               (user?.last_names?.charAt(0)?.toUpperCase() ?? '')}
           </Avatar>
