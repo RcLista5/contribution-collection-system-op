@@ -246,7 +246,11 @@ export function UserCreateForm() {
                       select
                       fullWidth
                       error={!!errors.gender}
-                      helperText={errors.gender ? errors.gender.message : null}
+                      helperText={
+                        typeof errors.gender?.message === 'string'
+                          ? errors.gender.message
+                          : undefined
+                      }
                     >
                       {genderOptions.map((option) => (
                         <MenuItem

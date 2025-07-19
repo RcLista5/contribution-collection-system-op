@@ -25,16 +25,6 @@ import { Iconify } from 'src/components/iconify';
 import { AnimateBorder } from 'src/components/animate';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-// import { paths } from 'src/routes/paths';
-
-// import { PRODUCT_PUBLISH_OPTIONS } from 'src/_mock';
-
-// import { CollectionDetailsReview } from '../collection-details-review';
-// import { CollectionDetailsSummary } from '../collection-details-summary';
-// import { CollectionDetailsToolbar } from '../collection-details-toolbar';
-// import { CollectionDetailsCarousel } from '../collection-details-carousel';
-// import { CollectionDetailsDescription } from '../collection-details-description';
-
 type Props = {
   currentUser: IAdminDetails;
 };
@@ -155,7 +145,7 @@ export function UserDetailsView({ currentUser }: Readonly<Props>) {
                 />
                 <Item
                   label="Rol"
-                  value={user?.user_type || 'No especificado'}
+                  value={user?.user_type_name || 'No especificado'}
                 />
               </Box>
             </Grid>

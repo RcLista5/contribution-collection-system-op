@@ -156,7 +156,7 @@ export function AccountGeneral({ user }: AccountGeneralProps) {
         <ProfileCover
           name={user?.names + ' ' + user?.last_names}
           email={user?.email}
-          userType={user?.user_type}
+          userType={user?.user_type_name}
           id={user?.id ?? ''}
           avatarUrl={user?.avatar ?? ''}
           coverUrl="/assets/cover.webp"
