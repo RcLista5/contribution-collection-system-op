@@ -177,7 +177,7 @@ export function DashboardView() {
           />
         </Grid>
 
-        <Grid size={{ xs: 12, md: 6, lg: 8 }}>
+        {/* <Grid size={{ xs: 12, md: 6, lg: 8 }}>
           <WidgetAreaContributions
             title="Aportes por provincias en meses"
             subheader="0"
@@ -186,8 +186,8 @@ export function DashboardView() {
               series: contributionPerProvince.series,
             }}
           />
-        </Grid>
-        <Grid size={{ xs: 12, md: 12, lg: 12 }}>
+        </Grid> */}
+        <Grid size={{ xs: 12, md: 12, lg: 8 }}>
           <WidgetAreaContributions
             title="Aportes por tipo de aportante en provincias"
             subheader="0"

@@ -1,0 +1,5 @@
+[functions.cors]
+allowed_origins = ["http://localhost:8083", "https://tudominio.com"]
+allowed_headers = ["Content-Type", "Authorization", "apikey", "X-Client-Info"]
+allowed_methods = ["POST", "OPTIONS"]
+max_age_seconds = 86400

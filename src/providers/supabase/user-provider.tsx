@@ -3,6 +3,8 @@ import type { IUserType, IAdminCreate, IAdminDetails } from 'src/types/users';
 import { supabase } from 'src/lib/supabase';
 import { supabaseServerClient } from 'src/lib/supabase-admin';
 
+import { sendEmailActivationUser } from './mail-provider';
+
 export const fetchUserTypes = async () => {
   const { data, error } = await supabase.rpc('fn_get_user_types');
   if (error) throw error;
@@ -54,10 +56,11 @@ const createAuthUser = async (email: string, password: string) => {
   const { data, error } = await supabaseServerClient.auth.admin.createUser({
     email,
     password,
-    email_confirm: true,
+    email_confirm: false,
   });
 
   if (error) throw error;
+  await sendEmailActivationUser(email, password);
   return data.user;
 };
 
