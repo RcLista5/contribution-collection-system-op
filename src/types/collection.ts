@@ -1,6 +1,6 @@
-import type { IDateValue } from './common';
-
 // ----------------------------------------------------------------------
+
+import type { IDateValue } from './common';
 
 export type CollectionsData = {
   collections: ICollectionDetails[];

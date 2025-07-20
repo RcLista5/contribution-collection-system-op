@@ -111,7 +111,7 @@ export function CollectionListView() {
     <>
       <DashboardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
         <CustomBreadcrumbs
-          heading="Listar Aportes"
+          heading="Listar de aportes"
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
             { name: 'Aportes', href: paths.dashboard.contribution.root },
