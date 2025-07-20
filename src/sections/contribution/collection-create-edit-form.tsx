@@ -5,8 +5,8 @@ import dayjs from 'dayjs';
 import { z as zod } from 'zod';
 import { useState, useEffect } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
-import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, Controller } from 'react-hook-form';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -14,8 +14,8 @@ import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
-import MenuItem from '@mui/material/MenuItem';
 import Collapse from '@mui/material/Collapse';
+import MenuItem from '@mui/material/MenuItem';
 import { InputAdornment } from '@mui/material';
 import CardHeader from '@mui/material/CardHeader';
 
@@ -34,7 +34,6 @@ import { toast } from 'src/components/snackbar';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
 import { ContributorsAutocomplete } from './contributor-autocomplete';
-import { b } from 'framer-motion/dist/types.d-D0HXPxHm';
 
 export type CollectionCreateSchemaType = zod.infer<typeof CollectionCreateSchema>;
 
@@ -189,7 +188,6 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   const OPTIONS_PAYMENT_TYPES =
     catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'TIPO_PAGO')?.catalogs ??
     [];
-  console.log('catalog', catalogs, OPTIONS_CONTRIBUTOR_TYPES);
 
   const defaultValues: ICollectionBase = {
     contributor_id: 0,
@@ -212,20 +210,16 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
 
   const {
     reset,
-    watch,
     handleSubmit,
-    formState: { isSubmitting, errors },
+    formState: { isSubmitting },
   } = methods;
-  console.log('errors', errors);
-  const values = watch();
 
   const onSubmit = handleSubmit(async (data) => {
-    console.log('entro al submit');
     try {
       if (isEdit) {
         const payload = {
           ...data,
-          collection_id: currentCollection?.collection_id!,
+          collection_id: currentCollection?.collection_id,
         };
         await updateMutation.mutateAsync(payload as ICollectionUpdate);
       } else {
@@ -432,7 +426,6 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
         variant="contained"
         size="large"
         disabled={isSubmitting}
-        onClick={() => console.log('errors', errors)}
       >
         {!currentCollection ? 'Guardar' : 'Actualizar'}
       </Button>
@@ -440,17 +433,28 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   );
 
   return (
-    <Form
-      methods={methods}
-      onSubmit={onSubmit}
-    >
-      <Stack
-        spacing={{ xs: 2, md: 4 }}
-        sx={{ mx: 'auto' }}
-      >
-        {renderCollection()}
-        {renderActions()}
-      </Stack>
-    </Form>
+    <>
+      {loadingCatalogs ? (
+        <Stack
+          spacing={{ xs: 2, md: 4 }}
+          sx={{ mx: 'auto' }}
+        >
+          Cargando...
+        </Stack>
+      ) : (
+        <Form
+          methods={methods}
+          onSubmit={onSubmit}
+        >
+          <Stack
+            spacing={{ xs: 2, md: 4 }}
+            sx={{ mx: 'auto' }}
+          >
+            {renderCollection()}
+            {renderActions()}
+          </Stack>
+        </Form>
+      )}
+    </>
   );
 }

@@ -21,7 +21,6 @@ export const createOpInformation = async (
       } = supabase.storage.from('media').getPublicUrl(fileName);
       fotoUrl = publicUrl;
     }
-    // const { president_signature: _, data_id: __, ...restOpInformation } = opInformation ?? {};
     const restOpInformation = { ...(opInformation ?? {}) };
     if ('president_signature' in restOpInformation) {
       delete (restOpInformation as { president_signature?: unknown }).president_signature;
@@ -62,7 +61,7 @@ export const updateOpInformation = async (
       } = supabase.storage.from('media').getPublicUrl(fileName);
       fotoUrl = publicUrl;
     }
-    const { president_signature: _, ...restOpInformation } = opInformation ?? {};
+    const { ...restOpInformation } = opInformation ?? {};
     const opInformationData = {
       ...restOpInformation,
       president_signature_url: fotoUrl,

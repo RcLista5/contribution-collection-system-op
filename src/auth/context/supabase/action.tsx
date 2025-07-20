@@ -69,7 +69,6 @@ export const signUp = async ({
   firstName,
   lastName,
 }: SignUpParams): Promise<AuthResponse> => {
-  console.log('signUp', signUp);
   const { data, error } = await supabase.auth.signUp({
     email,
     password,

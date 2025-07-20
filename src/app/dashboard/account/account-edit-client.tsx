@@ -7,7 +7,7 @@ import { useSelector } from 'react-redux';
 import { AccountGeneralView } from 'src/sections/account/view/account-general-view';
 
 export function AccountEditClient() {
-  const userData = useSelector((state: RootState) => state.auth.user.selected);
+  const userData = useSelector((state: RootState) => state.auth.userData);
 
-  return <AccountGeneralView />;
+  return <AccountGeneralView user={userData} />;
 }

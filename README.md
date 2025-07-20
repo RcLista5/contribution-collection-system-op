@@ -50,5 +50,7 @@ To set up your local server:
 
 ---
 
+ npx eslint . --ext .ts,.tsx --fix
+
 **NOTE:**
 _When copying folders remember to also copy hidden files like .env. This is important because .env files often contain environment variables that are crucial for the application to run correctly._

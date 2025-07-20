@@ -1,13 +1,12 @@
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { AuthState } from 'src/types/auth';
+import type { IAdminDetails } from 'src/types/users';
 
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState: AuthState = {
-  // contributorList: [],
   user: null,
-  // loading: false,
-  // error: null,
+  userData: null,
 };
 
 const authSlice = createSlice({
@@ -21,6 +20,13 @@ const authSlice = createSlice({
       state.user = null;
     },
 
+    setData: (state, action: PayloadAction<IAdminDetails | null>) => {
+      state.userData = action.payload;
+    },
+    resetData: (state) => {
+      state.userData = null;
+    },
+
     // setLoading: (state, action: PayloadAction<boolean>) => {
     //   state.loading = action.payload;
     // },
@@ -32,7 +38,7 @@ const authSlice = createSlice({
   },
 });
 
-export const { setSession, resetSession, resetAllData } = authSlice.actions;
+export const { setSession, resetSession, setData, resetData, resetAllData } = authSlice.actions;
 
 // export const selectAuth = (state: RootState) => state.auth;
 export const { reducer } = authSlice;

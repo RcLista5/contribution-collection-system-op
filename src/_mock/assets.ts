@@ -515,7 +515,6 @@ export const _taskNames = [
   `Review Project Plan`,
   `Implement Security Protocols`,
   `Write Technical Documentation`,
-  `Test New Product Features`,
   `Manage Client Inquiries`,
   `Train New Employees`,
   `Coordinate Logistics`,

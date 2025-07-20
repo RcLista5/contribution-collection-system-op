@@ -32,9 +32,9 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
 
 import {
+  RenderPaymentType,
   RenderCellCreatedAt,
   RenderCellUpdatedAt,
-  RenderPaymentType,
 } from '../collection-table-row';
 
 // ----------------------------------------------------------------------
@@ -286,6 +286,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         disableColumnMenu: true,
         getActions: (params) => [
           <CustomGridActionsCellItem
+            key="view"
             showInMenu
             label="Ver"
             icon={<Iconify icon="solar:eye-bold" />}
@@ -293,6 +294,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
             href={paths.dashboard.contribution.details(params.row.collection_id)}
           />,
           <CustomGridActionsCellItem
+            key="edit"
             showInMenu
             label="Editar"
             icon={<Iconify icon="solar:pen-bold" />}
@@ -300,6 +302,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
             href={paths.dashboard.contribution.edit(params.row.collection_id)}
           />,
           <CustomGridActionsCellItem
+            key="delete"
             showInMenu
             label="Eliminar"
             icon={<Iconify icon="solar:trash-bin-trash-bold" />}
@@ -312,7 +315,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         ],
       },
     ],
-    [confirmDialog, theme.vars.palette.error.main]
+    [confirmDialog, theme.vars.palette.error.main, dispatch, setSelectedRow]
   );
 
   return columns;

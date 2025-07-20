@@ -4,6 +4,10 @@ import { AccountGeneral } from '../account-general';
 
 // ----------------------------------------------------------------------
 
-export function AccountGeneralView() {
-  return <AccountGeneral />;
+type AccountGeneralViewProps = {
+  user: any; // Replace 'any' with the actual user type if available
+};
+
+export function AccountGeneralView({ user }: AccountGeneralViewProps) {
+  return <AccountGeneral user={user} />;
 }

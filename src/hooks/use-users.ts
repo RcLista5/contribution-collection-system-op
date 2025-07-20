@@ -12,6 +12,7 @@ import {
   deleteAdmin,
   getAllAdmins,
   getAdminById,
+  updateAccount,
   fetchUserTypes,
   registerFullAdmin,
 } from 'src/providers/supabase/user-provider';
@@ -65,6 +66,16 @@ export const useUpdateAdmin = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: IUpdateAdmin) => updateAdmin(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admins'] });
+    },
+  });
+};
+
+export const useUpdateAccount = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: IUpdateAdmin) => updateAccount(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admins'] });
     },
