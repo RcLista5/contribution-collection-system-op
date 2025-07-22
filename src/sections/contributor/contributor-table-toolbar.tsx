@@ -197,7 +197,7 @@ function FilterSelect({ label, value, options, onChange, onApply }: FilterSelect
             border: `solid 1px ${varAlpha(theme.vars.palette.grey['500Channel'], 0.16)}`,
           })}
         >
-          Apply
+          Aplicar
         </MenuItem>
       </Select>
     </FormControl>

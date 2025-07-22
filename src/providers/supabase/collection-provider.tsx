@@ -52,6 +52,9 @@ export const updateCollection = async (
     p_economic_activity_id: collection.economic_activity_id,
     p_institution_id: collection.institution_id,
     p_role_id: collection.role_id,
+    p_bank_id: collection.bank_id,
+    p_account_number: collection.account_number,
+    p_link_deposit: collection.link_deposit,
   });
   if (error) throw error;
   return data;

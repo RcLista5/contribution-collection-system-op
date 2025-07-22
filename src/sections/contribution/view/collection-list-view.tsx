@@ -1,6 +1,10 @@
 'use client';
 
-import type { GridColDef, GridColumnVisibilityModel } from '@mui/x-data-grid';
+import type {
+  GridColDef,
+  GridRowSelectionModel,
+  GridColumnVisibilityModel,
+} from '@mui/x-data-grid';
 import type { ICollectionDetails, ICollectionTableFilters } from 'src/types/collection';
 
 import { useDispatch } from 'react-redux';
@@ -23,6 +27,7 @@ import { fCurrency } from 'src/utils/format-number';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import { setSelectedCollection } from 'src/slices/collection';
+import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
@@ -31,6 +36,7 @@ import { DeletePopup } from 'src/components/pop-up/delete-pop-up';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
 
+import { CollectionTableToolbar } from '../collection-table-toolbar';
 import {
   RenderPaymentType,
   RenderCellCreatedAt,
@@ -39,7 +45,14 @@ import {
 
 // ----------------------------------------------------------------------
 
-const HIDE_COLUMNS = {};
+const HIDE_COLUMNS = {
+  bank: false,
+  account_number: false,
+  economic_activity: false,
+  link_deposit: false,
+  role: false,
+  update_at: false,
+};
 const HIDE_COLUMNS_TOGGLABLE = ['payment_type'];
 
 // ----------------------------------------------------------------------
@@ -52,11 +65,50 @@ export function CollectionListView() {
 
   const [tableData, setTableData] = useState<ICollectionDetails[]>(collections ?? []);
   const [selectedRow, setSelectedRow] = useState<ICollectionDetails | null>(null);
-
-  const filters = useSetState<ICollectionTableFilters>({
-    publish: [],
-    stock: [],
+  const [selectedRows] = useState<GridRowSelectionModel>({
+    type: 'include',
+    ids: new Set(),
   });
+  const filters = useSetState<ICollectionTableFilters>({
+    institution: [],
+    contribution_type: [],
+  });
+
+  const [CONTRIBUTOR_TYPE_OPTIONS, setCatalogs] = useState<SelectOption[]>([]);
+  const [CONTRIBUTOR_PROVINCE_OPTIONS, setOptions] = useState<SelectOption[]>([]);
+
+  interface SelectOption {
+    value: string;
+    label: string;
+  }
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const catalogsData = await getCatalogByParents(['EMPRESA_INSTITUCION', 'TIPO_APORTE']);
+        const catalogoInstitution =
+          catalogsData.find((item) => item.parent_activity_mnemonic == 'EMPRESA_INSTITUCION')
+            ?.catalogs ?? [];
+        const institutionOptions = catalogoInstitution.map((catalogs) => ({
+          value: catalogs.activity_name,
+          label: catalogs.activity_name,
+        }));
+        setCatalogs(institutionOptions);
+        const catalogoTypeContribution =
+          catalogsData.find((item) => item.parent_activity_mnemonic == 'TIPO_APORTE')?.catalogs ??
+          [];
+        const contributionOptions = catalogoTypeContribution.map((catalogs) => ({
+          value: catalogs.activity_name,
+          label: catalogs.activity_name,
+        }));
+        setOptions(contributionOptions);
+      } catch (error) {
+        console.error('Error fetching provinces', error);
+      }
+    }
+
+    fetchData();
+  }, []);
 
   const [columnVisibilityModel, setColumnVisibilityModel] =
     useState<GridColumnVisibilityModel>(HIDE_COLUMNS);
@@ -106,7 +158,8 @@ export function CollectionListView() {
       onCancel={confirmDialog.onFalse}
     />
   );
-
+  const canReset =
+    filters.state.institution.length > 0 || filters.state.contribution_type.length > 0;
   return (
     <>
       <DashboardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
@@ -155,6 +208,22 @@ export function CollectionListView() {
             slots={{
               noRowsOverlay: () => <EmptyContent />,
               noResultsOverlay: () => <EmptyContent title="No results found" />,
+              toolbar: () => (
+                <CollectionTableToolbar
+                  filters={filters}
+                  canReset={canReset}
+                  filteredResults={dataFiltered.length}
+                  selectedRowCount={selectedRows.ids.size}
+                  onOpenConfirmDeleteRows={confirmDialog.onTrue}
+                  options={{
+                    institutions: CONTRIBUTOR_TYPE_OPTIONS,
+                    contribution_types: CONTRIBUTOR_PROVINCE_OPTIONS,
+                  }}
+                  /********/
+                  settings={toolbarOptions.settings}
+                  onChangeSettings={toolbarOptions.onChangeSettings}
+                />
+              ),
             }}
             slotProps={{
               columnsManagement: {
@@ -198,7 +267,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         field: 'contributor',
         headerName: 'Aportante',
         flex: 1,
-        minWidth: 250,
+        minWidth: 180,
         filterable: false,
         sortable: false,
         renderCell: (params) => {
@@ -214,71 +283,91 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         },
       },
       {
-        field: 'deposit_number',
-        headerName: 'N° Depósito',
-        filterable: false,
+        field: 'contribution_number',
+        headerName: 'Número de aporte',
+        minWidth: 140,
       },
       {
         field: 'reference_crca',
         headerName: 'N° CCA',
-        filterable: false,
+        minWidth: 100,
       },
       {
         field: 'reference_cing',
         headerName: 'N° Ingreso',
-        filterable: false,
-      },
-      {
-        field: 'payment_type',
-        headerName: 'Tipo de pago',
-        filterable: false,
-        renderCell: (params) => <RenderPaymentType params={params} />,
+        minWidth: 100,
       },
       {
         field: 'contribution_amount',
         headerName: 'Valor del aporte',
-        filterable: false,
+        minWidth: 130,
         renderCell: (params) =>
           fCurrency(params.value, { currency: 'USD', minimumFractionDigits: 2 }),
       },
       {
+        field: 'payment_type',
+        headerName: 'Tipo de pago',
+        minWidth: 120,
+        renderCell: (params) => <RenderPaymentType params={params} />,
+      },
+      {
+        field: 'bank',
+        headerName: 'Banco',
+        minWidth: 150,
+      },
+      {
+        field: 'account_number',
+        headerName: 'N° Cuenta',
+        minWidth: 120,
+      },
+
+      {
+        field: 'deposit_number',
+        headerName: 'N° Depósito',
+        minWidth: 120,
+      },
+      {
         field: 'contribution_type',
-        width: 100,
         headerName: 'Tipo de contribución',
-        filterable: false,
+        width: 160,
       },
       {
         field: 'economic_activity',
         headerName: 'Actividad Económica',
-        filterable: false,
+        minWidth: 140,
       },
       {
         field: 'institution',
         headerName: 'Institución',
-        filterable: false,
+        minWidth: 140,
       },
       {
         field: 'role',
         headerName: 'Cargo',
-        filterable: false,
+        minWidth: 140,
+      },
+      {
+        field: 'link_deposit',
+        headerName: 'Link',
+        minWidth: 250,
       },
       {
         field: 'created_at',
         headerName: 'Fecha de creación',
-        width: 120,
+        width: 140,
         renderCell: (params) => <RenderCellCreatedAt params={params} />,
       },
       {
         field: 'update_at',
         headerName: 'Fecha de actualización',
-        width: 120,
+        width: 140,
         renderCell: (params) => <RenderCellUpdatedAt params={params} />,
       },
       {
         type: 'actions',
         field: 'actions',
         headerName: 'Acciones',
-        width: 80,
+        width: 100,
         align: 'right',
         headerAlign: 'right',
         sortable: false,
@@ -329,17 +418,17 @@ type ApplyFilterProps = {
 };
 
 function applyFilter({ inputData, filters }: ApplyFilterProps) {
-  const { stock, publish } = filters;
+  const { institution, contribution_type } = filters;
 
-  if (stock.length) {
+  if (institution.length) {
     inputData = inputData.filter((collection) =>
-      stock.includes(String(collection.contribution_amount))
+      institution.includes(String(collection.institution))
     );
   }
 
-  if (publish.length) {
+  if (contribution_type.length) {
     inputData = inputData.filter((collection) =>
-      publish.includes(String(collection.contribution_amount))
+      contribution_type.includes(String(collection.contribution_type))
     );
   }
 

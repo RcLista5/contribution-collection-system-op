@@ -44,14 +44,17 @@ export function DashboardView() {
   }
 
   return (
-    <DashboardContent>
+    <DashboardContent maxWidth="lg">
       <Grid
         container
         spacing={3}
       >
-        <Grid size={{ xs: 12, md: 12 }}>
+        <Grid
+          // sx={{ px: { xs: 2, md: 25 } }}
+          size={{ xs: 12, md: 12 }}
+        >
           <WidgetWelcome
-            title={`Bienvenido de nuevo 👋 \n ${user?.displayName ?? 'User'}`}
+            title={`Bienvenido de nuevo \n ${user?.displayName ?? 'User'}`}
             description="Sistema de recaudación de aportes"
             img={<SeoIllustration hideBackground />}
             action={
