@@ -1,17 +1,14 @@
 import type { AccountDrawerProps } from './components/account-drawer';
 
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
+import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
 import AccountBoxRoundedIcon from '@mui/icons-material/AccountBoxRounded';
 
-import { CONFIG } from 'src/global-config';
-
-import { SvgColor } from 'src/components/svg-color';
-
-const ICONS = {
-  contribution: <SvgColor src={`${CONFIG.assetsDir}/assets/icons/navbar/ic-invoice.svg`} />,
-};
+// const ICONS = {
+//   contribution: <SvgColor src={`${CONFIG.assetsDir}/assets/icons/navbar/ic-invoice.svg`} />,
+// };
 // ----------------------------------------------------------------------
 
 export const _account: AccountDrawerProps['data'] = [
@@ -34,6 +31,6 @@ export const _account: AccountDrawerProps['data'] = [
   {
     label: 'Aportes',
     href: '/dashboard/admin/contribution',
-    icon: ICONS.contribution,
+    icon: <AttachMoneyIcon />,
   },
 ];

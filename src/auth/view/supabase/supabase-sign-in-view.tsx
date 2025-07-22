@@ -161,18 +161,18 @@ export function SupabaseSignInView() {
     <>
       <FormHead
         title="Inicia sesión en tu cuenta"
-        description={
-          <>
-            {`¿No tienes cuenta? `}
-            <Link
-              component={RouterLink}
-              href={paths.auth.supabase.signUp}
-              variant="subtitle2"
-            >
-              Registrate
-            </Link>
-          </>
-        }
+        // description={
+        //   <>
+        //     {`¿No tienes cuenta? `}
+        //     <Link
+        //       component={RouterLink}
+        //       href={paths.auth.supabase.signUp}
+        //       variant="subtitle2"
+        //     >
+        //       Registrate
+        //     </Link>
+        //   </>
+        // }
         sx={{ textAlign: { xs: 'center', md: 'left' } }}
       />
 

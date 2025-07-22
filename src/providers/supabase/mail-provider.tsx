@@ -1,7 +1,9 @@
+import dayjs from 'dayjs';
+
 import { supabase } from 'src/lib/supabase';
 import { supabaseServerClient } from 'src/lib/supabase-admin';
 
-export const sendEmailActivationUser = async (email: string, password: string) => {
+export const sendEmailActivationUser = async (email: string, password: string, names: string) => {
   const {
     data: { session },
   } = await supabase.auth.getSession();
@@ -11,19 +13,26 @@ export const sendEmailActivationUser = async (email: string, password: string) =
       email,
       password,
       options: {
-        redirectTo: 'http://localhost:8083',
+        redirectTo: 'http://localhost:8083/auth/supabase/verify',
       },
     });
   if (errorGenerateLink) throw errorGenerateLink;
+  console.log('generateLink', generateLink);
   const { data, error } = await supabase.functions.invoke('send-activation-email', {
     headers: {
       Authorization: `Bearer ${session?.access_token}`,
     },
     body: {
+      action_link: generateLink?.properties.action_link,
+      created_at: dayjs(generateLink?.user.created_at).format('YYYY-MM-DD HH:mm:ss'),
       email,
-      activationLink: generateLink?.properties.action_link,
+      password,
+      names,
     },
   });
   console.log(data, error);
   if (error) throw error;
 };
+//generateLink?.properties.action_link,
+//generateLink?.user.email,
+//generateLink?.user.created_at,

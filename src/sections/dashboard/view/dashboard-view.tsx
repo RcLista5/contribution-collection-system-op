@@ -4,6 +4,8 @@ import Grid from '@mui/material/Grid';
 import { Stack } from '@mui/material';
 import Button from '@mui/material/Button';
 import { useTheme } from '@mui/material/styles';
+import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
+import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
 
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
@@ -26,8 +28,6 @@ import { WidgetWelcome } from '../widget-welcome';
 import { WidgetContributors } from '../widget-contributors';
 import { WidgetContibutions } from '../widget-contributions';
 import { WidgetAreaContributions } from '../widget-area-contributions';
-
-// ----------------------------------------------------------------------
 
 export function DashboardView() {
   const { user } = useMockedUser();
@@ -52,7 +52,7 @@ export function DashboardView() {
         <Grid size={{ xs: 12, md: 12 }}>
           <WidgetWelcome
             title={`Bienvenido de nuevo 👋 \n ${user?.displayName ?? 'User'}`}
-            description="Sistema de recaudación de aportes."
+            description="Sistema de recaudación de aportes"
             img={<SeoIllustration hideBackground />}
             action={
               <Stack
@@ -64,7 +64,7 @@ export function DashboardView() {
                   color="primary"
                   onClick={() => router.push(paths.dashboard.contributor.new)}
                 >
-                  Aportante
+                  <PersonAddRoundedIcon />
                 </Button>
 
                 <Button
@@ -72,7 +72,7 @@ export function DashboardView() {
                   color="primary"
                   onClick={() => router.push(paths.dashboard.contribution.new)}
                 >
-                  Aporte
+                  <AttachMoneyIcon />
                 </Button>
               </Stack>
             }

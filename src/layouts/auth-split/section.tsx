@@ -34,7 +34,7 @@ export function AuthSplitSection({
   layoutQuery = 'md',
   title = 'Hola, Bienvenido a SIRA',
   imgUrl = `${CONFIG.assetsDir}/assets/illustrations/logo-login.png`,
-  subtitle = 'Sistema de recaudación de aportes.',
+  subtitle = 'Sistema de recaudación de aportes',
   ...other
 }: AuthSplitSectionProps) {
   return (

@@ -1,6 +1,7 @@
 import type { NavSectionProps } from 'src/components/nav-section';
 
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
+import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import PeopleRoundedIcon from '@mui/icons-material/PeopleRounded';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
@@ -16,7 +17,7 @@ import { SvgColor } from 'src/components/svg-color';
 const ICONS = {
   carnet: <ContactEmergencyRoundedIcon />,
   contributor: <PersonAddRoundedIcon />,
-  contribution: <SvgColor src={`${CONFIG.assetsDir}/assets/icons/navbar/ic-invoice.svg`} />,
+  contribution: <AttachMoneyIcon />,
   principal: <HomeRoundedIcon />,
   account: <AccountBoxRoundedIcon />,
   users: <PeopleRoundedIcon />,

@@ -30,7 +30,7 @@ export const registerFullAdmin = async (
   password: string,
   adminData: Omit<IAdminCreate, 'id'>
 ): Promise<string> => {
-  const authUser = await createAuthUser(email, password);
+  const authUser = await createAuthUser(email, password, adminData.names);
   const newId = authUser.id;
 
   await createAdmin(adminData, newId);
@@ -52,7 +52,7 @@ export const deleteAdmin = async (id: string): Promise<boolean> => {
   return data;
 };
 
-const createAuthUser = async (email: string, password: string) => {
+const createAuthUser = async (email: string, password: string, names: string) => {
   const { data, error } = await supabaseServerClient.auth.admin.createUser({
     email,
     password,
@@ -60,7 +60,7 @@ const createAuthUser = async (email: string, password: string) => {
   });
 
   if (error) throw error;
-  await sendEmailActivationUser(email, password);
+  await sendEmailActivationUser(email, password, names);
   return data.user;
 };
 
