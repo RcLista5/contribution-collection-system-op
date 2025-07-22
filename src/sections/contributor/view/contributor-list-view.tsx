@@ -1,6 +1,11 @@
 'use client';
 
-import type { GridColDef, GridColumnVisibilityModel } from '@mui/x-data-grid';
+import type {
+  GridColDef,
+  GridRowSelectionModel,
+  GridColumnVisibilityModel,
+} from '@mui/x-data-grid';
+import type { IProvince } from 'src/types/countries';
 import type { IContributorDetails, IContributorTableFilters } from 'src/types/contributor';
 
 import { useDispatch } from 'react-redux';
@@ -21,6 +26,8 @@ import { useContributors, useDeleteContributor } from 'src/hooks/use-cotributors
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import { setContributorData } from 'src/slices/contributor';
+import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
+import { getProvincesByCountry } from 'src/providers/supabase/country-provider';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
@@ -29,6 +36,7 @@ import { DeletePopup } from 'src/components/pop-up/delete-pop-up';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/custom-data-grid';
 
+import { ContributorTableToolbar } from '../contributor-table-toolbar';
 import {
   RenderCellContact,
   RenderCellCreatedAt,
@@ -38,8 +46,22 @@ import {
   RenderCellAffiliationDate,
 } from '../contributor-table-row';
 
-const HIDE_COLUMNS = { category: false };
-const HIDE_COLUMNS_TOGGLABLE = ['category', 'actions'];
+const HIDE_COLUMNS = {
+  residence_country: false,
+  residence_county: false,
+  birth_country: false,
+  birth_province: false,
+  birth_county: false,
+  email: false,
+  mobile_number: false,
+  address: false,
+  full_name: false,
+  contributor_dni: false,
+  birth_date: false,
+  update_at: false,
+};
+
+const HIDE_COLUMNS_TOGGLABLE = ['actions'];
 
 export function ContributorListView() {
   const confirmDialog = useBoolean();
@@ -48,10 +70,14 @@ export function ContributorListView() {
   const deleteContributor = useDeleteContributor();
   const [tableData, setTableData] = useState<IContributorDetails[]>(contributors);
   const [selectedRow, setSelectedRow] = useState<IContributorDetails | null>(null);
+  const [selectedRows] = useState<GridRowSelectionModel>({
+    type: 'include',
+    ids: new Set(),
+  });
 
   const filters = useSetState<IContributorTableFilters>({
-    first_name: [],
-    last_name: [],
+    contributor_type_description: [],
+    residence_province: [],
   });
 
   const [columnVisibilityModel, setColumnVisibilityModel] =
@@ -101,6 +127,43 @@ export function ContributorListView() {
       onCancel={confirmDialog.onFalse}
     />
   );
+  const canReset =
+    filters.state.contributor_type_description.length > 0 ||
+    filters.state.residence_province.length > 0;
+
+  const [CONTRIBUTOR_TYPE_OPTIONS, setCatalogs] = useState<SelectOption[]>([]);
+  const [CONTRIBUTOR_PROVINCE_OPTIONS, setOptions] = useState<SelectOption[]>([]);
+
+  interface SelectOption {
+    value: string;
+    label: string;
+  }
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const provinces: IProvince[] = await getProvincesByCountry(61);
+        const formattedOptions = provinces.map((province) => ({
+          value: province.name,
+          label: province.name,
+        }));
+        setOptions(formattedOptions);
+        const catalogsData = await getCatalogByParents(['TIPO_APORTANTE']);
+        const catalogoTypeContributor =
+          catalogsData.find((item) => item.parent_activity_mnemonic == 'TIPO_APORTANTE')
+            ?.catalogs ?? [];
+        const contributorOptions = catalogoTypeContributor.map((catalogs) => ({
+          value: catalogs.activity_name,
+          label: catalogs.activity_name,
+        }));
+        setCatalogs(contributorOptions);
+      } catch (error) {
+        console.error('Error fetching provinces', error);
+      }
+    }
+
+    fetchData();
+  }, []);
 
   return (
     <>
@@ -151,6 +214,22 @@ export function ContributorListView() {
             slots={{
               noRowsOverlay: () => <EmptyContent />,
               noResultsOverlay: () => <EmptyContent title="Datos no encontrados" />,
+              toolbar: () => (
+                <ContributorTableToolbar
+                  filters={filters}
+                  canReset={canReset}
+                  filteredResults={dataFiltered.length}
+                  selectedRowCount={selectedRows.ids.size}
+                  onOpenConfirmDeleteRows={confirmDialog.onTrue}
+                  options={{
+                    contributor_type_descriptions: CONTRIBUTOR_TYPE_OPTIONS,
+                    residence_provinces: CONTRIBUTOR_PROVINCE_OPTIONS,
+                  }}
+                  /********/
+                  settings={toolbarOptions.settings}
+                  onChangeSettings={toolbarOptions.onChangeSettings}
+                />
+              ),
             }}
             slotProps={{
               columnsManagement: {
@@ -189,16 +268,10 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
   const columns: GridColDef[] = useMemo(
     () => [
       {
-        field: 'contributor_number',
-        headerName: 'Número',
-        // filterable: false,
-        width: 160,
-      },
-      {
         field: 'name_display',
         headerName: 'Aportante',
         flex: 1,
-        minWidth: 220,
+        minWidth: 230,
         filterable: true,
         renderCell: (params) => (
           <RenderCellContributor
@@ -207,10 +280,27 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
           />
         ),
       },
+
+      {
+        field: 'full_name',
+        headerName: 'Nombres',
+        minWidth: 220,
+      },
+      {
+        field: 'contributor_dni',
+        headerName: 'Dni',
+        minWidth: 140,
+      },
+      {
+        field: 'contributor_number',
+        headerName: 'Número',
+        width: 140,
+      },
       {
         field: 'contact_display',
+        filterable: false,
         headerName: 'Contacto',
-        width: 220,
+        width: 160,
         renderCell: (params) => <RenderCellContact params={params} />,
       },
       {
@@ -219,23 +309,68 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         width: 160,
       },
       {
+        field: 'residence_country',
+        headerName: 'País de residencia',
+        width: 180,
+      },
+      {
+        field: 'residence_province',
+        headerName: 'Provincia de residencia',
+        width: 180,
+      },
+      {
+        field: 'residence_county',
+        headerName: 'Cantón de residencia',
+        width: 180,
+      },
+      {
+        field: 'birth_country',
+        headerName: 'País de nacimiento',
+        width: 180,
+      },
+      {
+        field: 'birth_province',
+        headerName: 'Provincia de nacimiento',
+        width: 180,
+      },
+      {
+        field: 'birth_county',
+        headerName: 'Cantón de nacimiento',
+        width: 180,
+      },
+      {
         field: 'affiliation_date',
-        headerName: 'Fecha de afiliación',
+        headerName: 'Fecha de registro',
         width: 170,
         renderCell: (params) => <RenderCellAffiliationDate params={params} />,
-        // filterable: false,
+      },
+      {
+        field: 'email',
+        headerName: 'Correo electrónico',
+        width: 150,
+      },
+      {
+        field: 'mobile_number',
+        headerName: 'Celular',
+        width: 150,
+      },
+
+      {
+        field: 'address',
+        headerName: 'Dirección',
+        width: 150,
       },
       {
         field: 'birth_date',
         headerName: 'Fecha de nacimiento',
         width: 170,
         renderCell: (params) => <RenderCellBirthDate params={params} />,
-        // filterable: false,
       },
       {
         field: 'created_at',
         headerName: 'Fecha de creación',
         width: 170,
+        filterable: false,
         renderCell: (params) => <RenderCellCreatedAt params={params} />,
       },
       {
@@ -304,14 +439,18 @@ type ApplyFilterProps = {
 };
 
 function applyFilter({ inputData, filters }: ApplyFilterProps) {
-  const { first_name, last_name } = filters;
+  const { contributor_type_description, residence_province } = filters;
 
-  if (first_name.length) {
-    inputData = inputData.filter((contributor) => first_name.includes(contributor.first_name));
+  if (contributor_type_description.length) {
+    inputData = inputData.filter((contributor) =>
+      contributor_type_description.includes(contributor.contributor_type_description)
+    );
   }
 
-  if (last_name.length) {
-    inputData = inputData.filter((contributor) => last_name.includes(contributor.last_name));
+  if (residence_province.length) {
+    inputData = inputData.filter((contributor) =>
+      residence_province.includes(contributor.residence_province)
+    );
   }
 
   return inputData;

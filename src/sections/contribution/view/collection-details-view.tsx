@@ -140,7 +140,7 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
                   value={collection?.contributor?.dni}
                 />
                 <Item
-                  label="Fecha de afiliación"
+                  label="Fecha de registro"
                   value={collection?.contributor?.affiliation_date}
                 />
               </Box>

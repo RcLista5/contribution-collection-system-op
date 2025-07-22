@@ -9,6 +9,7 @@ import {
   getContributorsSummary,
   getContributionsSummary,
   getTypeContributionsSummary,
+  getContributionsAsambleaSummary,
   getContributionPerProvinceSummary,
   getContributionPerTypeProvinceSummary,
 } from 'src/providers/supabase/dashboard-provider';
@@ -62,6 +63,25 @@ export function useContributorsSummary() {
       contributorsValidating: isValidating,
       contributorsEmpty: !isLoading && !isValidating && !data,
       // contributorsRefresh: mutate,
+    }),
+    [data, error, isLoading, isValidating]
+  );
+
+  return memoizedValue;
+}
+
+export function useContributionsAsambleaSummary() {
+  const keySWR = 'contributions_asamblea_summary';
+  const { data, error, isLoading, isValidating } = useSWR(keySWR, getContributionsAsambleaSummary, {
+    ...swrOptions,
+  });
+  const memoizedValue = useMemo(
+    () => ({
+      contributionsAsamblea: data || defaultDataUsersSummary,
+      contributionsAsambleaLoading: isLoading,
+      contributionsAsambleaError: error,
+      contributionsAsambleaValidating: isValidating,
+      contributionsAsambleaEmpty: !isLoading && !isValidating && !data,
     }),
     [data, error, isLoading, isValidating]
   );

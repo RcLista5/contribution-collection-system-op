@@ -1,7 +1,5 @@
 import type { BoxProps } from '@mui/material/Box';
 
-import { varAlpha } from 'minimal-shared/utils';
-
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
@@ -23,14 +21,17 @@ export function WidgetWelcome({ title, description, action, img, sx, ...other }:
         (theme) => ({
           ...theme.mixins.bgGradient({
             images: [
-              `linear-gradient(to right, ${varAlpha(theme.vars.palette.grey['900Channel'], 0.88)} 0%, ${theme.vars.palette.grey[900]} 75%)`,
-              `url(${CONFIG.assetsDir}/assets/background/background-5.webp)`,
+              // `linear-gradient(to right, ${varAlpha(theme.vars.palette.grey['900Channel'], 0.88)} 0%, ${theme.vars.palette.grey[900]} 75%)`,
+              `url(${CONFIG.assetsDir}/assets/background/banner-dashboard.png)`,
             ],
           }),
           pt: 5,
           pb: 5,
           pr: 3,
           gap: 5,
+          backgroundPosition: 'initial',
+          backgroundSize: 'cover',
+          paddingTop: '160px',
           borderRadius: 2,
           display: 'flex',
           height: { md: 1 },
@@ -71,7 +72,7 @@ export function WidgetWelcome({ title, description, action, img, sx, ...other }:
         {action && action}
       </Box>
 
-      {img && <Box sx={{ maxWidth: 260 }}>{img}</Box>}
+      {/* {img && <Box sx={{ maxWidth: 260 }}>{img}</Box>} */}
     </Box>
   );
 }

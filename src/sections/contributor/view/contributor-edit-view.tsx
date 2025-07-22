@@ -23,6 +23,11 @@ export function ContributorEditView({ contributor }: Props) {
   const [photoFile, setPhotoFile] = useState<File>(new File([], ''));
   const [loadingPhoto, setLoadingPhoto] = useState<boolean>(!!contributor?.photo_url);
 
+  const [contributorCopyDniFile, setContributorCopyDniFile] = useState<File>(new File([], ''));
+  const [loadingContributorCopyDni, setLoadingContributorCopyDni] = useState<boolean>(
+    !!contributor?.contributor_copy_dni_url
+  );
+
   useEffect(() => {
     const fetchPhoto = async () => {
       if (contributor?.photo_url) {
@@ -50,6 +55,40 @@ export function ContributorEditView({ contributor }: Props) {
     fetchPhoto();
   }, [contributor?.photo_url]);
 
+  useEffect(() => {
+    const fetchContributorCopyDni = async () => {
+      if (contributor?.contributor_copy_dni_url) {
+        try {
+          const responseContributorCopyDni = await fetch(contributor.contributor_copy_dni_url);
+          const blobContributorCopyDni = await responseContributorCopyDni.blob();
+
+          if (blobContributorCopyDni.size > 0) {
+            const filename = contributor.contributor_copy_dni_url.split('/').pop() ?? 'cedula.pdf';
+            const file1 = new File([blobContributorCopyDni], filename, {
+              type: blobContributorCopyDni.type,
+            });
+            setContributorCopyDniFile(file1);
+            // setValue('contributor_copy_dni', file1, { shouldValidate: true });
+          } else {
+            console.warn('Imagen vacía. Blob size = 0.');
+          }
+        } catch (error) {
+          console.error('Error al cargar imagen:', error);
+        } finally {
+          setLoadingContributorCopyDni(false);
+        }
+      } else {
+        setLoadingContributorCopyDni(false);
+      }
+    };
+
+    fetchContributorCopyDni();
+  }, [contributor?.contributor_copy_dni_url]);
+
+  // const [loadingPhoto, setLoadingPhoto] = useState<boolean>(
+  //   !!contributor?.contributor_copy_dni_url
+  // );
+
   const initialValues = useMemo<IEditContributorItem>(
     () => ({
       contributor_id: contributor?.contributor_id ?? 0,
@@ -74,10 +113,11 @@ export function ContributorEditView({ contributor }: Props) {
       mobile_number: contributor?.mobile_number ?? '',
       email: contributor?.email ?? '',
       user_id: contributor?.user_id ?? '',
+      contributor_copy_dni: contributorCopyDniFile,
       created_at: contributor?.created_at ?? '',
       updated_at: contributor?.updated_at ?? '',
     }),
-    [contributor, photoFile]
+    [contributor, photoFile, contributorCopyDniFile]
   );
 
   // Mostrar Skeleton mientras carga la imagen
@@ -102,6 +142,26 @@ export function ContributorEditView({ contributor }: Props) {
     );
   }
 
+  if (loadingContributorCopyDni) {
+    return (
+      <DashboardContent>
+        <Box sx={{ mb: 3 }}>
+          <Skeleton
+            variant="text"
+            width={300}
+            height={40}
+          />
+          <Skeleton
+            variant="rectangular"
+            height={300}
+          />
+        </Box>
+        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 5 }}>
+          <CircularProgress />
+        </Box>
+      </DashboardContent>
+    );
+  }
   return (
     <DashboardContent>
       <CustomBreadcrumbs

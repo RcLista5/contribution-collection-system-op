@@ -25,7 +25,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   try {
-    // console.log('📨 Iniciando envío de correo...', req);
     const { email, activationLink } = await req.json();
 
     if (!email || !activationLink) {
@@ -34,9 +33,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-    // console.log('📨 Iniciando envío de correo...');
-    // console.log('📧 Destinatario:', email);
-    // console.log('🔗 Enlace de activación:', activationLink);
     const res = await fetch('https://api.mailjet.com/v3.1/send', {
       method: 'POST',
       headers: {

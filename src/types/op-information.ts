@@ -11,6 +11,7 @@ export interface IOpInformationItem {
   data_id: number;
   dni: string;
   name: string;
+  alias: string;
   email: string;
   phone_number: string;
   mobile_number: string;

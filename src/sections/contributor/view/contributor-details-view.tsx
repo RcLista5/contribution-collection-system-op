@@ -120,7 +120,7 @@ export default function ContributorDetailsView({ contributor }: Props) {
 
   const renderAvatar = () => (
     <AnimateBorder
-      sx={{ mb: 2, p: '6px', width: 96, height: 96, borderRadius: '50%' }}
+      sx={{ mb: 2, p: '4px', width: 96, height: 96, borderRadius: '50%' }}
       slotProps={{
         primaryBorder: { size: 120, sx: { color: 'primary.main' } },
       }}
@@ -128,7 +128,6 @@ export default function ContributorDetailsView({ contributor }: Props) {
       <Avatar
         src={contributor?.photo_url}
         alt={contributor?.first_name}
-        variant="rounded"
         sx={{ width: 1, height: 1 }}
       >
         {contributor?.first_name?.charAt(0).toUpperCase()}
@@ -223,7 +222,7 @@ export default function ContributorDetailsView({ contributor }: Props) {
         )}
 
         {renderSection(
-          'Datos afiliación',
+          'Datos adherencia',
           openAffiliation,
           <Grid
             container
@@ -235,15 +234,23 @@ export default function ContributorDetailsView({ contributor }: Props) {
                   rowGap: 2,
                   columnGap: 2,
                   display: 'grid',
-                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                  gridTemplateColumns: {
+                    xs: 'repeat(1, 1fr)',
+                    sm: 'repeat(2, 1fr)',
+                    // md: 'repeat(3, 1fr)',
+                  },
                 }}
               >
+                <Item
+                  label="Código"
+                  value={contributor.contributor_number}
+                />
                 <Item
                   label="Tipo de aportante"
                   value={getCatalogName(contributor.contributor_type_id)}
                 />
                 <Item
-                  label="Fecha de afiliación"
+                  label="Fecha de registro"
                   value={fDate(contributor.affiliation_date)}
                 />
               </Box>

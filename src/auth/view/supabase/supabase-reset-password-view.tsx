@@ -25,8 +25,10 @@ export type ResetPasswordSchemaType = zod.infer<typeof ResetPasswordSchema>;
 export const ResetPasswordSchema = zod.object({
   email: zod
     .string()
-    .min(1, { message: 'Email is required!' })
-    .email({ message: 'Email must be a valid email address!' }),
+    .min(1, { message: 'Correo electrónico requerido!' })
+    .email({
+      message: 'El correo electrónico debe ser una dirección de correo electrónico válida!',
+    }),
 });
 
 // ----------------------------------------------------------------------
