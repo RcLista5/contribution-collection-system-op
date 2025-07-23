@@ -10,9 +10,6 @@ import ContactEmergencyRoundedIcon from '@mui/icons-material/ContactEmergencyRou
 
 import { paths } from 'src/routes/paths';
 
-import { CONFIG } from 'src/global-config';
-
-import { SvgColor } from 'src/components/svg-color';
 
 const ICONS = {
   carnet: <ContactEmergencyRoundedIcon />,

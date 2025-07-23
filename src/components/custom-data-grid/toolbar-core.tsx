@@ -134,7 +134,6 @@ export function CustomToolbarExportButton({
   const apiRef = useGridApiContext();
   const label = apiRef.current.getLocaleText('toolbarExport');
   const csvLabel = apiRef.current.getLocaleText('toolbarExportCSV');
-  const printLabel = apiRef.current.getLocaleText('toolbarExportPrint');
 
   const { open, anchorEl, onClose, onOpen } = usePopover();
 

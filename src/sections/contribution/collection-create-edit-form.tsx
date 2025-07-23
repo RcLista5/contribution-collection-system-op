@@ -1,12 +1,17 @@
 import type { ICatalogs } from 'src/types/catalog';
-import type { ICollectionBase, ICollectionUpdate, ICollectionDetails } from 'src/types/collection';
+import type {
+  ICollectionBase,
+  ICollectionUpdate,
+  IContributorsNames,
+  ICollectionDetails,
+} from 'src/types/collection';
 
 import dayjs from 'dayjs';
 import { z as zod } from 'zod';
+import { useForm } from 'react-hook-form';
 import { useState, useEffect } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, Controller } from 'react-hook-form';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -17,29 +22,26 @@ import Avatar from '@mui/material/Avatar';
 import Divider from '@mui/material/Divider';
 import Collapse from '@mui/material/Collapse';
 import MenuItem from '@mui/material/MenuItem';
-import { InputAdornment, Typography } from '@mui/material';
 import CardHeader from '@mui/material/CardHeader';
+import { Typography, InputAdornment } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
+import { useContributorById } from 'src/hooks/use-cotributors';
 import {
   useCreateCollection,
   useUpdateCollection,
   useContributorsSearch,
 } from 'src/hooks/use-collections';
 
-import { useContributorById } from 'src/hooks/use-cotributors';
-
-import type { IContributorsNames } from 'src/types/collection';
-
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
 import { toast } from 'src/components/snackbar';
+import { AnimateBorder } from 'src/components/animate';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
 import { ContributorsAutocomplete } from './contributor-autocomplete';
-import { AnimateBorder } from 'src/components/animate';
 
 export type CollectionCreateSchemaType = zod.infer<typeof CollectionCreateSchema>;
 

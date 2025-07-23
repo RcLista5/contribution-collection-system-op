@@ -29,7 +29,8 @@ export function SignOutButton({ onClose, sx, ...other }: Props) {
       await checkUserSession?.();
       resetData();
       resetSession();
-      // dispatch(setSession(null));
+      dispatch(resetSession());
+      dispatch(resetData());
       onClose?.();
       router.refresh();
     } catch (error) {

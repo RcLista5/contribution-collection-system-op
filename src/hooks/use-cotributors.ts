@@ -9,8 +9,8 @@ import {
   createContributor,
   updateContributor,
   deleteContributor,
-  getCardContributorById,
   getContributorById,
+  getCardContributorById,
   validateUniqueContributorDni,
 } from 'src/providers/supabase/contributor-provider';
 
