@@ -271,7 +271,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         field: 'name_display',
         headerName: 'Aportante',
         flex: 1,
-        minWidth: 230,
+        minWidth: 200,
         filterable: true,
         renderCell: (params) => (
           <RenderCellContributor
@@ -300,7 +300,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         field: 'contact_display',
         filterable: false,
         headerName: 'Contacto',
-        width: 160,
+        width: 170,
         renderCell: (params) => <RenderCellContact params={params} />,
       },
       {
@@ -383,10 +383,10 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
       {
         type: 'actions',
         field: 'actions',
-        headerName: ' ',
-        width: 64,
+        headerName: 'Acciones',
+        width: 100,
         align: 'right',
-        headerAlign: 'right',
+        // headerAlign: 'right',
         sortable: false,
         filterable: false,
         disableColumnMenu: true,

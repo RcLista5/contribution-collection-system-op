@@ -17,7 +17,6 @@ import MenuItem from '@mui/material/MenuItem';
 import Collapse from '@mui/material/Collapse';
 import TextField from '@mui/material/TextField';
 import CardHeader from '@mui/material/CardHeader';
-import Typography from '@mui/material/Typography';
 import { IconButton, InputAdornment } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
@@ -112,7 +111,7 @@ export function UserCreateForm() {
           address: data.address,
           user_type_id: data.user_type_id,
           gender: data.gender,
-          is_active: data.is_active,
+          is_active: true,
           birth_date: data.birth_date,
         },
       });
@@ -187,7 +186,7 @@ export function UserCreateForm() {
                 <Field.Phone
                   name="phone_number"
                   label="Celular"
-                  defaultCountry="US"
+                  defaultCountry="EC"
                 />
                 <Field.CountrySelect
                   fullWidth
@@ -269,7 +268,7 @@ export function UserCreateForm() {
                   format="DD/MM/YYYY"
                   maxDate={dayjs()}
                 />
-                <Field.Switch
+                {/* <Field.Switch
                   name="isActive"
                   labelPlacement="start"
                   label={
@@ -289,7 +288,7 @@ export function UserCreateForm() {
                     </>
                   }
                   sx={{ mx: 0, width: 1, justifyContent: 'space-between' }}
-                />
+                /> */}
               </Box>
             </Grid>
           </Grid>

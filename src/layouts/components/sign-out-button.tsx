@@ -7,7 +7,7 @@ import Button from '@mui/material/Button';
 
 import { useRouter } from 'src/routes/hooks';
 
-import { setSession } from 'src/slices/auth';
+import { resetData, resetSession } from 'src/slices/auth';
 
 import { useAuthContext } from 'src/auth/hooks';
 import { signOut } from 'src/auth/context/supabase';
@@ -27,7 +27,9 @@ export function SignOutButton({ onClose, sx, ...other }: Props) {
     try {
       await signOut();
       await checkUserSession?.();
-      dispatch(setSession(null));
+      resetData();
+      resetSession();
+      // dispatch(setSession(null));
       onClose?.();
       router.refresh();
     } catch (error) {

@@ -1,5 +1,7 @@
 import dayjs from 'dayjs';
 
+import { paths } from 'src/routes/paths';
+
 import { supabase } from 'src/lib/supabase';
 import { supabaseServerClient } from 'src/lib/supabase-admin';
 
@@ -13,7 +15,7 @@ export const sendEmailActivationUser = async (email: string, password: string, n
       email,
       password,
       options: {
-        redirectTo: 'http://localhost:8083/auth/supabase/verify',
+        redirectTo: `${window.location.origin}${paths.auth.supabase.verifyEmail}`,
       },
     });
   if (errorGenerateLink) throw errorGenerateLink;
@@ -33,6 +35,3 @@ export const sendEmailActivationUser = async (email: string, password: string, n
   console.log(data, error);
   if (error) throw error;
 };
-//generateLink?.properties.action_link,
-//generateLink?.user.email,
-//generateLink?.user.created_at,

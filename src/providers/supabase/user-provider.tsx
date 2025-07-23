@@ -30,7 +30,8 @@ export const registerFullAdmin = async (
   password: string,
   adminData: Omit<IAdminCreate, 'id'>
 ): Promise<string> => {
-  const authUser = await createAuthUser(email, password, adminData.names);
+  console.log('usaurio a crear:', adminData);
+  const authUser = await createAuthUser(email, password, adminData?.names);
   const newId = authUser.id;
 
   await createAdmin(adminData, newId);

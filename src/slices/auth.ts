@@ -27,18 +27,10 @@ const authSlice = createSlice({
       state.userData = null;
     },
 
-    // setLoading: (state, action: PayloadAction<boolean>) => {
-    //   state.loading = action.payload;
-    // },
-    // setError: (state, action: PayloadAction<string | null>) => {
-    //   state.error = action.payload;
-    // },
-
     resetAllData: () => initialState,
   },
 });
 
 export const { setSession, resetSession, setData, resetData, resetAllData } = authSlice.actions;
 
-// export const selectAuth = (state: RootState) => state.auth;
 export const { reducer } = authSlice;
