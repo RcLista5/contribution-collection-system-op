@@ -36,7 +36,7 @@ export function SignOutButton({ onClose, sx, ...other }: Props) {
     } catch (error) {
       console.error(error);
     }
-  }, [checkUserSession, onClose, router]);
+  }, [checkUserSession, onClose, router, dispatch]);
 
   return (
     <Button
