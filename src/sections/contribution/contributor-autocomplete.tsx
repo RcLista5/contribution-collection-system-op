@@ -11,21 +11,19 @@ import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
 
 import { Iconify } from 'src/components/iconify';
+import { useContributorsSearch } from 'src/hooks/use-collections';
 
 type Props = {
-  contributors: IContributorsNames[];
   onSelect: (contributor: IContributorsNames) => void;
   placeholder?: string;
+  searchType: 1 | 2;
 };
 
-export function ContributorsAutocomplete({ contributors, onSelect, placeholder }: Readonly<Props>) {
+export function ContributorsAutocomplete({ onSelect, placeholder, searchType }: Props) {
   const [query, setQuery] = useState('');
   const [showList, setShowList] = useState(false);
 
-  const filtered = useMemo(() => {
-    if (!query) return contributors;
-    return contributors.filter((c) => c.name_text.toLowerCase().includes(query.toLowerCase()));
-  }, [contributors, query]);
+  const { data: contributors = [], isLoading } = useContributorsSearch(query, searchType);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setQuery(e.target.value);
@@ -47,17 +45,15 @@ export function ContributorsAutocomplete({ contributors, onSelect, placeholder }
         onFocus={() => setShowList(true)}
         onClick={() => setShowList(true)}
         placeholder={placeholder || 'Buscar aportante'}
-        slotProps={{
-          input: {
-            startAdornment: (
-              <InputAdornment position="start">
-                <Iconify
-                  icon="eva:search-fill"
-                  width={20}
-                />
-              </InputAdornment>
-            ),
-          },
+        InputProps={{
+          startAdornment: (
+            <InputAdornment position="start">
+              <Iconify
+                icon="eva:search-fill"
+                width={20}
+              />
+            </InputAdornment>
+          ),
         }}
       />
 
@@ -68,47 +64,58 @@ export function ContributorsAutocomplete({ contributors, onSelect, placeholder }
             top: '100%',
             left: 0,
             right: 0,
-            zIndex: 10,
+            zIndex: 1300,
             maxHeight: 300,
             overflowY: 'auto',
             mt: 0.5,
           }}
         >
-          {filtered?.length > 0 ? (
-            filtered?.map((contributor) => {
-              const matches = match(contributor.name_text.toUpperCase(), query);
-              const parts = parse(contributor.name_text.toUpperCase(), matches);
-
-              return (
-                <MenuItem
-                  key={contributor.contributor_id}
-                  onClick={() => handleSelect(contributor)}
-                >
-                  {parts.map((part, index) => (
-                    <Box
-                      key={`${contributor.contributor_id}-${index}`}
-                      component="span"
-                      sx={{
-                        fontWeight: part.highlight ? 'bold' : 'normal',
-                        color: part.highlight ? 'primary.main' : 'text.primary',
-                      }}
-                    >
-                      {part.text}
-                    </Box>
-                  ))}
-                </MenuItem>
-              );
-            })
-          ) : (
+          {isLoading && (
             <MenuItem disabled>
               <Box
                 component="span"
-                sx={{ color: 'text.secondary', fontStyle: 'italic' }}
+                sx={{ fontStyle: 'italic' }}
               >
-                No encontrado
+                Cargando...
               </Box>
             </MenuItem>
           )}
+
+          {!isLoading && contributors.length > 0
+            ? contributors.map((contributor) => {
+                const matches = match(contributor.name_text.toUpperCase(), query.toUpperCase());
+                const parts = parse(contributor.name_text.toUpperCase(), matches);
+
+                return (
+                  <MenuItem
+                    key={contributor.contributor_id}
+                    onClick={() => handleSelect(contributor)}
+                  >
+                    {parts.map((part, index) => (
+                      <Box
+                        key={`${contributor.contributor_id}-${index}`}
+                        component="span"
+                        sx={{
+                          fontWeight: part.highlight ? 'bold' : 'normal',
+                          color: part.highlight ? 'primary.main' : 'text.primary',
+                        }}
+                      >
+                        {part.text}
+                      </Box>
+                    ))}
+                  </MenuItem>
+                );
+              })
+            : !isLoading && (
+                <MenuItem disabled>
+                  <Box
+                    component="span"
+                    sx={{ color: 'text.secondary', fontStyle: 'italic' }}
+                  >
+                    No encontrado
+                  </Box>
+                </MenuItem>
+              )}
         </Paper>
       )}
     </Box>

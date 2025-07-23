@@ -154,6 +154,22 @@ export const getContributors = async (): Promise<IContributorDetails[]> => {
   }
 };
 
+export const getContributorById = async (contributor_id: number): Promise<IContributorDetails> => {
+  try {
+    const { data, error } = await supabase.rpc('fn_get_contributor_by_id', {
+      i_contributor_id: contributor_id,
+    });
+
+    if (error) {
+      throw error;
+    }
+    return data;
+  } catch (error) {
+    console.error('Error fetching catalogs:', error);
+    throw error;
+  }
+};
+
 export const getCardContributorById = async (contributor_id: number): Promise<IContributorCard> => {
   try {
     const { data, error } = await supabase.rpc('fn_get_contributor_card_by_id', {

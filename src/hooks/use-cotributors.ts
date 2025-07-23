@@ -1,4 +1,4 @@
-import type { IContributorCard, IContributorItem } from 'src/types/contributor';
+import type { IContributorCard, IContributorItem, IContributorDetails } from 'src/types/contributor';
 
 import useSWR from 'swr';
 import { useMemo } from 'react';
@@ -10,6 +10,7 @@ import {
   updateContributor,
   deleteContributor,
   getCardContributorById,
+  getContributorById,
   validateUniqueContributorDni,
 } from 'src/providers/supabase/contributor-provider';
 
@@ -18,6 +19,12 @@ export const useValidateUniqueContributorDni = (dni: string) =>
     queryKey: ['contributors', dni],
     queryFn: () => validateUniqueContributorDni(dni),
     enabled: !!dni,
+  });
+
+export const useContributorById = (id: number) =>
+  useQuery<IContributorDetails>({
+    queryKey: ['contributor', id],
+    queryFn: () => getContributorById(id),
   });
 
 export const useCardContributorById = (id: number) =>
@@ -73,3 +80,4 @@ export function useContributors() {
 
   return memoizedValue;
 }
+

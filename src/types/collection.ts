@@ -36,8 +36,8 @@ export interface ICollectionBase {
   collection_date: string;
   payment_type_id: number;
   deposit_number: string;
-  reference_crca: string;
-  reference_cing: string;
+  reference_crca?: string;
+  reference_cing?: string;
   contribution_amount: number;
   contribution_type_id: number;
   economic_activity_id: number;
@@ -103,4 +103,5 @@ export interface ICollectionUpdate extends ICollectionBase {
 export interface IContributorsNames {
   contributor_id: number;
   name_text: string;
+  dni: string;
 }
