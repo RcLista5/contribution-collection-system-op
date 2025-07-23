@@ -41,6 +41,7 @@ import {
   RenderPaymentType,
   RenderCellCreatedAt,
   RenderCellUpdatedAt,
+  RenderCellCollectionDate,
 } from '../collection-table-row';
 
 // ----------------------------------------------------------------------
@@ -267,7 +268,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         field: 'contributor',
         headerName: 'Aportante',
         flex: 1,
-        minWidth: 180,
+        minWidth: 150,
         filterable: false,
         sortable: false,
         renderCell: (params) => {
@@ -303,6 +304,12 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         minWidth: 130,
         renderCell: (params) =>
           fCurrency(params.value, { currency: 'USD', minimumFractionDigits: 2 }),
+      },
+      {
+        field: 'collection_date',
+        headerName: 'Fecha del aporte',
+        width: 140,
+        renderCell: (params) => <RenderCellCollectionDate params={params} />,
       },
       {
         field: 'payment_type',

@@ -45,6 +45,13 @@ export function RenderCellCreatedAt({ params }: ParamsProps) {
     </Box>
   );
 }
+export function RenderCellCollectionDate({ params }: ParamsProps) {
+  return (
+    <Box sx={{ gap: 0.5, display: 'flex', flexDirection: 'column' }}>
+      <span>{fDate(params.row.collection_date)}</span>
+    </Box>
+  );
+}
 export function RenderCellUpdatedAt({ params }: ParamsProps) {
   return (
     <Box sx={{ gap: 0.5, display: 'flex', flexDirection: 'column' }}>
