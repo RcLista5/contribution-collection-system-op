@@ -6,7 +6,7 @@ import { SupabaseVerifyView } from 'src/auth/view/supabase';
 
 // ----------------------------------------------------------------------
 
-export const metadata: Metadata = { title: `Cuenta verificada - ${CONFIG.appName}` };
+export const metadata: Metadata = { title: `Revise su correo electrónico - ${CONFIG.appName}` };
 
 export default function Page() {
   return <SupabaseVerifyView />;

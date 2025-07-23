@@ -169,7 +169,7 @@ export function CollectionListView() {
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
             { name: 'Aportes', href: paths.dashboard.contribution.root },
-            { name: 'Listar' },
+            { name: 'Listado' },
           ]}
           action={
             <Button
@@ -178,7 +178,7 @@ export function CollectionListView() {
               variant="contained"
               startIcon={<Iconify icon="mingcute:add-line" />}
             >
-              Crear
+              Nuevo
             </Button>
           }
           sx={{ mb: { xs: 3, md: 5 } }}

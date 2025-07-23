@@ -16,6 +16,7 @@ import Divider from '@mui/material/Divider';
 import MenuItem from '@mui/material/MenuItem';
 import Collapse from '@mui/material/Collapse';
 import TextField from '@mui/material/TextField';
+import SaveIcon from '@mui/icons-material/Save';
 import CardHeader from '@mui/material/CardHeader';
 import { IconButton, InputAdornment } from '@mui/material';
 
@@ -312,8 +313,9 @@ export function UserCreateForm() {
         variant="contained"
         size="large"
         disabled={isSubmitting}
+        startIcon={<SaveIcon />}
       >
-        Crear
+        Guardar
       </Button>
     </Box>
   );

@@ -10,7 +10,6 @@ import ContactEmergencyRoundedIcon from '@mui/icons-material/ContactEmergencyRou
 
 import { paths } from 'src/routes/paths';
 
-
 const ICONS = {
   carnet: <ContactEmergencyRoundedIcon />,
   contributor: <PersonAddRoundedIcon />,
@@ -69,7 +68,7 @@ export const navData: NavSectionProps['data'] = [
         icon: ICONS.contributor,
         children: [
           { title: 'Listar', path: paths.dashboard.contributor.root },
-          { title: 'Create', path: paths.dashboard.contributor.new },
+          { title: 'Crear', path: paths.dashboard.contributor.new },
         ],
       },
       {

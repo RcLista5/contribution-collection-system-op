@@ -22,6 +22,7 @@ import Avatar from '@mui/material/Avatar';
 import Divider from '@mui/material/Divider';
 import Collapse from '@mui/material/Collapse';
 import MenuItem from '@mui/material/MenuItem';
+import SaveIcon from '@mui/icons-material/Save';
 import CardHeader from '@mui/material/CardHeader';
 import { Typography, InputAdornment } from '@mui/material';
 
@@ -646,6 +647,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
         variant="contained"
         size="large"
         disabled={isSubmitting}
+        startIcon={<SaveIcon />}
         onClick={() => console.log('Form data:', methods.getValues())}
       >
         {!currentCollection ? 'Guardar' : 'Actualizar'}

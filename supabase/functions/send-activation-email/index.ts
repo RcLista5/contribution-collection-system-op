@@ -41,7 +41,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
         <style>
           body { font-family: Arial, sans-serif; line-height: 1.6; margin: 0; padding: 0; color: #333; }
           .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-          .logo { max-width: 150px; height: auto; }
           .content { background: #f9f9f9; padding: 25px; border-radius: 8px; margin: 20px 0; }
           .button { display: inline-block; background: #2A9DD9; color: white !important; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; margin: 15px 0; }
           .footer { text-align: center; font-size: 12px; color: #777; padding: 20px 0; }
@@ -52,13 +51,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
       </head>
       <body>
         <div class="container">
-          <div styles='text-align: center; padding: 20px 0;'>
-            <img src="https://s7py7.mjt.lu/img2/s7py7/09651d46-022f-4172-b15d-93d5d762114e/content" alt="Logo" class="logo">
+          <div style='text-align: center; padding: 20px 0;'>
+            <img src="https://s7py7.mjt.lu/img2/s7py7/09651d46-022f-4172-b15d-93d5d762114e/content" alt="Logo" style="max-width: 100px; height: auto;">
           </div>
             <img
               src="https://s7py7.mjt.lu/img2/s7py7/7f4fe2f1-8b46-454b-bb56-ba6ad5381551/content"
               alt="Portada"
-              styles='width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; '
+              style='width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; '
             />
           <div class="content">
             <h2 style="text-align: center; color: #2A9DD9;">¡Bienvenido, {{ nombre }}!</h2>
