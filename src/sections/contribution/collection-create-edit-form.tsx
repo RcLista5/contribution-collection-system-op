@@ -13,10 +13,11 @@ import Card from '@mui/material/Card';
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
+import Avatar from '@mui/material/Avatar';
 import Divider from '@mui/material/Divider';
 import Collapse from '@mui/material/Collapse';
 import MenuItem from '@mui/material/MenuItem';
-import { InputAdornment } from '@mui/material';
+import { InputAdornment, Typography } from '@mui/material';
 import CardHeader from '@mui/material/CardHeader';
 
 import { paths } from 'src/routes/paths';
@@ -25,8 +26,12 @@ import { useRouter } from 'src/routes/hooks';
 import {
   useCreateCollection,
   useUpdateCollection,
-  useContributorsNames,
+  useContributorsSearch,
 } from 'src/hooks/use-collections';
+
+import { useContributorById } from 'src/hooks/use-cotributors';
+
+import type { IContributorsNames } from 'src/types/collection';
 
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
@@ -34,9 +39,20 @@ import { toast } from 'src/components/snackbar';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
 import { ContributorsAutocomplete } from './contributor-autocomplete';
+import { AnimateBorder } from 'src/components/animate';
 
 export type CollectionCreateSchemaType = zod.infer<typeof CollectionCreateSchema>;
 
+const TYPE_SEARCH = [
+  {
+    id: 1,
+    label: 'DNI del aportante',
+  },
+  {
+    id: 2,
+    label: 'Nombre del aportante',
+  },
+];
 export const CollectionCreateSchema = zod.object({
   // collection_id: zod.number().nullable(),
   contributor_id: zod
@@ -64,14 +80,21 @@ export const CollectionCreateSchema = zod.object({
     .regex(/^[a-zA-Z0-9]+$/, {
       message: 'El número de depósito solo debe contener caracteres alfanuméricos',
     }),
-  // .min(1, { message: 'El número de depósito requerido!' })
-  // .regex(/^\d{10}$/, {
-  //   message: 'El número de depósito debe tener exactamente 10 dígitos numéricos',
-  // }),
+  // deposit_number: zod
+  //   .string({
+  //     required_error: 'El número de depósito es requerido!',
+  //     invalid_type_error: 'El número de depósito debe ser una cadena de texto',
+  //   })
+  //   .regex(/^[a-zA-Z0-9]+$/, {
+  //     message: 'El número de depósito solo debe contener caracteres alfanuméricos',
+  //   })
+  //   .refine((val) => val.length === 10 || val.length === 20, {
+  //     message: 'El número de depósito debe tener exactamente 10 o 20 caracteres',
+  //   })
   reference_crca: zod
     .string()
-    .optional()
-    .transform((value) => value!.replace(/_/g, ''))
+    .default('')
+    .transform((value) => value.replace(/_/g, ''))
     .superRefine((value, ctx) => {
       if (value.length === 4) {
         ctx.addIssue({
@@ -81,14 +104,14 @@ export const CollectionCreateSchema = zod.object({
       } else if (value.length !== 8 && value.length !== 0) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
-          message: 'Número deCCA inválido!',
+          message: 'Número de CCA inválido!',
         });
       }
     }),
   reference_cing: zod
     .string()
-    .optional()
-    .transform((value) => value!.replace(/_/g, ''))
+    .default('')
+    .transform((value) => value.replace(/_/g, ''))
     .superRefine((value, ctx) => {
       if (value.length === 5) {
         ctx.addIssue({
@@ -172,9 +195,11 @@ type Props = {
 
 export function CollectionCreateEditForm({ currentCollection }: Props) {
   const router = useRouter();
+  const openContributor = useBoolean(true);
   const openCollection = useBoolean(true);
+  const isEdit = Boolean(currentCollection?.collection_id);
   const collection: ICollectionBase = {
-    contributor_id: currentCollection?.contributor.id,
+    contributor_id: currentCollection?.contributor.id ?? 0,
     collection_date: currentCollection?.collection_date,
     payment_type_id: currentCollection?.payment_type_id ?? 0,
     deposit_number: currentCollection?.deposit_number ?? '',
@@ -190,8 +215,15 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
     link_deposit: currentCollection?.link_deposit ?? '',
   };
 
-  const { data: contributorsNames } = useContributorsNames();
-  const isEdit = Boolean(currentCollection?.collection_id);
+  const [searchType, setSearchType] = useState<1 | 2>(1);
+  const [searchText, setSearchText] = useState('');
+  const [selectedContributor, setSelectedContributor] = useState<IContributorsNames | null>(null);
+
+  const { data: contributors = [], isLoading } = useContributorsSearch(searchText, searchType);
+  const contributorId = isEdit
+    ? currentCollection?.contributor.id
+    : selectedContributor?.contributor_id;
+  const { data: contributorDetail } = useContributorById(contributorId ?? 0);
 
   const createMutation = useCreateCollection();
   const updateMutation = useUpdateCollection();
@@ -266,10 +298,10 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
           ...data,
           collection_id: currentCollection?.collection_id,
         };
-        await updateMutation.mutateAsync(payload as ICollectionUpdate);
+        await updateMutation.mutateAsync(payload as unknown as ICollectionUpdate);
       } else {
         const payload = { ...data };
-        await createMutation.mutateAsync(payload as ICollectionBase);
+        await createMutation.mutateAsync(payload as unknown as ICollectionBase);
       }
 
       reset();
@@ -279,6 +311,152 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
       toast.error('Ocurrió un error. Intenta nuevamente.');
     }
   });
+
+  const Item = ({ label, value }: { label: string; value?: string | number }) => (
+    <Box>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+      >
+        {label}
+      </Typography>
+      <Typography variant="body1">{value || '-'}</Typography>
+    </Box>
+  );
+
+  const renderAvatar = () => (
+    <AnimateBorder
+      sx={{ mb: 2, p: '6px', width: 96, height: 96, borderRadius: '50%' }}
+      slotProps={{
+        primaryBorder: { size: 120, sx: { color: 'primary.main' } },
+      }}
+    >
+      <Avatar
+        src={contributorDetail?.photo_url}
+        alt={contributorDetail?.contributor_dni}
+        sx={{ width: 1, height: 1 }}
+      >
+        {contributorDetail?.contributor_dni?.charAt(0).toUpperCase()}
+      </Avatar>
+    </AnimateBorder>
+  );
+
+  const renderContributor = () => (
+    <Card>
+      <CardHeader
+        title="Datos del aportante"
+        sx={{ mb: 3 }}
+      />
+
+      <Collapse in={openContributor.value}>
+        <Divider />
+        <Card sx={{ p: 3 }}>
+          <Grid
+            container
+            spacing={2}
+          >
+            {!isEdit && (
+              <>
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <Field.Select
+                    name="search_type"
+                    label="Criterio de búsqueda"
+                    value={searchType}
+                    onChange={(e) => {
+                      setSearchType(Number(e.target.value) as 1 | 2);
+                      setSearchText('');
+                      setSelectedContributor(null);
+                    }}
+                    fullWidth
+                  >
+                    {TYPE_SEARCH.map((option) => (
+                      <MenuItem
+                        key={option.id}
+                        value={option.id}
+                      >
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Field.Select>
+                </Grid>
+
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <ContributorsAutocomplete
+                    searchType={searchType}
+                    onSelect={(contributor) => {
+                      setSelectedContributor(contributor);
+                      methods.setValue('contributor_id', contributor.contributor_id);
+                    }}
+                    placeholder={
+                      searchType === 1
+                        ? 'Buscar por DNI del aportante'
+                        : 'Buscar por nombre del aportante'
+                    }
+                  />
+                </Grid>
+              </>
+            )}
+
+            <Grid size={{ xs: 12, md: 4 }}>{renderAvatar()}</Grid>
+
+            <Grid size={{ xs: 12, md: 8 }}>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="Nombres completos"
+                  value={contributorDetail?.first_name}
+                />
+              </Box>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="DNI del aportante"
+                  value={contributorDetail?.contributor_dni}
+                />
+                <Item
+                  label="Fecha de registro"
+                  value={
+                    contributorDetail?.affiliation_date
+                      ? dayjs(contributorDetail.affiliation_date).format('DD/MM/YYYY')
+                      : 'No disponible'
+                  }
+                />
+              </Box>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="Teléfono móvil"
+                  value={contributorDetail?.mobile_number}
+                />
+                <Item
+                  label="Ciudad"
+                  value={contributorDetail?.email}
+                />
+              </Box>
+            </Grid>
+          </Grid>
+        </Card>
+      </Collapse>
+    </Card>
+  );
 
   const renderCollection = () => (
     <Card>
@@ -303,34 +481,6 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                   gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
                 }}
               >
-                <Controller
-                  name="contributor_id"
-                  control={methods.control}
-                  render={({ field }) => {
-                    const selectedContributor = contributorsNames?.find(
-                      (c) => c.contributor_id === field.value
-                    );
-
-                    return (
-                      <Box sx={{ gridColumn: '1 / -1' }}>
-                        {isEdit ? (
-                          <Field.Text
-                            name="contributor_display"
-                            label="Aportante"
-                            value={selectedContributor?.name_text || 'No disponible'}
-                            disabled
-                          />
-                        ) : (
-                          <ContributorsAutocomplete
-                            contributors={contributorsNames ?? []}
-                            onSelect={(contributor) => field.onChange(contributor.contributor_id)}
-                            placeholder="Selecciona un aportante"
-                          />
-                        )}
-                      </Box>
-                    );
-                  }}
-                />
                 <Field.Select
                   name="payment_type_id"
                   label="Tipo de pago"
@@ -494,6 +644,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
         variant="contained"
         size="large"
         disabled={isSubmitting}
+        onClick={() => console.log('Form data:', methods.getValues())}
       >
         {!currentCollection ? 'Guardar' : 'Actualizar'}
       </Button>
@@ -518,6 +669,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
             spacing={{ xs: 2, md: 4 }}
             sx={{ mx: 'auto' }}
           >
+            {renderContributor()}
             {renderCollection()}
             {renderActions()}
           </Stack>

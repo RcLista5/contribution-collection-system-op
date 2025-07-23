@@ -13,9 +13,18 @@ export const getCollections = async (): Promise<ICollectionDetails[]> => {
   return data;
 };
 
-export const getContributorsNames = async (): Promise<IContributorsNames[]> => {
-  const { data, error } = await supabase.rpc('fn_get_contributor_name');
-  if (error) throw error;
+export const fetchContributors = async (
+  searchTerm: string,
+  type: 1 | 2
+): Promise<IContributorsNames[]> => {
+  if (!searchTerm) return [];
+
+  const { data, error } = await supabase.rpc('fn_search_contributors', {
+    term: searchTerm,
+    search_type: type,
+  });
+
+  if (error) throw new Error(error.message);
   return data;
 };
 

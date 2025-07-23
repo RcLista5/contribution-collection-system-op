@@ -12,14 +12,9 @@ import {
   updateCollection,
   deleteCollection,
   getCollectionById,
-  getContributorsNames,
+  fetchContributors,
 } from 'src/providers/supabase/collection-provider';
 
-export const useContributorsNames = () =>
-  useQuery<IContributorsNames[]>({
-    queryKey: ['contributorsNames'],
-    queryFn: getContributorsNames,
-  });
 
 export const useCollections = () =>
   useQuery<ICollectionDetails[]>({
@@ -62,3 +57,10 @@ export const useDeleteCollection = () => {
     },
   });
 };
+
+export const useContributorsSearch = (searchTerm: string, type: 1 | 2) =>
+  useQuery<IContributorsNames[]>({
+    queryKey: ['contributors', searchTerm, type],
+    queryFn: () => fetchContributors(searchTerm, type),
+    enabled: !!searchTerm,
+  });
