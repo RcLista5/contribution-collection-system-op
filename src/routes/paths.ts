@@ -20,12 +20,6 @@ const ROOTS = {
 export const paths = {
   faqs: '/faqs',
   splenderCode: 'https://www.splendercode.com/',
-  product: {
-    root: `/product`,
-    checkout: `/product/checkout`,
-    details: (id: string) => `/product/${id}`,
-    demo: { details: `/product/${MOCK_ID}` },
-  },
   contributor: {
     root: `/contributor`,
     checkout: `/contributor/checkout`,

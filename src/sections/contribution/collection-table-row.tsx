@@ -1,15 +1,15 @@
 import type { GridCellParams } from '@mui/x-data-grid';
-import type { LinearProgressProps } from '@mui/material/LinearProgress';
 
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Avatar from '@mui/material/Avatar';
 import ListItemText from '@mui/material/ListItemText';
-import { Label } from 'src/components/label';
 
 import { RouterLink } from 'src/routes/components';
 
 import { fTime, fDate } from 'src/utils/format-time';
+
+import { Label } from 'src/components/label';
 
 // ----------------------------------------------------------------------
 
@@ -42,6 +42,13 @@ export function RenderCellCreatedAt({ params }: ParamsProps) {
       >
         {fTime(params.row.created_at)}
       </Box>
+    </Box>
+  );
+}
+export function RenderCellCollectionDate({ params }: ParamsProps) {
+  return (
+    <Box sx={{ gap: 0.5, display: 'flex', flexDirection: 'column' }}>
+      <span>{fDate(params.row.collection_date)}</span>
     </Box>
   );
 }

@@ -13,7 +13,7 @@ export function CollectionCreateView() {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Crear aporte"
+        heading="Crear un nuevo aporte"
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
           { name: 'Aportes', href: paths.dashboard.contribution.root },

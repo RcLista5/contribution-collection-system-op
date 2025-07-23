@@ -1,14 +1,11 @@
 import type { GridCellParams } from '@mui/x-data-grid';
 
-import { paths } from 'src/routes/paths';
-import { RouterLink } from 'src/routes/components';
-
 import Box from '@mui/material/Box';
-import Avatar from '@mui/material/Avatar';
-import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
+import Avatar from '@mui/material/Avatar';
 
 import { fTime, fDate } from 'src/utils/format-time';
+
 import { Label } from 'src/components/label';
 
 // ----------------------------------------------------------------------
@@ -74,7 +71,7 @@ export function RenderCellUser({ params }: ParamsProps) {
     <Box sx={{ gap: 2, display: 'flex', alignItems: 'center' }}>
       <Avatar
         alt={params.row.dni}
-        src={params.row.avatarUrl}
+        src={params.row.avatar}
       />
 
       <Stack sx={{ typography: 'body2', flex: '1 1 auto', alignItems: 'flex-start' }}>

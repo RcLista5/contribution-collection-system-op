@@ -1,0 +1,140 @@
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*', // Cambia '*' por tu dominio en producción
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, x-client-info, apikey, Authorization',
+};
+
+const MAILJET_API_KEY = Deno.env.get('MAILJET_API_KEY');
+const MAILJET_API_SECRET = Deno.env.get('MAILJET_API_SECRET');
+const DOMAIN = Deno.env.get('DOMAIN');
+// const MAILJET_API_KEY = '8c61aebe9db7966902bcb43c13da7bd6';
+// const MAILJET_API_SECRET = '6ef136f95c7707590055447f6f495446';
+Deno.serve(async (req: Request): Promise<Response> => {
+  if (req.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: corsHeaders,
+    });
+  }
+
+  // Solo permitir POST
+  if (req.method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'Método no permitido' }), {
+      status: 405,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+
+  try {
+    const { action_link, created_at, email, names, password } = await req.json();
+    if (!action_link || !created_at || !email || !password || !names) {
+      return new Response(JSON.stringify({ error: 'Faltan campos requeridos' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const templateHTML = `
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; margin: 0; padding: 0; color: #333; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { text-align: center; padding: 20px 0; }
+    .logo { max-width: 150px; height: auto; }
+    .banner { width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; }
+    .content { background: #f9f9f9; padding: 25px; border-radius: 8px; margin: 20px 0; }
+    .button { display: inline-block; background: #16B364; color: white !important; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; margin: 15px 0; }
+    .footer { text-align: center; font-size: 12px; color: #777; padding: 20px 0; }
+    .user-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    .user-table th { background: #16B364; color: white; padding: 10px; text-align: left; }
+    .user-table td { padding: 10px; border-bottom: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="https://s7py7.mjt.lu/img2/s7py7/7c881d4a-5838-46e1-a008-82d2b7ff99da/content" alt="Logo" class="logo">
+    </div>
+    <img src="https://s7py7.mjt.lu/img2/s7py7/458adf5f-15b7-44bf-bb95-45ad76edefc0/content" alt="Portada" class="banner">
+    <div class="content">
+      <h2 style="text-align: center; color: #16B364;">¡Bienvenido, {{ nombre }}!</h2>
+      <p>Gracias por registrarte en <strong>{{ app_name }}</strong>. Para completar tu registro, verifica tu correo electrónico:</p>
+      <table class="user-table">
+        <tr><th colspan="2">Tus datos de registro</th></tr>
+        <tr><td><strong>Email:</strong></td><td>{{ email }}</td></tr>
+        <tr><td><strong>Contraseña:</strong></td><td>{{ password }}</td></tr>
+        <tr><td><strong>Fecha de registro:</strong></td><td>{{ fecha_registro }}</td></tr>
+      </table>
+      <div style="text-align: center;">
+        <a href="{{ verification_url }}" class="button">Verificar mi cuenta</a>
+      </div>
+      <p>Si no solicitaste este registro, por favor ignora este mensaje.</p>
+    </div>
+    <div class="footer">
+      © 2025 RC5. Todos los derechos reservados.<br>
+      <a href="{{ domain }}" style="color: #16B364;">Visítanos</a>
+    </div>
+  </div>
+</body>
+</html>
+`;
+    const compiledHTML = templateHTML
+      .replace(/{{ nombre }}/g, names)
+      .replace(/{{ app_name }}/g, 'Sistema SIRA')
+      .replace(/{{ email }}/g, email)
+      .replace(/{{ password }}/g, password)
+      .replace(/{{ fecha_registro }}/g, created_at)
+      .replace(/{{ verification_url }}/g, action_link)
+      .replace(/{{ domain }}/g, DOMAIN);
+    const res = await fetch('https://api.mailjet.com/v3.1/send', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Basic ' + btoa(`${MAILJET_API_KEY}:${MAILJET_API_SECRET}`),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        Messages: [
+          {
+            From: {
+              Email: 'contacto.splendercode@gmail.com',
+              Name: 'Splender Code',
+            },
+            To: [
+              {
+                Email: email,
+                Name: 'Usuario',
+              },
+            ],
+            Subject: 'Activa tu cuenta',
+            HTMLPart: compiledHTML,
+            TextPart: `Activa tu cuenta visitando este enlace: ${action_link}`,
+          },
+        ],
+      }),
+    });
+
+    const data = await res.json();
+    // console.log('✅ Mailjet respuesta:', await res.clone().json());
+    return new Response(JSON.stringify(data), {
+      status: res.status,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  } catch (err) {
+    console.error('Error al enviar correo:', err);
+
+    return new Response(
+      JSON.stringify({
+        error: 'Error interno al enviar el correo',
+        details: (err as any)?.message ?? err,
+      }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    );
+  }
+});
+
+// Deno.serve(handler);

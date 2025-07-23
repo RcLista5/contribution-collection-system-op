@@ -6,7 +6,7 @@ import { SupabaseSignInView } from 'src/auth/view/supabase';
 
 // ----------------------------------------------------------------------
 
-export const metadata: Metadata = { title: `Sign in | Supabase - ${CONFIG.appName}` };
+export const metadata: Metadata = { title: `Inicio de sessión - ${CONFIG.appName}` };
 
 export default function Page() {
   return <SupabaseSignInView />;

@@ -81,7 +81,6 @@ export function SupabaseSignUpView() {
     } catch (error) {
       console.error(error);
       const feedbackMessage = getErrorMessage(error);
-      console.log('getErrorMessag1:', feedbackMessage);
       setErrorMessage(feedbackMessage);
     }
   });

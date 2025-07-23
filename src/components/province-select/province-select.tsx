@@ -145,13 +145,6 @@ export function ProvinceSelect({
         input: {
           ...params.InputProps,
           ...slotProps?.textField?.slotProps?.input,
-          // ...(hasAdornment && {
-          //   startAdornment: (
-          //     <InputAdornment position="start">
-          //       <FlagIcon code={province.code} sx={{ width: 22, height: 22, borderRadius: '50%' }} />
-          //     </InputAdornment>
-          //   ),
-          // }),
         },
       };
 

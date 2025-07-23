@@ -1,6 +1,6 @@
-import type { IDateValue } from './common';
-
 // ----------------------------------------------------------------------
+
+import type { IDateValue } from './common';
 
 export type CollectionsData = {
   collections: ICollectionDetails[];
@@ -15,8 +15,8 @@ export type ICollectionFilters = {
 };
 
 export type ICollectionTableFilters = {
-  stock: string[];
-  publish: string[];
+  contribution_type: string[];
+  institution: string[];
 };
 
 export type ICollectionReview = {
@@ -43,6 +43,9 @@ export interface ICollectionBase {
   economic_activity_id: number;
   institution_id: number;
   role_id: number;
+  bank_id: number;
+  account_number: string;
+  link_deposit: string;
 }
 
 export interface IContributor {
@@ -85,6 +88,10 @@ export interface ICollectionDetails {
   created_at?: string;
   updated_at?: string;
   contributor: IContributor;
+
+  bank_id: number | null;
+  account_number: string | null;
+  link_deposit: string | null;
 }
 
 export type ICollectionList = ICollectionDetails[];

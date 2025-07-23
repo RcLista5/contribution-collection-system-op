@@ -19,6 +19,7 @@ const isStaticExport = false;
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
+  compress: true,
   output: isStaticExport ? 'export' : undefined,
   env: {
     BUILD_STATIC_EXPORT: JSON.stringify(isStaticExport),

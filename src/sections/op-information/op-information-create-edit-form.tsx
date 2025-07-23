@@ -72,12 +72,14 @@ export function OpInformationCreateEditForm() {
       .regex(REGEX_TEXT_ONLY_NUMBERS, { message: 'Solo se permiten números!' })
       .length(13, { message: 'El Ruc debe tener exactamente 13 dígitos!' }),
     name: zod.string().nonempty('Nombre requerido!'),
+    alias: zod.string().nonempty('Alias requerido!'),
     abbreviation: zod
       .string({ required_error: 'Las siglas son requeridas!' })
       .nonempty('Las siglas son requerido!')
       .max(10, { message: 'Las siglas deben tener máximo 10 dígitos!' }),
     phone_number: zod
       .string()
+      .nonempty('Número de teléfono requerido!')
       .transform((value) => value.replace(/\D/g, '')) // eliminar todo excepto números
       .refine((val) => isPossiblePhoneNumber(val, 'EC'), {
         message: 'Número de teléfono inválido!',
@@ -125,6 +127,7 @@ export function OpInformationCreateEditForm() {
     data_id: 0,
     dni: '',
     name: '',
+    alias: '',
     email: '',
     phone_number: '',
     mobile_number: '',
@@ -142,6 +145,7 @@ export function OpInformationCreateEditForm() {
     data_id: opInformation?.data_id ?? 0,
     dni: opInformation?.dni ?? '',
     name: opInformation?.name ?? '',
+    alias: opInformation?.alias ?? '',
     email: opInformation?.email ?? '',
     phone_number: opInformation?.phone_number ?? '',
     mobile_number: opInformation?.mobile_number ?? '',
@@ -245,8 +249,6 @@ export function OpInformationCreateEditForm() {
       reset();
       router.refresh();
       fetchData();
-      //router.push(paths.dashboard.opInformation.new);
-      console.info('DATA', updatedData);
     } catch (error) {
       console.error(error);
     }
@@ -290,6 +292,10 @@ export function OpInformationCreateEditForm() {
                 <Field.Text
                   name="name"
                   label="Nombre"
+                />
+                <Field.Text
+                  name="alias"
+                  label="Alias"
                 />
                 <Field.Text
                   name="abbreviation"

@@ -5,8 +5,8 @@ import dayjs from 'dayjs';
 import { z as zod } from 'zod';
 import { useState, useEffect } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
-import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, Controller } from 'react-hook-form';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -14,8 +14,8 @@ import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
-import MenuItem from '@mui/material/MenuItem';
 import Collapse from '@mui/material/Collapse';
+import MenuItem from '@mui/material/MenuItem';
 import { InputAdornment } from '@mui/material';
 import CardHeader from '@mui/material/CardHeader';
 
@@ -34,7 +34,6 @@ import { toast } from 'src/components/snackbar';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
 import { ContributorsAutocomplete } from './contributor-autocomplete';
-import { b } from 'framer-motion/dist/types.d-D0HXPxHm';
 
 export type CollectionCreateSchemaType = zod.infer<typeof CollectionCreateSchema>;
 
@@ -60,39 +59,46 @@ export const CollectionCreateSchema = zod.object({
       required_error: 'El número de depósito requerido!',
       invalid_type_error: 'El número de depósito debe ser una cadena de texto',
     })
-    .min(1, { message: 'El número de depósito requerido!' })
-    .regex(/^\d{10}$/, {
-      message: 'El número de depósito debe tener exactamente 10 dígitos numéricos',
+    .min(10, { message: 'El número de depósito debe tener al menos 10 caracteres' })
+    .max(20, { message: 'El número de depósito no debe exceder los 20 caracteres' })
+    .regex(/^[a-zA-Z0-9]+$/, {
+      message: 'El número de depósito solo debe contener caracteres alfanuméricos',
     }),
+  // .min(1, { message: 'El número de depósito requerido!' })
+  // .regex(/^\d{10}$/, {
+  //   message: 'El número de depósito debe tener exactamente 10 dígitos numéricos',
+  // }),
   reference_crca: zod
     .string()
-    .transform((value) => value.replace(/_/g, ''))
+    .optional()
+    .transform((value) => value!.replace(/_/g, ''))
     .superRefine((value, ctx) => {
       if (value.length === 4) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
-          message: 'Referencia CCA requerido!',
+          message: 'Número de CCA requerido!',
         });
-      } else if (value.length !== 8) {
+      } else if (value.length !== 8 && value.length !== 0) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
-          message: 'Referencia CCA inválido!',
+          message: 'Número deCCA inválido!',
         });
       }
     }),
   reference_cing: zod
     .string()
-    .transform((value) => value.replace(/_/g, ''))
+    .optional()
+    .transform((value) => value!.replace(/_/g, ''))
     .superRefine((value, ctx) => {
       if (value.length === 5) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
-          message: 'Referencia CING requerido!',
+          message: 'Número de CING requerido!',
         });
-      } else if (value.length !== 9) {
+      } else if (value.length !== 9 && value.length !== 0) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
-          message: 'Referencia CING inválido!',
+          message: 'Número de CING inválido!',
         });
       }
     }),
@@ -128,6 +134,34 @@ export const CollectionCreateSchema = zod.object({
   role_id: schemaHelper.nullableInput(zod.number().min(1, { message: 'Cargo requerido!' }), {
     message: 'Cargo requerido!',
   }),
+  bank_id: schemaHelper.nullableInput(zod.number().min(1, { message: 'Banco requerido!' }), {
+    message: 'Banco requerido!',
+  }),
+  account_number: zod
+    .string({
+      required_error: '¡El número de cuenta es requerido!',
+      invalid_type_error: 'El número de cuenta debe ser una cadena de texto',
+    })
+    .min(10, { message: 'El número de cuenta debe tener al menos 10 caracteres' })
+    .max(20, { message: 'El número de cuenta no debe exceder los 20 caracteres' })
+    .regex(/^[a-zA-Z0-9]+$/, {
+      message: 'El número de cuenta solo debe contener caracteres alfanuméricos',
+    }),
+  link_deposit: zod
+    .string({
+      required_error: '¡El enlace del comprobante de depósito es requerido!',
+      invalid_type_error: 'El enlace debe ser una cadena de texto',
+    })
+    .url({ message: 'El enlace de depósito debe ser una URL válida' }),
+  // account_number: zod
+  //   .string({
+  //     required_error: 'El número de cuenta requerido!',
+  //     invalid_type_error: 'El número de cuenta debe ser una cadena de texto',
+  //   })
+  //   .min(1, { message: 'El número de cuenta requerido!' })
+  //   .regex(/^\d{10}$/, {
+  //     message: 'El número de cuenta debe tener exactamente 10 dígitos numéricos',
+  //   }),
 });
 
 // ----------------------------------------------------------------------
@@ -151,6 +185,9 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
     economic_activity_id: currentCollection?.economic_activity_id ?? 0,
     institution_id: currentCollection?.institution_id ?? 0,
     role_id: currentCollection?.role_id ?? 0,
+    bank_id: currentCollection?.bank_id ?? 0,
+    account_number: currentCollection?.account_number ?? '',
+    link_deposit: currentCollection?.link_deposit ?? '',
   };
 
   const { data: contributorsNames } = useContributorsNames();
@@ -169,11 +206,13 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
       'CARGOS',
       'TIPO_APORTE',
       'TIPO_PAGO',
+      'BANCOS',
     ]).then((data) => {
       setCatalogs(data);
       setLoadingCatalogs(false);
     });
   }, []); // Add dependency array to avoid warnings
+  console.log('catalogs', catalogs);
 
   const OPTIONS_CONTRIBUTOR_TYPES =
     catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'TIPO_APORTE')?.catalogs ??
@@ -189,7 +228,8 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   const OPTIONS_PAYMENT_TYPES =
     catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'TIPO_PAGO')?.catalogs ??
     [];
-  console.log('catalog', catalogs, OPTIONS_CONTRIBUTOR_TYPES);
+  const OPTIONS_BANK =
+    catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'BANCOS')?.catalogs ?? [];
 
   const defaultValues: ICollectionBase = {
     contributor_id: 0,
@@ -203,6 +243,9 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
     economic_activity_id: 0,
     institution_id: 0,
     role_id: 0,
+    bank_id: 0,
+    account_number: '',
+    link_deposit: '',
   };
 
   const methods = useForm<CollectionCreateSchemaType>({
@@ -212,20 +255,16 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
 
   const {
     reset,
-    watch,
     handleSubmit,
-    formState: { isSubmitting, errors },
+    formState: { isSubmitting },
   } = methods;
-  console.log('errors', errors);
-  const values = watch();
 
   const onSubmit = handleSubmit(async (data) => {
-    console.log('entro al submit');
     try {
       if (isEdit) {
         const payload = {
           ...data,
-          collection_id: currentCollection?.collection_id!,
+          collection_id: currentCollection?.collection_id,
         };
         await updateMutation.mutateAsync(payload as ICollectionUpdate);
       } else {
@@ -292,11 +331,6 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                     );
                   }}
                 />
-                <Field.DatePicker
-                  name="collection_date"
-                  maxDate={dayjs()}
-                  format="DD/MM/YYYY"
-                />
                 <Field.Select
                   name="payment_type_id"
                   label="Tipo de pago"
@@ -311,20 +345,48 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                     </MenuItem>
                   ))}
                 </Field.Select>
+                <Field.DatePicker
+                  name="collection_date"
+                  maxDate={dayjs()}
+                  format="DD/MM/YYYY"
+                />
+
+                <Field.Select
+                  name="bank_id"
+                  label="Banco"
+                >
+                  <Divider sx={{ borderStyle: 'dashed' }} />
+                  {OPTIONS_BANK.map((option) => (
+                    <MenuItem
+                      key={option.catalog_id}
+                      value={option.catalog_id}
+                    >
+                      {option.activity_name}
+                    </MenuItem>
+                  ))}
+                </Field.Select>
+                <Field.Text
+                  name="account_number"
+                  label="Número de cuenta"
+                />
                 <Field.Text
                   name="deposit_number"
                   label="Número de depósito"
                 />
+                <Field.Text
+                  name="link_deposit"
+                  label="Link comprobante de depósito"
+                />
                 <Field.InputMask
                   name="reference_crca"
-                  label="Referencia CCA"
+                  label="Número de CCA"
                   mask="CCA-0000"
                   lazy
                   placeholderChar="CCA-"
                 />
                 <Field.InputMask
                   name="reference_cing"
-                  label="Referencia CING"
+                  label="Número de CING"
                   mask="CING-0000"
                   lazy
                   placeholderChar="CING-"
@@ -432,7 +494,6 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
         variant="contained"
         size="large"
         disabled={isSubmitting}
-        onClick={() => console.log('errors', errors)}
       >
         {!currentCollection ? 'Guardar' : 'Actualizar'}
       </Button>
@@ -440,17 +501,28 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   );
 
   return (
-    <Form
-      methods={methods}
-      onSubmit={onSubmit}
-    >
-      <Stack
-        spacing={{ xs: 2, md: 4 }}
-        sx={{ mx: 'auto' }}
-      >
-        {renderCollection()}
-        {renderActions()}
-      </Stack>
-    </Form>
+    <>
+      {loadingCatalogs ? (
+        <Stack
+          spacing={{ xs: 2, md: 4 }}
+          sx={{ mx: 'auto' }}
+        >
+          Cargando...
+        </Stack>
+      ) : (
+        <Form
+          methods={methods}
+          onSubmit={onSubmit}
+        >
+          <Stack
+            spacing={{ xs: 2, md: 4 }}
+            sx={{ mx: 'auto' }}
+          >
+            {renderCollection()}
+            {renderActions()}
+          </Stack>
+        </Form>
+      )}
+    </>
   );
 }

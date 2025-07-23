@@ -2,8 +2,8 @@
 
 import { z as zod } from 'zod';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
+import { useForm } from 'react-hook-form';
 import { useBoolean } from 'minimal-shared/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -22,16 +22,15 @@ import { useAdmin } from 'src/hooks/use-users';
 
 import { translateSupabaseError } from 'src/utils/supabase/error-messages';
 
-import { setSession } from 'src/slices/auth';
+import { setData, setSession } from 'src/slices/auth';
 
 import { Iconify } from 'src/components/iconify';
 import { Form, Field } from 'src/components/hook-form';
 
-import { useAuthContext } from '../../hooks';
-import { getErrorMessage } from '../../utils';
-import { FormHead } from '../../components/form-head';
-import { signInWithPassword } from '../../context/supabase';
-//import { JWT_STORAGE_KEY } from 'src/auth/context/jwt/constant';
+import { useAuthContext } from 'src/auth/hooks';
+import { getErrorMessage } from 'src/auth/utils';
+import { FormHead } from 'src/auth/components/form-head';
+import { signInWithPassword } from 'src/auth/context/supabase';
 
 // ----------------------------------------------------------------------
 
@@ -81,8 +80,6 @@ export function SupabaseSignInView() {
         password: dataUser.password,
       });
 
-      console.log('auth:', data);
-
       await checkUserSession?.();
       if (error) {
         throw error;
@@ -93,9 +90,10 @@ export function SupabaseSignInView() {
         displayName: `${user.names} ${user.last_names}`,
       };
       dispatch(setSession(userWithDisplayName));
+      dispatch(setData(user));
       router.refresh();
     } catch (error) {
-      console.log(error);
+      console.error(error);
       const feedbackMessage = getErrorMessage(error);
       setErrorMessage(translateSupabaseError(feedbackMessage));
     }
@@ -163,18 +161,18 @@ export function SupabaseSignInView() {
     <>
       <FormHead
         title="Inicia sesión en tu cuenta"
-        description={
-          <>
-            {`¿No tienes cuenta? `}
-            <Link
-              component={RouterLink}
-              href={paths.auth.supabase.signUp}
-              variant="subtitle2"
-            >
-              Registrate
-            </Link>
-          </>
-        }
+        // description={
+        //   <>
+        //     {`¿No tienes cuenta? `}
+        //     <Link
+        //       component={RouterLink}
+        //       href={paths.auth.supabase.signUp}
+        //       variant="subtitle2"
+        //     >
+        //       Registrate
+        //     </Link>
+        //   </>
+        // }
         sx={{ textAlign: { xs: 'center', md: 'left' } }}
       />
 

@@ -128,13 +128,6 @@ export function WidgetAreaContributions({ title, subheader, chart, sx, ...other 
         sx={{ mb: 3 }}
       />
 
-      <ChartLegends
-        colors={chartOptions?.colors}
-        labels={currentSeries?.data.map((item) => item.name)}
-        values={currentSeries?.data.map((item) => fCurrency(item.summary))}
-        sx={{ px: 3, gap: 3 }}
-      />
-
       <Chart
         key={selectedSeries}
         type="bar"
@@ -143,10 +136,17 @@ export function WidgetAreaContributions({ title, subheader, chart, sx, ...other 
         slotProps={{ loading: { p: 2.5 } }}
         sx={{
           pl: 1,
-          py: 2.5,
+
           pr: 2.5,
           height: 320,
         }}
+      />
+
+      <ChartLegends
+        colors={chartOptions?.colors}
+        labels={currentSeries?.data.map((item) => item.name)}
+        values={currentSeries?.data.map((item) => fCurrency(item.summary))}
+        sx={{ px: 3, gap: 3, py: 2.5 }}
       />
     </Card>
   );

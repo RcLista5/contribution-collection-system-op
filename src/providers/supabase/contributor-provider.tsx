@@ -1,8 +1,8 @@
 'use client';
 
 import type {
-  IContributorItem,
   IContributorCard,
+  IContributorItem,
   IContributorDetails,
 } from 'src/types/contributor';
 
@@ -18,7 +18,7 @@ export const validateUniqueContributorDni = async (contributor_dni: string): Pro
     .maybeSingle();
 
   if (error) {
-    console.log('Error al validar el DNI:', error);
+    console.error('Error al validar el DNI:', error);
     return false;
   }
 
@@ -32,7 +32,7 @@ export const createContributor = async (
     const file = contributor.photo ?? null;
     let fotoUrl = contributor.photo.name ?? '';
     if (file) {
-      const fileName = `contributors/${Date.now()}_${file.name}`;
+      const fileName = `contributors_photo/${Date.now()}_${file.name}`;
       const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file);
       if (uploadError) throw uploadError;
       const {
@@ -40,10 +40,34 @@ export const createContributor = async (
       } = supabase.storage.from('media').getPublicUrl(fileName);
       fotoUrl = publicUrl;
     }
-    const { photo: _, ...restContributor } = contributor ?? {};
+    // const { photo: _, ...restContributor } = contributor ?? {};
+
+    const fileContributorCopyDni = contributor.contributor_copy_dni ?? null;
+    let contributorCopyDniUrl = contributor.contributor_copy_dni.name ?? '';
+    if (file) {
+      const fileNameContributorCopyDni = `contributors_dni/${Date.now()}_${fileContributorCopyDni.name}`;
+      const { error: uploadError } = await supabase.storage
+        .from('media')
+        .upload(fileNameContributorCopyDni, fileContributorCopyDni);
+      if (uploadError) throw uploadError;
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from('media').getPublicUrl(fileNameContributorCopyDni);
+      contributorCopyDniUrl = publicUrl;
+    }
+    // const { photo: _, ...restContributor } = contributor ?? {};
+    const restContributor = { ...(contributor ?? {}) };
+    if ('photo' in restContributor) {
+      delete (restContributor as { photo?: unknown }).photo;
+    }
+    if ('contributor_copy_dni' in restContributor) {
+      delete (restContributor as { contributor_copy_dni?: unknown }).contributor_copy_dni;
+    }
+
     const contributorData = {
       ...restContributor,
       photo_url: fotoUrl,
+      contributor_copy_dni_url: contributorCopyDniUrl,
     };
 
     const { data, error } = await supabase.rpc('fn_create_contributor', {
@@ -71,7 +95,7 @@ export const updateContributor = async (
       const cleanedName = originalName.includes('_')
         ? originalName.substring(originalName.indexOf('_') + 1)
         : originalName;
-      const fileName = `contributors/${Date.now()}_${cleanedName}`;
+      const fileName = `contributors_photo/${Date.now()}_${cleanedName}`;
       const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file);
       if (uploadError) throw uploadError;
       const {
@@ -79,10 +103,31 @@ export const updateContributor = async (
       } = supabase.storage.from('media').getPublicUrl(fileName);
       fotoUrl = publicUrl;
     }
-    const { photo: _, ...restContributor } = contributor ?? {};
+
+    const fileContributorCopyDni = contributor.contributor_copy_dni ?? null;
+    let contributorCopyDniUrl = contributor.contributor_copy_dni.name ?? '';
+    if (fileContributorCopyDni) {
+      const originalName = decodeURIComponent(fileContributorCopyDni.name);
+
+      const cleanedName = originalName.includes('_')
+        ? originalName.substring(originalName.indexOf('_') + 1)
+        : originalName;
+      const fileNameContributorCopyDni = `contributors_dni/${Date.now()}_${cleanedName}`;
+      const { error: uploadError } = await supabase.storage
+        .from('media')
+        .upload(fileNameContributorCopyDni, fileContributorCopyDni);
+      if (uploadError) throw uploadError;
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from('media').getPublicUrl(fileNameContributorCopyDni);
+      contributorCopyDniUrl = publicUrl;
+    }
+
+    const { ...restContributor } = contributor ?? {};
     const contributorData = {
       ...restContributor,
       photo_url: fotoUrl,
+      contributor_copy_dni_url: contributorCopyDniUrl,
     };
     const { data, error } = await supabase.rpc('fn_update_contributor', {
       p_contributor_json: contributorData,

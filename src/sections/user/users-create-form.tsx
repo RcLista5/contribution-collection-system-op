@@ -1,13 +1,11 @@
-import dayjs from 'dayjs';
-import { z as zod } from 'zod';
-import { useState, useEffect } from 'react';
+import type { z as zod } from 'zod';
+import type { ICountry } from 'src/types/countries';
 
+import dayjs from 'dayjs';
+import { useState, useEffect } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { parseISO, differenceInYears } from 'date-fns';
-import { InputAdornment, IconButton } from '@mui/material';
-import { Iconify } from 'src/components/iconify';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -17,17 +15,23 @@ import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import MenuItem from '@mui/material/MenuItem';
 import Collapse from '@mui/material/Collapse';
-import CardHeader from '@mui/material/CardHeader';
 import TextField from '@mui/material/TextField';
+import CardHeader from '@mui/material/CardHeader';
 import Typography from '@mui/material/Typography';
-import { toast } from 'src/components/snackbar';
-import { Form, Field } from 'src/components/hook-form';
+import { IconButton, InputAdornment } from '@mui/material';
+
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
-import { useRegisterAdmin, useUserTypes } from 'src/hooks/use-users';
-import { UserCreateSchema } from 'src/validations/user.validation';
+
+import { useUserTypes, useRegisterAdmin } from 'src/hooks/use-users';
+
 import { getCountries } from 'src/_mock/_countries';
-import type { ICountry } from 'src/types/countries';
+import { UserCreateSchema } from 'src/validations/user.validation';
+
+import { toast } from 'src/components/snackbar';
+import { Iconify } from 'src/components/iconify';
+import { Form, Field } from 'src/components/hook-form';
+
 export type UserCreateSchemaType = zod.infer<typeof UserCreateSchema> & { is_active: boolean };
 
 // ----------------------------------------------------------------------
@@ -242,7 +246,11 @@ export function UserCreateForm() {
                       select
                       fullWidth
                       error={!!errors.gender}
-                      helperText={errors.gender ? errors.gender.message : null}
+                      helperText={
+                        typeof errors.gender?.message === 'string'
+                          ? errors.gender.message
+                          : undefined
+                      }
                     >
                       {genderOptions.map((option) => (
                         <MenuItem
@@ -306,7 +314,7 @@ export function UserCreateForm() {
         size="large"
         disabled={isSubmitting}
       >
-        {'Crear'}
+        Crear
       </Button>
     </Box>
   );

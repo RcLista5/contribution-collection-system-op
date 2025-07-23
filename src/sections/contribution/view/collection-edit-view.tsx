@@ -17,7 +17,6 @@ type Props = {
 };
 
 export function CollectionEditView({ collection }: Props) {
-  console.log('CollectionEditView', collection);
   return (
     <DashboardContent>
       <CustomBreadcrumbs

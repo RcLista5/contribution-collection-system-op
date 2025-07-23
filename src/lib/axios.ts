@@ -4,29 +4,6 @@ import axios from 'axios';
 
 // ----------------------------------------------------------------------
 
-/*
-// Removed duplicate axiosInstance declaration to avoid redeclaration error.
-const axiosInstance = axios.create({
-  baseURL: CONFIG.serverUrl,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
-*/
-
-/**
- * Optional: Add token (if using auth)
- *
- axiosInstance.interceptors.request.use((config) => {
-  const token = localStorage.getItem('accessToken');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-*
-*/
-
 const axiosInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'https://tudominio.com/api',
   headers: {
@@ -44,7 +21,7 @@ axiosInstance.interceptors.request.use(
     }
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error instanceof Error ? error : new Error(String(error)))
 );
 
 export default axiosInstance;
@@ -65,32 +42,3 @@ export const fetcher = async <T = unknown>(
     throw error;
   }
 };
-
-// // ----------------------------------------------------------------------
-
-// export const endpoints = {
-//   chat: '/api/chat',
-//   kanban: '/api/kanban',
-//   calendar: '/api/calendar',
-//   auth: {
-//     me: '/api/auth/me',
-//     signIn: '/api/auth/sign-in',
-//     signUp: '/api/auth/sign-up',
-//   },
-//   mail: {
-//     list: '/api/mail/list',
-//     details: '/api/mail/details',
-//     labels: '/api/mail/labels',
-//   },
-//   post: {
-//     list: '/api/post/list',
-//     details: '/api/post/details',
-//     latest: '/api/post/latest',
-//     search: '/api/post/search',
-//   },
-//   product: {
-//     list: '/api/product/list',
-//     details: '/api/product/details',
-//     search: '/api/product/search',
-//   },
-// } as const;
