@@ -1,10 +1,13 @@
 import type { ButtonProps } from '@mui/material/Button';
 
 import { useCallback } from 'react';
+import { useDispatch } from 'react-redux';
 
 import Button from '@mui/material/Button';
 
 import { useRouter } from 'src/routes/hooks';
+
+import { setSession } from 'src/slices/auth';
 
 import { useAuthContext } from 'src/auth/hooks';
 import { signOut } from 'src/auth/context/supabase';
@@ -17,14 +20,14 @@ type Props = ButtonProps & {
 
 export function SignOutButton({ onClose, sx, ...other }: Props) {
   const router = useRouter();
-
+  const dispatch = useDispatch();
   const { checkUserSession } = useAuthContext();
 
   const handleLogout = useCallback(async () => {
     try {
       await signOut();
       await checkUserSession?.();
-
+      dispatch(setSession(null));
       onClose?.();
       router.refresh();
     } catch (error) {

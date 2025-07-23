@@ -14,8 +14,9 @@ export function SupabaseVerifyView() {
     <>
       <FormHead
         icon={<EmailInboxIcon />}
-        title="Please check your email!"
-        description={`We've emailed a 6-digit confirmation code. \nPlease enter the code in the box below to verify your email.`}
+        title="¡Cuenta verificada con éxito!"
+        description={`Hola, tu cuenta ha sido verificada correctamente.
+        Puedes acceder a la aplicación aquí:`}
       />
 
       <FormReturnLink

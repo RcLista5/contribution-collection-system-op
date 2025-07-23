@@ -3,6 +3,8 @@ import type { IUserType, IAdminCreate, IUpdateAdmin, IAdminDetails } from 'src/t
 import { supabase } from 'src/lib/supabase';
 import { supabaseServerClient } from 'src/lib/supabase-admin';
 
+import { sendEmailActivationUser } from './mail-provider';
+
 export const fetchUserTypes = async () => {
   const { data, error } = await supabase.rpc('fn_get_user_types');
   if (error) throw error;
@@ -28,7 +30,7 @@ export const registerFullAdmin = async (
   password: string,
   adminData: Omit<IAdminCreate, 'id'>
 ): Promise<string> => {
-  const authUser = await createAuthUser(email, password);
+  const authUser = await createAuthUser(email, password, adminData.names);
   const newId = authUser.id;
 
   await createAdmin(adminData, newId);
@@ -50,14 +52,15 @@ export const deleteAdmin = async (id: string): Promise<boolean> => {
   return data;
 };
 
-const createAuthUser = async (email: string, password: string) => {
+const createAuthUser = async (email: string, password: string, names: string) => {
   const { data, error } = await supabaseServerClient.auth.admin.createUser({
     email,
     password,
-    email_confirm: true,
+    email_confirm: false,
   });
 
   if (error) throw error;
+  await sendEmailActivationUser(email, password, names);
   return data.user;
 };
 

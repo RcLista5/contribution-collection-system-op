@@ -47,6 +47,19 @@ export const getContributionsSummary = async (): Promise<ISummary> => {
   }
 };
 
+export const getContributionsAsambleaSummary = async (): Promise<ISummary> => {
+  try {
+    const { data, error } = await supabase.rpc('fn_get_dashboard_contributions_asamblea_summary');
+    if (error) {
+      throw error;
+    }
+    return data || null;
+  } catch (error) {
+    console.error('Error fetching contributionsAsambleaSummary:', error);
+    throw error;
+  }
+};
+
 export const getTypeContributionsSummary = async (): Promise<ITypeContributorSummary[]> => {
   try {
     const { data, error } = await supabase.rpc('fn_get_dashboard_type_contributors_amount_summary');

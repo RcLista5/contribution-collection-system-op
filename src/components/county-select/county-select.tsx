@@ -149,13 +149,6 @@ export function CountySelect({
         input: {
           ...params.InputProps,
           ...slotProps?.textField?.slotProps?.input,
-          // ...(hasAdornment && {
-          //   startAdornment: (
-          //     <InputAdornment position="start">
-          //       <FlagIcon code={county.code} sx={{ width: 22, height: 22, borderRadius: '50%' }} />
-          //     </InputAdornment>
-          //   ),
-          // }),
         },
       };
 

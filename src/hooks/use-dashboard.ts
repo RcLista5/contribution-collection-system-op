@@ -9,6 +9,7 @@ import {
   getContributorsSummary,
   getContributionsSummary,
   getTypeContributionsSummary,
+  getContributionsAsambleaSummary,
   getContributionPerProvinceSummary,
   getContributionPerTypeProvinceSummary,
 } from 'src/providers/supabase/dashboard-provider';
@@ -41,7 +42,6 @@ export function useUsersSummary() {
       usersError: error,
       usersValidating: isValidating,
       usersEmpty: !isLoading && !isValidating && !data,
-      // usersRefresh: mutate,
     }),
     [data, error, isLoading, isValidating]
   );
@@ -61,7 +61,25 @@ export function useContributorsSummary() {
       contributorsError: error,
       contributorsValidating: isValidating,
       contributorsEmpty: !isLoading && !isValidating && !data,
-      // contributorsRefresh: mutate,
+    }),
+    [data, error, isLoading, isValidating]
+  );
+
+  return memoizedValue;
+}
+
+export function useContributionsAsambleaSummary() {
+  const keySWR = 'contributions_asamblea_summary';
+  const { data, error, isLoading, isValidating } = useSWR(keySWR, getContributionsAsambleaSummary, {
+    ...swrOptions,
+  });
+  const memoizedValue = useMemo(
+    () => ({
+      contributionsAsamblea: data || defaultDataUsersSummary,
+      contributionsAsambleaLoading: isLoading,
+      contributionsAsambleaError: error,
+      contributionsAsambleaValidating: isValidating,
+      contributionsAsambleaEmpty: !isLoading && !isValidating && !data,
     }),
     [data, error, isLoading, isValidating]
   );
@@ -82,7 +100,6 @@ export function useContributionsSummary() {
       contributionsError: error,
       contributionsValidating: isValidating,
       contributionsEmpty: !isLoading && !isValidating && !data,
-      // contributionsRefresh: mutate,
     }),
     [data, error, isLoading, isValidating]
   );
@@ -99,10 +116,7 @@ const defaultTypeContributionsSummary = [
 
 export function useTypeContributionsSummary() {
   const keySWR = 'type_contributors_summary';
-  const { data, error, isLoading, isValidating } = useSWR(keySWR, getTypeContributionsSummary, {
-    // refreshInterval: 30000,
-    // revalidateOnFocus: true,
-  });
+  const { data, error, isLoading, isValidating } = useSWR(keySWR, getTypeContributionsSummary, {});
   const memoizedValue = useMemo(
     () => ({
       typeContributions: data || defaultTypeContributionsSummary,
@@ -110,7 +124,6 @@ export function useTypeContributionsSummary() {
       typeContributionsError: error,
       typeContributionsValidating: isValidating,
       typeContributionsEmpty: !isLoading && !isValidating && !data,
-      // contributionsRefresh: mutate,
     }),
     [data, error, isLoading, isValidating]
   );
@@ -139,10 +152,7 @@ export function useContributionPerProvinceSummary() {
   const { data, error, isLoading, isValidating } = useSWR(
     keySWR,
     getContributionPerProvinceSummary,
-    {
-      // refreshInterval: 30000,
-      // revalidateOnFocus: true,
-    }
+    {}
   );
 
   const memoizedValue = useMemo(
@@ -152,7 +162,6 @@ export function useContributionPerProvinceSummary() {
       contributionPerProvinceError: error,
       contributionPerProvinceValidating: isValidating,
       contributionPerProvinceEmpty: !isLoading && !isValidating && !data,
-      // contributionsRefresh: mutate,
     }),
     [data, error, isLoading, isValidating]
   );
@@ -165,10 +174,7 @@ export function useContributionPerTypeProvinceSummary() {
   const { data, error, isLoading, isValidating } = useSWR(
     keySWR,
     getContributionPerTypeProvinceSummary,
-    {
-      // refreshInterval: 30000,
-      // revalidateOnFocus: true,
-    }
+    {}
   );
 
   const memoizedValue = useMemo(
@@ -178,7 +184,6 @@ export function useContributionPerTypeProvinceSummary() {
       contributionPerTypeProvinceError: error,
       contributionPerTypeProvinceValidating: isValidating,
       contributionPerTypeProvinceEmpty: !isLoading && !isValidating && !data,
-      // contributionsRefresh: mutate,
     }),
     [data, error, isLoading, isValidating]
   );

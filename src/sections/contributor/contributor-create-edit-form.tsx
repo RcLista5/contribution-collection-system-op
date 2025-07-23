@@ -4,11 +4,11 @@ import type { IContributorItem } from 'src/types/contributor';
 
 import dayjs from 'dayjs';
 import { z as zod } from 'zod';
-import { useForm } from 'react-hook-form';
-import { useState, useEffect } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { parseISO, differenceInYears } from 'date-fns';
+import { useState, useEffect, useCallback } from 'react';
 import { isValidPhoneNumber, isPossiblePhoneNumber } from 'react-phone-number-input/input';
 
 import Box from '@mui/material/Box';
@@ -38,6 +38,7 @@ import { getCountries } from 'src/_mock/_countries';
 import { isValidEcuadorianID } from 'src/validations/utils';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
+import { Upload } from 'src/components/upload';
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
@@ -109,7 +110,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         }
       ),
       affiliation_date: schemaHelper.date({
-        message: { required: 'Fecha de afiliación requerida!' },
+        message: { required: 'Fecha de registro requerida!' },
       }),
       birth_date: zod
         .string()
@@ -153,6 +154,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
       user_id: zod.string().min(1, { message: 'Usuario requerido!' }),
       created_at: zod.string().optional(),
       updated_at: zod.string().optional(),
+      contributor_copy_dni: schemaHelper.file({ message: 'Copia de cédula requerida!' }),
     })
     .superRefine((values, ctx) => {
       const selectedCountryResidence = countries.find(
@@ -218,6 +220,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     mobile_number: '',
     email: '',
     user_id: user?.id || '',
+    contributor_copy_dni: '',
     created_at: '',
     updated_at: '',
   };
@@ -232,10 +235,18 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     reset,
     watch,
     handleSubmit,
+    control,
     formState: { isSubmitting, errors },
   } = methods;
 
   const values = watch();
+  const handleDropSingleFile = useCallback(
+    (acceptedFiles: File[], onChange: (value: File) => void) => {
+      const uploadedFile = acceptedFiles[0];
+      onChange(uploadedFile);
+    },
+    []
+  );
   useEffect(() => {
     if (Object.keys(errors).length > 0) {
       const firstError =
@@ -256,6 +267,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         errors.phone_number?.message ||
         errors.mobile_number?.message ||
         errors.email?.message ||
+        errors.contributor_copy_dni?.message ||
         errors.user_id?.message;
 
       if (firstError) {
@@ -273,6 +285,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const dni = watch('contributor_dni');
   const shouldFetch = dni?.length === 10;
   const { data: isUnique } = useValidateUniqueContributorDni(shouldFetch ? dni : '');
+
   const onSubmit = handleSubmit(async (data) => {
     const { contributor_id, ...restData } = data;
     const updatedData = contributor_id != null ? { ...restData, contributor_id } : { ...restData };
@@ -280,16 +293,13 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     try {
       if (contributor_id) {
         if (currentContributor && currentContributor.contributor_dni !== contributor_dni) {
-          // const isUnique = useValidateUniqueContributorDni(contributor_dni);
           if (!isUnique) {
             toast.error('Ya existe un aportante con este DNI.');
             return;
           }
         }
-        // updatedData.updated_at = new Date().toISOString();
         await updateMutation.mutateAsync(updatedData as IContributorItem);
       } else {
-        // const isUnique = await validateUniqueContributorDni(contributor_dni);
         if (!isUnique) {
           toast.error('Ya existe un aportante con este DNI.');
           return;
@@ -334,7 +344,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
                 <Box sx={{ mb: 3 }}>
                   <Field.UploadAvatar
                     name="photo"
-                    maxSize={3145728}
+                    maxSize={1 * 1024 * 1024}
                     helperText={
                       <Typography
                         variant="caption"
@@ -347,7 +357,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
                         }}
                       >
                         Permitido *.jpeg, *.jpg, *.png, *.gif
-                        <br /> Tamaño máximo de {fData(3145728)}
+                        <br /> Tamaño máximo de {fData(1 * 1024 * 1024)}
                       </Typography>
                     }
                   />
@@ -409,7 +419,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const renderAffiliation = () => (
     <Card>
       <CardHeader
-        title="Datos afiliación"
+        title="Datos adherencia"
         action={renderCollapseButton(openAffiliation.value, openAffiliation.onToggle)}
         sx={{ mb: 3 }}
       />
@@ -445,7 +455,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
                   ))}
                 </Field.Select>
                 <Field.DatePicker
-                  label="Fecha de afiliación"
+                  label="Fecha de registro"
                   name="affiliation_date"
                   maxDate={dayjs()}
                   format="DD/MM/YYYY"
@@ -605,7 +615,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
 
                 <Field.InputMask
                   name="phone_number"
-                  label="Número de teléfono"
+                  label="Número de teléfono (opcional)"
                   mask="(00) 000-0000"
                   lazy
                   placeholderChar=" "
@@ -663,6 +673,58 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         {renderBirth()}
         {renderResidence()}
         {renderContact()}
+        <Grid size={{ xs: 12, md: 12 }}>
+          <Box
+            sx={{
+              rowGap: 2,
+              columnGap: 2,
+              display: 'grid',
+              gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+            }}
+          >
+            <Stack
+              border={1}
+              borderColor="#E5E7EB"
+              borderRadius={1}
+            >
+              <Typography
+                color="#637381"
+                variant="subtitle2"
+                padding={2}
+              >
+                Copia de cédula
+              </Typography>
+
+              <Controller
+                name="contributor_copy_dni"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Upload
+                    value={field.value}
+                    onDrop={(acceptedFiles) => handleDropSingleFile(acceptedFiles, field.onChange)}
+                    onDelete={() => {
+                      field.onChange(null);
+                    }}
+                    maxSize={1 * 1024 * 1024}
+                    error={!!fieldState.error}
+                    helperText={fieldState.error?.message}
+                    validator={(uploadedFile) => {
+                      const allowedTypes = ['application/pdf'];
+                      if (!allowedTypes.includes(uploadedFile.type)) {
+                        return {
+                          code: 'file-invalid-type',
+                          message: 'Tipo de archivo no permitido. Solo PDF.',
+                        };
+                      }
+                      return null;
+                    }}
+                  />
+                )}
+              />
+            </Stack>
+          </Box>
+        </Grid>
+
         {renderActions()}
       </Stack>
     </Form>

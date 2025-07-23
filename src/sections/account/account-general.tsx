@@ -221,13 +221,13 @@ export function AccountGeneral({ user }: AccountGeneralProps) {
                 sx={{ mt: 5 }}
               />
 
-              <Button
+              {/* <Button
                 variant="soft"
                 color="error"
                 sx={{ mt: 3 }}
               >
                 Eliminar usuario
-              </Button>
+              </Button> */}
             </Card>
           </Grid>
 
@@ -332,7 +332,7 @@ export function AccountGeneral({ user }: AccountGeneralProps) {
                   variant="contained"
                   loading={isSubmitting}
                 >
-                  Guardar cambios
+                  Actualizar
                 </Button>
               </Stack>
             </Card>

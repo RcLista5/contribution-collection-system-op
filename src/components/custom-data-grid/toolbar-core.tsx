@@ -18,7 +18,6 @@ import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import {
   ExportCsv,
-  ExportPrint,
   QuickFilter,
   QuickFilterClear,
   useGridApiContext,
@@ -113,7 +112,11 @@ export function CustomToolbarFilterButton({
           label={String(label)}
           showLabel={showLabel}
           icon={
-            <Badge variant="dot" color="error" badgeContent={state.filterCount}>
+            <Badge
+              variant="dot"
+              color="error"
+              badgeContent={state.filterCount}
+            >
               <FilterIcon />
             </Badge>
           }
@@ -161,11 +164,14 @@ export function CustomToolbarExportButton({
           },
         }}
       >
-        <ExportPrint render={<MenuItem />} onClick={onClose}>
+        {/* <ExportPrint render={<MenuItem />} onClick={onClose}>
           {printLabel}
-        </ExportPrint>
+        </ExportPrint> */}
 
-        <ExportCsv render={<MenuItem />} onClick={onClose}>
+        <ExportCsv
+          render={<MenuItem />}
+          onClick={onClose}
+        >
           {csvLabel}
         </ExportCsv>
       </Menu>
@@ -216,8 +222,15 @@ export function CustomToolbarQuickFilter({
                     ),
                     endAdornment: state.value ? (
                       <InputAdornment position="end">
-                        <QuickFilterClear edge="end" size="small" aria-label="Clear search">
-                          <Iconify icon="mingcute:close-line" width={16} />
+                        <QuickFilterClear
+                          edge="end"
+                          size="small"
+                          aria-label="Clear search"
+                        >
+                          <Iconify
+                            icon="mingcute:close-line"
+                            width={16}
+                          />
                         </QuickFilterClear>
                       </InputAdornment>
                     ) : null,

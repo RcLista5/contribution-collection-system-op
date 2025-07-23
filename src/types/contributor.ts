@@ -5,18 +5,18 @@ export type ContributorsData = {
 };
 
 export type IContributorFilters = {
-  rating: string;
-  gender: string[];
-  category: string;
-  colors: string[];
-  priceRange: number[];
+  contributor_number: string;
+  // gender: string[];
+  contributor_dni: string;
+  // colors: string[];
+  // priceRange: number[];
 };
 
 export type IContributorTableFilters = {
-  first_name: string[];
-  last_name: string[];
+  contributor_type_description: string[];
+  residence_province: string[];
+  // contributor_number: string[];
 };
-
 export interface IContributorItem {
   contributor_id: number;
   contributor_number: string;
@@ -39,6 +39,8 @@ export interface IContributorItem {
   phone_number: string;
   mobile_number: string;
   email: string;
+  contributor_copy_dni: File;
+  // contributor_copy_dni_url: string;
   user_id: string;
   created_at: string;
   updated_at: string;
@@ -49,7 +51,9 @@ export interface IEditContributorItem extends IContributorItem {
 
 export interface IContributorDetails extends IEditContributorItem, IContributorItem {
   contributor_type_description: string;
+  residence_province: string;
   photo_url: string;
+  contributor_copy_dni_url: string;
 }
 
 export interface IContributorStore {
@@ -69,7 +73,7 @@ export interface IContributorCard {
   photo_url: string;
   affiliation_year: number;
   name_op: string;
-  president_signature_url: string;
+  contributor_copy_dni_url: string;
   president_name: string;
   president_position: string;
   mobile_number: string;
