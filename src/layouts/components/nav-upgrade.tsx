@@ -28,13 +28,17 @@ export function NavUpgrade({ sx, ...other }: BoxProps) {
     >
       <Box sx={{ display: 'flex', alignItems: 'center', flexDirection: 'column', py: 2 }}>
         <Box sx={{ position: 'relative' }}>
-          <Avatar src={user?.avatar} alt={user?.id} sx={{ width: 48, height: 48 }}>
+          <Avatar
+            src={user?.avatar}
+            alt={user?.id}
+            sx={{ width: 48, height: 48 }}
+          >
             {(user?.names?.charAt(0)?.toUpperCase() ?? '') +
               (user?.last_names?.charAt(0)?.toUpperCase() ?? '')}
           </Avatar>
         </Box>
 
-        <Box sx={{ mb: 2, mt: 1.5, width: 1 }}>
+        <Box sx={{ mb: 1.5, mt: 1, width: 1 }}>
           <Typography
             variant="subtitle2"
             noWrap

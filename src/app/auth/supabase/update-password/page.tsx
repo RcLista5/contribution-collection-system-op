@@ -6,7 +6,7 @@ import { SupabaseUpdatePasswordView } from 'src/auth/view/supabase';
 
 // ----------------------------------------------------------------------
 
-export const metadata: Metadata = { title: `Update password | Supabase - ${CONFIG.appName}` };
+export const metadata: Metadata = { title: `Actualizar contraseña - ${CONFIG.appName}` };
 
 export default function Page() {
   return <SupabaseUpdatePasswordView />;
