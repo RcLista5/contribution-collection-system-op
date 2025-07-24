@@ -3,8 +3,21 @@ import { parseISO, differenceInYears } from 'date-fns';
 
 import { schemaHelper } from 'src/components/hook-form';
 
+import { isValidEcuadorianID } from './utils';
+
 const BaseUserSchema = zod.object({
-  dni: zod.string().min(1, 'Cédula inválida'),
+  dni: zod
+    .string({
+      required_error: 'Cédula del usuario requerido!',
+      invalid_type_error: ' Cédula del usuario debe ser una cadena de texto',
+    })
+    .min(1, { message: 'Cédula del usuario requerido!' })
+    .regex(/^\d{10}$/, {
+      message: 'El Cédula del usuario debe tener exactamente 10 dígitos numéricos',
+    })
+    .refine(isValidEcuadorianID, {
+      message: 'Cédula inválida',
+    }),
   names: zod.string().min(1, 'Nombres requeridos'),
   last_names: zod.string().min(1, 'Apellidos requeridos'),
   phone_number: zod.string().optional(),

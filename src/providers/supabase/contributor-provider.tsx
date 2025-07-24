@@ -73,8 +73,7 @@ export const createContributor = async (
     const { data, error } = await supabase.rpc('fn_create_contributor', {
       p_contributor_json: contributorData,
     });
-    // .select('*')
-    // .single();
+
     if (error) throw error;
     return data as IContributorItem;
   } catch (error) {

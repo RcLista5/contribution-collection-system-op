@@ -61,14 +61,38 @@ export function DashboardLayout({
 
   const { value: open, onFalse: onClose, onTrue: onOpen } = useBoolean();
 
-  const navData = slotProps?.nav?.data ?? dashboardNavData;
-
+  // const navData = slotProps?.nav?.data ?? dashboardNavData;
+  const rawNavData = slotProps?.nav?.data ?? dashboardNavData;
   const isNavMini = settings.state.navLayout === 'mini';
   const isNavHorizontal = settings.state.navLayout === 'horizontal';
   const isNavVertical = isNavMini || settings.state.navLayout === 'vertical';
+  const userRoles = Array.isArray(user?.role) ? user.role : [user?.role ?? ''];
+  const canDisplayHeaderByRole = (
+    allowedRoles: NavItemProps['allowedRoles'],
+    roles: string[]
+  ): boolean => {
+    if (!allowedRoles) return true;
+
+    const allowed = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
+
+    return roles.some((role) => allowed.includes(role));
+  };
+  const navData = rawNavData.flatMap((section) => {
+    const visibleItems = section.items.filter((item) =>
+      canDisplayHeaderByRole(item.allowedRoles, user?.role ?? [])
+    );
+    if (visibleItems.length === 0) return []; // ← aquí devolvemos array vacío en lugar de null
+
+    return [
+      {
+        ...section,
+        items: visibleItems,
+      },
+    ];
+  });
 
   const canDisplayItemByRole = (allowedRoles: NavItemProps['allowedRoles']): boolean =>
-    !allowedRoles?.includes(user?.role);
+    !allowedRoles?.includes(userRoles);
 
   const renderHeader = () => {
     const headerSlotProps: HeaderSectionProps['slotProps'] = {

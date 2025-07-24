@@ -3,6 +3,7 @@
 import { z as zod } from 'zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useDispatch } from 'react-redux';
 import { useBoolean } from 'minimal-shared/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -15,10 +16,15 @@ import InputAdornment from '@mui/material/InputAdornment';
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
+import { useAdmin } from 'src/hooks/use-users';
+
 import { NewPasswordIcon } from 'src/assets/icons';
+import { setData, setSession } from 'src/slices/auth';
 
 import { Iconify } from 'src/components/iconify';
 import { Form, Field } from 'src/components/hook-form';
+
+import { useAuthContext } from 'src/auth/hooks';
 
 import { getErrorMessage } from '../../utils';
 import { FormHead } from '../../components/form-head';
@@ -44,8 +50,10 @@ export const UpdatePasswordSchema = zod
 // ----------------------------------------------------------------------
 
 export function SupabaseUpdatePasswordView() {
+  const { checkUserSession } = useAuthContext();
+  const dispatch = useDispatch();
   const router = useRouter();
-
+  const adminMutation = useAdmin();
   const showPassword = useBoolean();
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -65,10 +73,22 @@ export function SupabaseUpdatePasswordView() {
     formState: { isSubmitting },
   } = methods;
 
-  const onSubmit = handleSubmit(async (data) => {
+  const onSubmit = handleSubmit(async (dataUser) => {
     try {
-      await updatePassword({ password: data.password });
-
+      const { data, error } = await updatePassword({ password: dataUser.password });
+      const user = await adminMutation.mutateAsync(data.user!.id);
+      const userWithDisplayName = {
+        ...data.user,
+        displayName: `${user.names} ${user.last_names}`,
+        role: [user.user_type_name],
+      };
+      await checkUserSession?.();
+      if (error) {
+        throw error;
+      }
+      console.log('userWithDisplayName1:', userWithDisplayName);
+      dispatch(setSession(userWithDisplayName));
+      dispatch(setData(user));
       router.push(paths.dashboard.root);
     } catch (error) {
       console.error(error);

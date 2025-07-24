@@ -182,7 +182,7 @@ export function ContributorListView() {
               variant="contained"
               startIcon={<Iconify icon="mingcute:add-line" />}
             >
-              Crear
+              Nuevo
             </Button>
           }
           sx={{ mb: { xs: 3, md: 5 } }}
