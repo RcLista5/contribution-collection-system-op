@@ -114,10 +114,7 @@ export const resetPassword = async ({
 }: ResetPasswordParams): Promise<{ data: {}; error: null } | { data: null; error: AuthError }> => {
   const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${window.location.origin}${paths.auth.supabase.updatePassword}`,
-    // redirectTo: 'http://localhost:8083/update-password',
   });
-  console.log('data ${window.location.origin}', window.location.origin);
-  console.log('data resetPasswordForEmail', data, 'a', error);
   if (error) {
     console.error(error);
     throw error;
@@ -131,7 +128,6 @@ export const resetPassword = async ({
  *************************************** */
 export const updatePassword = async ({ password }: UpdatePasswordParams): Promise<UserResponse> => {
   const { data, error } = await supabase.auth.updateUser({ password });
-
   if (error) {
     console.error(error);
     throw error;
