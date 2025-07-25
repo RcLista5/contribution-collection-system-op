@@ -166,12 +166,29 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
                 }}
               >
                 <Item
+                  label="Numero de aporte"
+                  value={collection?.contribution_number ?? 'No especificado'}
+                />
+                <Item
                   label="Fecha del aporte"
                   value={collection?.collection_date}
                 />
+              </Box>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
                 <Item
-                  label="Tipo de pago"
-                  value={collection?.payment_type ?? 'No especificado'}
+                  label="Banco"
+                  value={collection?.bank ?? 'No especificado'}
+                />
+                <Item
+                  label="Numero de cuenta"
+                  value={collection?.account_number ?? 'No especificado'}
                 />
               </Box>
               <Box
@@ -187,8 +204,8 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
                   value={collection?.deposit_number ?? 'No especificado'}
                 />
                 <Item
-                  label="Número de CCA"
-                  value={collection?.reference_crca ?? 'No especificado'}
+                  label="Link de depósito"
+                  value={collection?.link_deposit ?? 'No especificado'}
                 />
               </Box>
               <Box
@@ -201,7 +218,24 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
               >
                 <Item
                   label="Número de ingreso"
-                  value={collection?.reference_cing ?? 'No especificado'}
+                  value={collection?.reference_crca ?? 'No especificado'}
+                />
+                <Item
+                  label="Número de CRCA"
+                  value={collection?.reference_crca ?? 'No especificado'}
+                />
+              </Box>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="Tipo de pago"
+                  value={collection?.payment_type ?? 'No especificado'}
                 />
                 <Item
                   label="Valor del aporte"

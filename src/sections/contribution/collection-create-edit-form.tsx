@@ -184,7 +184,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
     deposit_number: currentCollection?.deposit_number ?? '',
     reference_crca: currentCollection?.reference_crca ?? '',
     reference_cing: currentCollection?.reference_cing ?? '',
-    contribution_amount: currentCollection?.contribution_amount,
+    contribution_amount: currentCollection?.contribution_amount ?? 0,
     contribution_type_id: currentCollection?.contribution_type_id ?? 0,
     economic_activity_id: currentCollection?.economic_activity_id ?? 0,
     institution_id: currentCollection?.institution_id ?? 0,

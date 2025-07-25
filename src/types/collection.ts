@@ -66,7 +66,7 @@ export interface ICollectionDetails {
   contribution_number: number;
   bank: string;
   link_deposit: string;
-
+  contribution_amount: number;
   contributor_id: number;
   contributor_dni: string;
   contributor_name: string;

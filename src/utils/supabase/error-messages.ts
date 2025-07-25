@@ -13,7 +13,6 @@ export const errorMessages: Record<string, string> = {
   'Missing email or username': 'Falta el correo electrónico o el nombre de usuario.',
   'JWT expired': 'La sesión ha expirado.',
   'Invalid token': 'Token inválido.',
-  // Puedes agregar más errores según los vayas encontrando...
 };
 
 export function translateSupabaseError(errorMessage: string): string {

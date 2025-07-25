@@ -52,7 +52,11 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
         primaryBorder: { size: 120, sx: { color: 'primary.main' } },
       }}
     >
-      <Avatar src={user?.avatar} alt={user?.id} sx={{ width: 1, height: 1 }}>
+      <Avatar
+        src={user?.avatar}
+        alt={user?.id}
+        sx={{ width: 1, height: 1 }}
+      >
         {(user?.names?.charAt(0)?.toUpperCase() ?? '') +
           (user?.last_names?.charAt(0)?.toUpperCase() ?? '')}
       </Avatar>
@@ -97,12 +101,18 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
             >
               {option.icon}
 
-              <Box component="span" sx={{ ml: 2 }}>
+              <Box
+                component="span"
+                sx={{ ml: 2 }}
+              >
                 {option.label === 'Inicio' ? rootLabel : option.label}
               </Box>
 
               {option.info && (
-                <Label color="error" sx={{ ml: 1 }}>
+                <Label
+                  color="error"
+                  sx={{ ml: 1 }}
+                >
                   {option.info}
                 </Label>
               )}
@@ -155,53 +165,29 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
           >
             {renderAvatar()}
 
-            <Typography variant="subtitle1" noWrap sx={{ mt: 2 }}>
+            <Typography
+              variant="subtitle1"
+              noWrap
+              sx={{ mt: 2 }}
+            >
               {user?.names} {user?.last_names}
             </Typography>
-            <Typography variant="subtitle2" sx={{ color: 'text.secondary', mt: 0.5 }} noWrap>
+            <Typography
+              variant="subtitle2"
+              sx={{ color: 'text.secondary', mt: 0.5 }}
+              noWrap
+            >
               {user?.user_type_name}
             </Typography>
 
-            <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }} noWrap>
+            <Typography
+              variant="body2"
+              sx={{ color: 'text.secondary', mt: 0.5 }}
+              noWrap
+            >
               {user?.email}
             </Typography>
           </Box>
-
-          {/* <Box
-            sx={{
-              p: 3,
-              gap: 1,
-              flexWrap: 'wrap',
-              display: 'flex',
-              justifyContent: 'center',
-            }}
-          >
-             {Array.from({ length: 3 }, (_, index) => (
-              <Tooltip
-                key={_mock.fullName(index + 1)}
-                title={`Switch to: ${_mock.fullName(index + 1)}`}
-              >
-                <Avatar
-                  alt={_mock.fullName(index + 1)}
-                  src={_mock.image.avatar(index + 1)}
-                  onClick={() => {}}
-                />
-              </Tooltip>
-            ))}
-
-             <Tooltip title="Add account">
-              <IconButton
-                sx={[
-                  (theme) => ({
-                    bgcolor: varAlpha(theme.vars.palette.grey['500Channel'], 0.08),
-                    border: `dashed 1px ${varAlpha(theme.vars.palette.grey['500Channel'], 0.32)}`,
-                  }),
-                ]}
-              >
-                <Iconify icon="mingcute:add-line" />
-              </IconButton>
-            </Tooltip>
-          </Box> */}
 
           {renderList()}
         </Scrollbar>

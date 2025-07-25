@@ -3,8 +3,10 @@
 import type { Breakpoint } from '@mui/material/styles';
 import type { NavItemProps, NavSectionProps } from 'src/components/nav-section';
 import type { MainSectionProps, LayoutSectionProps, HeaderSectionProps } from '../core';
+import type { RootState } from 'src/store';
 
 import { merge } from 'es-toolkit';
+import { useSelector } from 'react-redux';
 import { useBoolean } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
@@ -21,7 +23,7 @@ import { NavMobile } from './nav-mobile';
 import { VerticalDivider } from './content';
 import { NavVertical } from './nav-vertical';
 import { NavHorizontal } from './nav-horizontal';
-import { _account } from '../nav-config-account';
+import { _SUPERADMIN, _ADMIN } from '../nav-config-account';
 import { MenuButton } from '../components/menu-button';
 import { AccountDrawer } from '../components/account-drawer';
 import { SettingsButton } from '../components/settings-button';
@@ -61,12 +63,13 @@ export function DashboardLayout({
 
   const { value: open, onFalse: onClose, onTrue: onOpen } = useBoolean();
 
-  // const navData = slotProps?.nav?.data ?? dashboardNavData;
   const rawNavData = slotProps?.nav?.data ?? dashboardNavData;
   const isNavMini = settings.state.navLayout === 'mini';
   const isNavHorizontal = settings.state.navLayout === 'horizontal';
   const isNavVertical = isNavMini || settings.state.navLayout === 'vertical';
+  const userData = useSelector((state: RootState) => state.auth.userData);
   const userRoles = Array.isArray(user?.role) ? user.role : [user?.role ?? ''];
+  const _account = userData?.user_type_name === 'Super Administrador' ? _SUPERADMIN : _ADMIN;
   const canDisplayHeaderByRole = (
     allowedRoles: NavItemProps['allowedRoles'],
     roles: string[]
@@ -75,13 +78,13 @@ export function DashboardLayout({
 
     const allowed = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
 
-    return roles.some((role) => allowed.includes(role));
+    return roles?.some((role) => allowed.includes(role));
   };
   const navData = rawNavData.flatMap((section) => {
     const visibleItems = section.items.filter((item) =>
       canDisplayHeaderByRole(item.allowedRoles, user?.role ?? [])
     );
-    if (visibleItems.length === 0) return []; // ← aquí devolvemos array vacío en lugar de null
+    if (visibleItems.length === 0) return [];
 
     return [
       {
@@ -155,36 +158,10 @@ export function DashboardLayout({
           {isNavHorizontal && (
             <VerticalDivider sx={{ [theme.breakpoints.up(layoutQuery)]: { display: 'flex' } }} />
           )}
-
-          {/** @slot Workspace popover */}
-          {/* <WorkspacesPopover
-            data={_workspaces}
-            sx={{ ...(isNavHorizontal && { color: 'var(--layout-nav-text-primary-color)' }) }}
-          /> */}
         </>
       ),
       rightArea: (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0, sm: 0.75 } }}>
-          {/** @slot Searchbar */}
-          {/* <Searchbar data={navData} /> */}
-
-          {/** @slot Language popover */}
-          {/* <LanguagePopover
-            data={[
-              { value: 'en', label: 'English', countryCode: 'GB' },
-              { value: 'fr', label: 'French', countryCode: 'FR' },
-              { value: 'vi', label: 'Vietnamese', countryCode: 'VN' },
-              { value: 'cn', label: 'Chinese', countryCode: 'CN' },
-              { value: 'ar', label: 'Arabic', countryCode: 'SA' },
-            ]}
-          /> */}
-
-          {/** @slot Notifications popover */}
-          {/* <NotificationsDrawer data={_notifications} /> */}
-
-          {/** @slot Contacts popover */}
-          {/* <ContactsPopover data={_contacts} /> */}
-
           {/** @slot Settings button */}
           <SettingsButton />
 
