@@ -11,6 +11,7 @@ import { ReduxProvider } from 'src/redux/redux-provider';
 import { I18nProvider, LocalizationProvider } from 'src/locales';
 import { themeConfig, ThemeProvider, primary as primaryColor } from 'src/theme';
 
+import ProtectedRoute from 'src/components/protected-route';
 import { Snackbar } from 'src/components/snackbar';
 import { ProgressBar } from 'src/components/progress-bar';
 import { detectSettings } from 'src/components/settings/server';
@@ -19,7 +20,7 @@ import { ClientProviders } from 'src/components/client-providers';
 import { SettingsDrawer, defaultSettings, SettingsProvider } from 'src/components/settings';
 
 import { AuthProvider } from 'src/auth/context/supabase';
-
+import { P } from 'framer-motion/dist/types.d-Bq-Qm38R';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -68,7 +69,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
       lang="en"
       suppressHydrationWarning
     >
-       <body>
+      <body>
         <InitColorSchemeScript
           modeStorageKey={themeConfig.modeStorageKey}
           attribute={themeConfig.cssVariables.colorSchemeSelector}
@@ -92,9 +93,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
                         <Snackbar />
                         <ProgressBar />
                         <SettingsDrawer defaultSettings={defaultSettings} />
-                          <ClientProviders>
-                            {children}
-                          </ClientProviders>
+                        <ClientProviders>{children}</ClientProviders>
                       </MotionLazy>
                     </ThemeProvider>
                   </AppRouterCacheProvider>
