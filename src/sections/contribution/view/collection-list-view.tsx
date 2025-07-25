@@ -13,23 +13,23 @@ import { useMemo, useState, useEffect, useCallback } from 'react';
 
 import Card from '@mui/material/Card';
 import Button from '@mui/material/Button';
-import { Link, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { esES } from '@mui/x-data-grid/locales';
+import { Link, Typography } from '@mui/material';
 import { DataGrid, gridClasses } from '@mui/x-data-grid';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
 import { useCollections, useDeleteCollection } from 'src/hooks/use-collections';
-import { getContributorById } from 'src/providers/supabase/contributor-provider';
 
 import { fCurrency } from 'src/utils/format-number';
 
 import { DashboardContent } from 'src/layouts/dashboard';
-import { setSelectedCollection } from 'src/slices/collection';
 import { setContributorData } from 'src/slices/contributor';
+import { setSelectedCollection } from 'src/slices/collection';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
+import { getContributorById } from 'src/providers/supabase/contributor-provider';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
