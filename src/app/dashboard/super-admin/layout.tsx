@@ -1,6 +1,7 @@
 'use client';
 
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
+
 import ProtectedRoute from 'src/components/protected-route';
 
 export default function SuperAdminLayout({ children }: { children: ReactNode }) {

@@ -1,14 +1,12 @@
 'use client';
 
-import { useSelector } from 'react-redux';
-import { RootState } from 'src/store';
-import { useRouter } from 'src/routes/hooks';
-import { ReactNode, useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
+import type { RootState } from 'src/store';
 
-type ProtectedLayoutProps = {
-  children: ReactNode;
-  allowedRoles: string[];
-};
+import { useEffect } from 'react';
+import { useSelector } from 'react-redux';
+
+import { useRouter } from 'src/routes/hooks';
 
 export default function ProtectedRoute({
   children,

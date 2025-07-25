@@ -3,9 +3,9 @@ import type { AccountDrawerProps } from './components/account-drawer';
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
+import Person2RoundedIcon from '@mui/icons-material/Person2Rounded';
 import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
 import AccountBoxRoundedIcon from '@mui/icons-material/AccountBoxRounded';
-import Person2RoundedIcon from '@mui/icons-material/Person2Rounded';
 
 // const ICONS = {
 //   contribution: <SvgColor src={`${CONFIG.assetsDir}/assets/icons/navbar/ic-invoice.svg`} />,

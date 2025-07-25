@@ -1,9 +1,9 @@
 'use client';
 
 import type { Breakpoint } from '@mui/material/styles';
+import type { RootState } from 'src/store';
 import type { NavItemProps, NavSectionProps } from 'src/components/nav-section';
 import type { MainSectionProps, LayoutSectionProps, HeaderSectionProps } from '../core';
-import type { RootState } from 'src/store';
 
 import { merge } from 'es-toolkit';
 import { useSelector } from 'react-redux';
@@ -23,8 +23,8 @@ import { NavMobile } from './nav-mobile';
 import { VerticalDivider } from './content';
 import { NavVertical } from './nav-vertical';
 import { NavHorizontal } from './nav-horizontal';
-import { _SUPERADMIN, _ADMIN } from '../nav-config-account';
 import { MenuButton } from '../components/menu-button';
+import { _ADMIN, _SUPERADMIN } from '../nav-config-account';
 import { AccountDrawer } from '../components/account-drawer';
 import { SettingsButton } from '../components/settings-button';
 import { navData as dashboardNavData } from '../nav-config-dashboard';

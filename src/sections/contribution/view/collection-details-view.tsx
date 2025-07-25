@@ -2,6 +2,7 @@
 
 import type { ICollectionDetails } from 'src/types/collection';
 
+import dayjs from 'dayjs';
 import { useBoolean } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
@@ -24,7 +25,6 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { Iconify } from 'src/components/iconify';
 import { AnimateBorder } from 'src/components/animate';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import dayjs from 'dayjs';
 
 type Props = {
   collectionData: ICollectionDetails;
