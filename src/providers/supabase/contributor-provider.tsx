@@ -158,7 +158,7 @@ export const getContributorById = async (contributor_id: number): Promise<IContr
     const { data, error } = await supabase.rpc('fn_get_contributor_by_id', {
       i_contributor_id: contributor_id,
     });
-
+    console.log('getContributorById data', data);
     if (error) {
       throw error;
     }

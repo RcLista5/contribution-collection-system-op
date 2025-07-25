@@ -13,7 +13,7 @@ import { useMemo, useState, useEffect, useCallback } from 'react';
 
 import Card from '@mui/material/Card';
 import Button from '@mui/material/Button';
-import { Typography } from '@mui/material';
+import { Link, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { esES } from '@mui/x-data-grid/locales';
 import { DataGrid, gridClasses } from '@mui/x-data-grid';
@@ -22,11 +22,13 @@ import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
 import { useCollections, useDeleteCollection } from 'src/hooks/use-collections';
+import { getContributorById } from 'src/providers/supabase/contributor-provider';
 
 import { fCurrency } from 'src/utils/format-number';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import { setSelectedCollection } from 'src/slices/collection';
+import { setContributorData } from 'src/slices/contributor';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
 import { toast } from 'src/components/snackbar';
@@ -276,10 +278,20 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
           if (!contributor) return '';
 
           return (
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography variant="body1">{contributor.full_name}</Typography>
+            <>
+              <Link
+                component={RouterLink}
+                href={paths.dashboard.contributor.details(contributor.id)}
+                onClick={async () => {
+                  const detail = await getContributorById(contributor.id ?? 80427);
+                  dispatch(setContributorData(detail));
+                }}
+                color="inherit"
+              >
+                {contributor.full_name}
+              </Link>
               <Typography variant="subtitle2">{contributor.dni}</Typography>
-            </div>
+            </>
           );
         },
       },
@@ -348,6 +360,12 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         headerName: 'Institución',
         minWidth: 140,
       },
+      {
+        field: 'bank',
+        headerName: 'Banco',
+        minWidth: 140,
+      },
+
       {
         field: 'role',
         headerName: 'Cargo',

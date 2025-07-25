@@ -1,9 +1,0 @@
-services:
-  - type: web
-    name: my-next-app
-    runtime: node
-    plan: free
-    buildCommand: npm install && npm run build
-    startCommand: npm run start
-    branch: main
-    rootDir: .
