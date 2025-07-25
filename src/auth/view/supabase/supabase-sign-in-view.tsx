@@ -90,7 +90,6 @@ export function SupabaseSignInView() {
         displayName: `${user.names} ${user.last_names}`,
         role: [user.user_type_name],
       };
-      console.log('userWithDisplayName', userWithDisplayName);
       dispatch(setSession(userWithDisplayName));
       dispatch(setData(user));
       router.refresh();

@@ -24,6 +24,7 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { Iconify } from 'src/components/iconify';
 import { AnimateBorder } from 'src/components/animate';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import dayjs from 'dayjs';
 
 type Props = {
   collectionData: ICollectionDetails;
@@ -80,6 +81,8 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
       </Avatar>
     </AnimateBorder>
   );
+
+  // Removed local dayjs function to avoid conflict with imported dayjs
 
   return (
     <DashboardContent>
@@ -141,7 +144,11 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
                 />
                 <Item
                   label="Fecha de registro"
-                  value={collection?.contributor?.affiliation_date}
+                  value={
+                    collection?.contributor?.affiliation_date
+                      ? dayjs(collection.contributor?.affiliation_date).format('DD/MM/YYYY')
+                      : 'No disponible'
+                  }
                 />
               </Box>
             </Grid>

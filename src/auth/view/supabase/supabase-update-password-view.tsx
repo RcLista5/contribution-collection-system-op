@@ -86,7 +86,6 @@ export function SupabaseUpdatePasswordView() {
       if (error) {
         throw error;
       }
-      console.log('userWithDisplayName1:', userWithDisplayName);
       dispatch(setSession(userWithDisplayName));
       dispatch(setData(user));
       router.push(paths.dashboard.root);

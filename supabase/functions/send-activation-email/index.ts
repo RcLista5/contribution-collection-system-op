@@ -116,7 +116,6 @@
 //     });
 
 //     const data = await res.json();
-//     // console.log('✅ Mailjet respuesta:', await res.clone().json());
 //     return new Response(JSON.stringify(data), {
 //       status: res.status,
 //       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

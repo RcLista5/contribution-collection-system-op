@@ -221,7 +221,6 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
       setLoadingCatalogs(false);
     });
   }, []); // Add dependency array to avoid warnings
-  console.log('catalogs', catalogs);
 
   const OPTIONS_CONTRIBUTOR_TYPES =
     catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'TIPO_APORTE')?.catalogs ??
@@ -626,7 +625,6 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
         size="large"
         disabled={isSubmitting}
         startIcon={<SaveIcon />}
-        onClick={() => console.log('Form data:', methods.getValues())}
       >
         {!currentCollection ? 'Guardar' : 'Actualizar'}
       </Button>

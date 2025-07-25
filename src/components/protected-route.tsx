@@ -18,8 +18,7 @@ export default function ProtectedRoute({
   allowedRoles: string[];
 }) {
   const router = useRouter();
-  const user = useSelector((state: RootState) => state.auth.user);
-
+  const user = useSelector((state: RootState) => state.auth.userData);
   useEffect(() => {
     if (!user || !allowedRoles.includes(user.user_type_name)) {
       router.replace('/not-authorized');
