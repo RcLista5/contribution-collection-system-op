@@ -19,6 +19,7 @@ import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import MenuItem from '@mui/material/MenuItem';
 import Collapse from '@mui/material/Collapse';
+import SaveIcon from '@mui/icons-material/Save';
 import IconButton from '@mui/material/IconButton';
 import CardHeader from '@mui/material/CardHeader';
 import Typography from '@mui/material/Typography';
@@ -653,6 +654,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         variant="contained"
         size="large"
         loading={isSubmitting}
+        startIcon={<SaveIcon />}
       >
         {!currentContributor ? 'Guardar' : 'Actualizar'}
       </Button>

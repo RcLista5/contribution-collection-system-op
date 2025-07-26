@@ -14,9 +14,8 @@ export function SupabaseVerifyView() {
     <>
       <FormHead
         icon={<EmailInboxIcon />}
-        title="¡Cuenta verificada con éxito!"
-        description={`Hola, tu cuenta ha sido verificada correctamente.
-        Puedes acceder a la aplicación aquí:`}
+        title="¡Por favor revise su correo electrónico!"
+        description={`Le hemos enviado por correo electrónico un link para recupera la contraseña. \nIngrese la nueva contraseña para acceder al sistema SIRA.`}
       />
 
       <FormReturnLink

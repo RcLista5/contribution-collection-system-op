@@ -148,7 +148,7 @@ export function UserEditForm({ currentUser }: Props) {
                 <Field.Phone
                   name="phone_number"
                   label="Celular"
-                  defaultCountry="US"
+                  defaultCountry="EC"
                 />
 
                 <Field.CountrySelect

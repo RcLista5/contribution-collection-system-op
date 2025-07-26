@@ -1,6 +1,6 @@
 import type { IContributorsNames } from 'src/types/collection';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import match from 'autosuggest-highlight/match';
 import parse from 'autosuggest-highlight/parse';
 
@@ -10,8 +10,9 @@ import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
 
-import { Iconify } from 'src/components/iconify';
 import { useContributorsSearch } from 'src/hooks/use-collections';
+
+import { Iconify } from 'src/components/iconify';
 
 type Props = {
   onSelect: (contributor: IContributorsNames) => void;

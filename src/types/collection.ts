@@ -63,8 +63,10 @@ export interface ICollectionDetails {
   deposit_number: string | null;
   reference_crca: string | null;
   reference_cing: string | null;
+  contribution_number: number;
+  bank: string;
+  link_deposit: string;
   contribution_amount: number;
-
   contributor_id: number;
   contributor_dni: string;
   contributor_name: string;
@@ -91,7 +93,6 @@ export interface ICollectionDetails {
 
   bank_id: number | null;
   account_number: string | null;
-  link_deposit: string | null;
 }
 
 export type ICollectionList = ICollectionDetails[];

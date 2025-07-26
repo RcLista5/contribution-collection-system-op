@@ -10,10 +10,6 @@ import ContactEmergencyRoundedIcon from '@mui/icons-material/ContactEmergencyRou
 
 import { paths } from 'src/routes/paths';
 
-import { CONFIG } from 'src/global-config';
-
-import { SvgColor } from 'src/components/svg-color';
-
 const ICONS = {
   carnet: <ContactEmergencyRoundedIcon />,
   contributor: <PersonAddRoundedIcon />,
@@ -42,12 +38,24 @@ export const navData: NavSectionProps['data'] = [
    */
   {
     subheader: 'Super Administrador',
+
     items: [
       {
         title: 'Organización Política',
         path: paths.dashboard.opInformation.new,
         icon: ICONS.opInformation,
+        allowedRoles: 'Super Administrador',
         children: [{ title: 'Actualizar información', path: paths.dashboard.opInformation.new }],
+      },
+      {
+        title: 'Usuarios',
+        path: paths.dashboard.users.root,
+        icon: ICONS.users,
+        allowedRoles: 'Super Administrador',
+        children: [
+          { title: 'Listar', path: paths.dashboard.users.root },
+          { title: 'Crear', path: paths.dashboard.users.new },
+        ],
       },
     ],
   },
@@ -58,27 +66,20 @@ export const navData: NavSectionProps['data'] = [
     subheader: 'Administración',
     items: [
       {
-        title: 'Usuarios',
-        path: paths.dashboard.users.root,
-        icon: ICONS.users,
-        children: [
-          { title: 'Listar', path: paths.dashboard.users.root },
-          { title: 'Crear', path: paths.dashboard.users.new },
-        ],
-      },
-      {
         title: 'Aportantes',
         path: paths.dashboard.contributor.root,
         icon: ICONS.contributor,
+        allowedRoles: 'Administrador',
         children: [
           { title: 'Listar', path: paths.dashboard.contributor.root },
-          { title: 'Create', path: paths.dashboard.contributor.new },
+          { title: 'Crear', path: paths.dashboard.contributor.new },
         ],
       },
       {
         title: 'Aportes',
         path: paths.dashboard.contribution.root,
         icon: ICONS.contribution,
+        allowedRoles: 'Administrador',
         children: [
           { title: 'Listar', path: paths.dashboard.contribution.root },
           { title: 'Crear', path: paths.dashboard.contribution.new },

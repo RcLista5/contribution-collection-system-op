@@ -115,7 +115,6 @@ export const resetPassword = async ({
   const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${window.location.origin}${paths.auth.supabase.updatePassword}`,
   });
-
   if (error) {
     console.error(error);
     throw error;
@@ -129,7 +128,6 @@ export const resetPassword = async ({
  *************************************** */
 export const updatePassword = async ({ password }: UpdatePasswordParams): Promise<UserResponse> => {
   const { data, error } = await supabase.auth.updateUser({ password });
-
   if (error) {
     console.error(error);
     throw error;

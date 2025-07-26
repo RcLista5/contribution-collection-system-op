@@ -20,7 +20,6 @@ import { SettingsDrawer, defaultSettings, SettingsProvider } from 'src/component
 
 import { AuthProvider } from 'src/auth/context/supabase';
 
-
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
@@ -68,7 +67,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
       lang="en"
       suppressHydrationWarning
     >
-       <body>
+      <body>
         <InitColorSchemeScript
           modeStorageKey={themeConfig.modeStorageKey}
           attribute={themeConfig.cssVariables.colorSchemeSelector}
@@ -92,9 +91,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
                         <Snackbar />
                         <ProgressBar />
                         <SettingsDrawer defaultSettings={defaultSettings} />
-                          <ClientProviders>
-                            {children}
-                          </ClientProviders>
+                        <ClientProviders>{children}</ClientProviders>
                       </MotionLazy>
                     </ThemeProvider>
                   </AppRouterCacheProvider>

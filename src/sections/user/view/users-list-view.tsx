@@ -116,7 +116,7 @@ export function UsersListView() {
           links={[
             { name: 'Dashboard', href: paths.dashboard.root },
             { name: 'Usuarios', href: paths.dashboard.users.root },
-            { name: 'Listar' },
+            { name: 'Listado' },
           ]}
           action={
             <Button
@@ -125,7 +125,7 @@ export function UsersListView() {
               variant="contained"
               startIcon={<Iconify icon="mingcute:add-line" />}
             >
-              Crear
+              Nuevo
             </Button>
           }
           sx={{ mb: { xs: 3, md: 5 } }}
@@ -204,7 +204,6 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         field: 'dni',
         headerName: 'DNI',
         width: 120,
-        filterable: false,
         sortable: false,
         renderCell: (params) => (
           <Stack sx={{ typography: 'body2', flex: '1 1 auto', alignItems: 'flex-start' }}>
@@ -220,7 +219,6 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
       {
         field: 'gender',
         headerName: 'Género',
-        filterable: false,
         renderCell: (params) => (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <Typography variant="body1">
@@ -233,24 +231,21 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         field: 'phone_number',
         width: 150,
         headerName: 'Teléfono',
-        filterable: false,
       },
       {
         field: 'country',
         headerName: 'País / Estado / Ciudad',
-        filterable: false,
         renderCell: (params) => <RenderLocation params={params} />,
       },
       {
         field: 'address',
         headerName: 'Dirección',
-        filterable: false,
+        width: 200,
       },
       {
         field: 'is_active',
         headerName: 'Estado',
         align: 'center',
-        filterable: false,
         renderCell: (params) => <RenderStatus params={params} />,
       },
       {
@@ -269,9 +264,9 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         type: 'actions',
         field: 'actions',
         headerName: 'Acciones',
-        width: 64,
+        width: 100,
         align: 'right',
-        headerAlign: 'right',
+        // headerAlign: 'right',
         sortable: false,
         filterable: false,
         disableColumnMenu: true,

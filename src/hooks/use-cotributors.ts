@@ -9,8 +9,8 @@ import {
   createContributor,
   updateContributor,
   deleteContributor,
-  getCardContributorById,
   getContributorById,
+  getCardContributorById,
   validateUniqueContributorDni,
 } from 'src/providers/supabase/contributor-provider';
 
@@ -23,7 +23,7 @@ export const useValidateUniqueContributorDni = (dni: string) =>
 
 export const useContributorById = (id: number) =>
   useQuery<IContributorDetails>({
-    queryKey: ['contributor', id],
+    queryKey: ['contributorDetail', id],
     queryFn: () => getContributorById(id),
   });
 

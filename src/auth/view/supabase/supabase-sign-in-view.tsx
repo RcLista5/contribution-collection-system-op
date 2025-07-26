@@ -88,6 +88,7 @@ export function SupabaseSignInView() {
       const userWithDisplayName = {
         ...data.user,
         displayName: `${user.names} ${user.last_names}`,
+        role: [user.user_type_name],
       };
       dispatch(setSession(userWithDisplayName));
       dispatch(setData(user));

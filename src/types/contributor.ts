@@ -80,4 +80,5 @@ export interface IContributorCard {
   text_back_one: string;
   text_back_two: string;
   text_back_three: string;
+  president_signature_url: string;
 }

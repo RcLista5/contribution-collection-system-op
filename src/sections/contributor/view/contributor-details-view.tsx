@@ -10,15 +10,16 @@ import { useBoolean } from 'minimal-shared/hooks';
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Card from '@mui/material/Card';
-import { Avatar } from '@mui/material';
 import Stack from '@mui/material/Stack';
 import Divider from '@mui/material/Divider';
 import Collapse from '@mui/material/Collapse';
+import { Avatar, Button } from '@mui/material';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import CardHeader from '@mui/material/CardHeader';
 
 import { paths } from 'src/routes/paths';
+import { RouterLink } from 'src/routes/components';
 
 import { fDate } from 'src/utils/format-time';
 
@@ -145,6 +146,16 @@ export default function ContributorDetailsView({ contributor }: Props) {
           { name: 'Aportantes', href: paths.dashboard.contributor.root },
           { name: contributor?.first_name + ' ' + contributor?.last_name },
         ]}
+        action={
+          <Button
+            component={RouterLink}
+            href={paths.dashboard.contributor.edit(String(contributor.contributor_id))}
+            variant="contained"
+            startIcon={<Iconify icon="solar:pen-bold" />}
+          >
+            Editar
+          </Button>
+        }
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 

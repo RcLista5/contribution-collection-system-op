@@ -6,7 +6,7 @@ import { AccountEditClient } from './account-edit-client';
 
 // ----------------------------------------------------------------------
 
-export const metadata: Metadata = { title: `Account edit | Dashboard - ${CONFIG.appName}` };
+export const metadata: Metadata = { title: `Editar Cuenta - ${CONFIG.appName}` };
 
 export default async function Page() {
   return <AccountEditClient />;

@@ -1,12 +1,17 @@
 import type { ICatalogs } from 'src/types/catalog';
-import type { ICollectionBase, ICollectionUpdate, ICollectionDetails } from 'src/types/collection';
+import type {
+  ICollectionBase,
+  ICollectionUpdate,
+  IContributorsNames,
+  ICollectionDetails,
+} from 'src/types/collection';
 
 import dayjs from 'dayjs';
 import { z as zod } from 'zod';
+import { useForm } from 'react-hook-form';
 import { useState, useEffect } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, Controller } from 'react-hook-form';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -17,29 +22,23 @@ import Avatar from '@mui/material/Avatar';
 import Divider from '@mui/material/Divider';
 import Collapse from '@mui/material/Collapse';
 import MenuItem from '@mui/material/MenuItem';
-import { InputAdornment, Typography } from '@mui/material';
+import SaveIcon from '@mui/icons-material/Save';
 import CardHeader from '@mui/material/CardHeader';
+import { Typography, InputAdornment } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
-import {
-  useCreateCollection,
-  useUpdateCollection,
-  useContributorsSearch,
-} from 'src/hooks/use-collections';
-
 import { useContributorById } from 'src/hooks/use-cotributors';
-
-import type { IContributorsNames } from 'src/types/collection';
+import { useCreateCollection, useUpdateCollection } from 'src/hooks/use-collections';
 
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
 import { toast } from 'src/components/snackbar';
+import { AnimateBorder } from 'src/components/animate';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
 
 import { ContributorsAutocomplete } from './contributor-autocomplete';
-import { AnimateBorder } from 'src/components/animate';
 
 export type CollectionCreateSchemaType = zod.infer<typeof CollectionCreateSchema>;
 
@@ -80,28 +79,17 @@ export const CollectionCreateSchema = zod.object({
     .regex(/^[a-zA-Z0-9]+$/, {
       message: 'El número de depósito solo debe contener caracteres alfanuméricos',
     }),
-  // deposit_number: zod
-  //   .string({
-  //     required_error: 'El número de depósito es requerido!',
-  //     invalid_type_error: 'El número de depósito debe ser una cadena de texto',
-  //   })
-  //   .regex(/^[a-zA-Z0-9]+$/, {
-  //     message: 'El número de depósito solo debe contener caracteres alfanuméricos',
-  //   })
-  //   .refine((val) => val.length === 10 || val.length === 20, {
-  //     message: 'El número de depósito debe tener exactamente 10 o 20 caracteres',
-  //   })
   reference_crca: zod
     .string()
-    .default('')
-    .transform((value) => value.replace(/_/g, ''))
+    .optional()
+    .transform((value) => value?.replace(/_/g, ''))
     .superRefine((value, ctx) => {
-      if (value.length === 4) {
+      if (value?.length === 4) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
           message: 'Número de CCA requerido!',
         });
-      } else if (value.length !== 8 && value.length !== 0) {
+      } else if (value?.length !== 8 && value?.length !== 0) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
           message: 'Número de CCA inválido!',
@@ -110,15 +98,15 @@ export const CollectionCreateSchema = zod.object({
     }),
   reference_cing: zod
     .string()
-    .default('')
-    .transform((value) => value.replace(/_/g, ''))
+    .optional()
+    .transform((value) => value?.replace(/_/g, ''))
     .superRefine((value, ctx) => {
-      if (value.length === 5) {
+      if (value?.length === 5) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
           message: 'Número de CING requerido!',
         });
-      } else if (value.length !== 9 && value.length !== 0) {
+      } else if (value?.length !== 9 && value?.length !== 0) {
         ctx.addIssue({
           code: zod.ZodIssueCode.custom,
           message: 'Número de CING inválido!',
@@ -176,15 +164,6 @@ export const CollectionCreateSchema = zod.object({
       invalid_type_error: 'El enlace debe ser una cadena de texto',
     })
     .url({ message: 'El enlace de depósito debe ser una URL válida' }),
-  // account_number: zod
-  //   .string({
-  //     required_error: 'El número de cuenta requerido!',
-  //     invalid_type_error: 'El número de cuenta debe ser una cadena de texto',
-  //   })
-  //   .min(1, { message: 'El número de cuenta requerido!' })
-  //   .regex(/^\d{10}$/, {
-  //     message: 'El número de cuenta debe tener exactamente 10 dígitos numéricos',
-  //   }),
 });
 
 // ----------------------------------------------------------------------
@@ -205,7 +184,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
     deposit_number: currentCollection?.deposit_number ?? '',
     reference_crca: currentCollection?.reference_crca ?? '',
     reference_cing: currentCollection?.reference_cing ?? '',
-    contribution_amount: currentCollection?.contribution_amount,
+    contribution_amount: currentCollection?.contribution_amount ?? 0,
     contribution_type_id: currentCollection?.contribution_type_id ?? 0,
     economic_activity_id: currentCollection?.economic_activity_id ?? 0,
     institution_id: currentCollection?.institution_id ?? 0,
@@ -216,10 +195,8 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   };
 
   const [searchType, setSearchType] = useState<1 | 2>(1);
-  const [searchText, setSearchText] = useState('');
   const [selectedContributor, setSelectedContributor] = useState<IContributorsNames | null>(null);
 
-  const { data: contributors = [], isLoading } = useContributorsSearch(searchText, searchType);
   const contributorId = isEdit
     ? currentCollection?.contributor.id
     : selectedContributor?.contributor_id;
@@ -244,7 +221,6 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
       setLoadingCatalogs(false);
     });
   }, []); // Add dependency array to avoid warnings
-  console.log('catalogs', catalogs);
 
   const OPTIONS_CONTRIBUTOR_TYPES =
     catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'TIPO_APORTE')?.catalogs ??
@@ -283,8 +259,13 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   const methods = useForm<CollectionCreateSchemaType>({
     resolver: zodResolver(CollectionCreateSchema),
     defaultValues: collection ?? defaultValues,
+    // values: collection,
   });
-
+  // const methods = useForm<ContributorCreateSchemaType>({
+  //     resolver: zodResolver(ContributorCreateSchema),
+  //     defaultValues,
+  //     values: currentContributor,
+  //   });
   const {
     reset,
     handleSubmit,
@@ -364,7 +345,6 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                     value={searchType}
                     onChange={(e) => {
                       setSearchType(Number(e.target.value) as 1 | 2);
-                      setSearchText('');
                       setSelectedContributor(null);
                     }}
                     fullWidth
@@ -644,7 +624,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
         variant="contained"
         size="large"
         disabled={isSubmitting}
-        onClick={() => console.log('Form data:', methods.getValues())}
+        startIcon={<SaveIcon />}
       >
         {!currentCollection ? 'Guardar' : 'Actualizar'}
       </Button>
