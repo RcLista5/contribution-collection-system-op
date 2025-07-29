@@ -31,7 +31,7 @@ export const createContributor = async (
   try {
     const file = contributor.photo ?? null;
     let fotoUrl = contributor.photo.name ?? '';
-    if (file) {
+    if (file && fotoUrl) {
       const fileName = `contributors_photo/${Date.now()}_${file.name}`;
       const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file);
       if (uploadError) throw uploadError;
@@ -88,7 +88,8 @@ export const updateContributor = async (
   try {
     const file = contributor.photo ?? null;
     let fotoUrl = contributor.photo.name ?? '';
-    if (file) {
+    if (file && fotoUrl) {
+      console.log('entra file1:', file);
       const originalName = decodeURIComponent(file.name);
 
       const cleanedName = originalName.includes('_')
