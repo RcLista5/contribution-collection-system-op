@@ -17,6 +17,12 @@ import { useTheme } from '@mui/material/styles';
 import { esES } from '@mui/x-data-grid/locales';
 import { Link, Typography } from '@mui/material';
 import { DataGrid, gridClasses } from '@mui/x-data-grid';
+import {
+  GridToolbarExport,
+  useGridApiContext,
+  gridFilteredSortedRowIdsSelector,
+  gridVisibleColumnFieldsSelector,
+} from '@mui/x-data-grid';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
@@ -128,6 +134,76 @@ export function CollectionListView() {
     inputData: tableData,
     filters: filters.state,
   });
+
+  const processDataForExport = useCallback((data: ICollectionDetails[]) => {
+    return data.map((item) => ({
+      ...item,
+      contributor_name: item.contributor?.full_name || '',
+      contributor_dni: item.contributor?.dni || '',
+      contributor_id_export: item.contributor?.id || '',
+    }));
+  }, []);
+
+  const dataProcessed = processDataForExport(dataFiltered);
+
+  const columns = useGetColumns({ confirmDialog, setSelectedRow });
+
+  const handleExportWithHeader = useCallback(() => {
+    const currentDate = new Date().toLocaleDateString('es-ES');
+
+    const header = [
+      `Sistema de Recaudación de Aportes`,
+      `Reporte de Contribuciones`,
+      `Fecha de generación: ${currentDate}`,
+      `Total de registros: ${dataProcessed.length}`,
+      ``,
+    ].join('\n');
+
+    const csvContent = convertToCSV(dataProcessed, columns);
+
+    const finalContent = header + '\n' + csvContent;
+
+    downloadCSV(finalContent, `aportes_${new Date().toISOString().split('T')[0]}.csv`);
+  }, [dataProcessed, columns]);
+
+  const convertToCSV = (data: any[], columns: GridColDef[]) => {
+    if (data.length === 0) return '';
+
+    const visibleColumns = columns.filter(
+      (col) =>
+        col.field !== 'actions' &&
+        !['contributor', 'contributor_id_export'].includes(col.field) &&
+        columnVisibilityModel[col.field] !== false
+    );
+
+    const csvHeaders = visibleColumns.map((col) => col.headerName || col.field).join(',');
+
+    const csvRows = data.map((row) =>
+      visibleColumns
+        .map((col) => {
+          const value = row[col.field];
+          if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
+            return `"${value.replace(/"/g, '""')}"`;
+          }
+          return value || '';
+        })
+        .join(',')
+    );
+
+    return [csvHeaders, ...csvRows].join('\n');
+  };
+
+  const downloadCSV = (content: string, filename: string) => {
+    const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
   const handleDeleteRow = useCallback(
     async (collection_id: number) => {
       if (!collection_id) {
@@ -153,8 +229,6 @@ export function CollectionListView() {
     },
     [deleteCollection, confirmDialog, setTableData]
   );
-
-  const columns = useGetColumns({ confirmDialog, setSelectedRow });
 
   const renderConfirmDialog = () => (
     <DeletePopup
@@ -207,7 +281,7 @@ export function CollectionListView() {
             {...toolbarOptions.settings}
             disableRowSelectionOnClick
             localeText={esES.components.MuiDataGrid.defaultProps.localeText}
-            rows={dataFiltered}
+            rows={dataProcessed}
             columns={columns}
             loading={isLoading}
             getRowId={(row) => row.collection_id}
@@ -223,7 +297,7 @@ export function CollectionListView() {
                 <CollectionTableToolbar
                   filters={filters}
                   canReset={canReset}
-                  filteredResults={dataFiltered.length}
+                  filteredResults={dataProcessed.length}
                   selectedRowCount={selectedRows.ids.size}
                   onOpenConfirmDeleteRows={confirmDialog.onTrue}
                   options={{
@@ -234,6 +308,7 @@ export function CollectionListView() {
                   /********/
                   settings={toolbarOptions.settings}
                   onChangeSettings={toolbarOptions.onChangeSettings}
+                  onExportWithHeader={handleExportWithHeader}
                 />
               ),
             }}
@@ -275,34 +350,44 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
   const dispatch = useDispatch();
   const columns: GridColDef[] = useMemo(
     () => [
-      {
-        field: 'contributor',
-        headerName: 'Aportante',
-        flex: 1,
-        minWidth: 150,
-        filterable: false,
-        sortable: false,
-        renderCell: (params) => {
-          const contributor = params.value;
-          if (!contributor) return '';
+      // {
+      //   field: 'contributor',
+      //   headerName: 'Aportante',
+      //   flex: 1,
+      //   minWidth: 150,
+      //   filterable: false,
+      //   sortable: false,
+      //   renderCell: (params) => {
+      //     const contributor = params.value;
+      //     if (!contributor) return '';
 
-          return (
-            <>
-              <Link
-                component={RouterLink}
-                href={paths.dashboard.contributor.details(contributor.id)}
-                onClick={async () => {
-                  const detail = await getContributorById(contributor.id ?? 80427);
-                  dispatch(setContributorData(detail));
-                }}
-                color="inherit"
-              >
-                {contributor.full_name}
-              </Link>
-              <Typography variant="subtitle2">{contributor.dni}</Typography>
-            </>
-          );
-        },
+      //     return (
+      //       <>
+      //         <Link
+      //           component={RouterLink}
+      //           href={paths.dashboard.contributor.details(contributor.id)}
+      //           onClick={async () => {
+      //             const detail = await getContributorById(contributor.id ?? 80427);
+      //             dispatch(setContributorData(detail));
+      //           }}
+      //           color="inherit"
+      //         >
+      //           {contributor.full_name}
+      //         </Link>
+      //         <Typography variant="subtitle2">{contributor.dni}</Typography>
+      //       </>
+      //     );
+      //   },
+      // },
+      {
+        field: 'contributor_name',
+        headerName: 'Nombre Aportante',
+        width: 200,
+      },
+      {
+        field: 'contributor_dni',
+        headerName: 'DNI Aportante',
+        width: 120,
       },
       {
         field: 'contribution_number',

@@ -50,6 +50,7 @@ type Props = CustomToolbarSettingsButtonProps & {
     dateRange?: boolean;
   };
   onOpenConfirmDeleteRows: () => void;
+  onExportWithHeader?: () => void;
 };
 
 export function CollectionTableToolbar({
@@ -59,6 +60,7 @@ export function CollectionTableToolbar({
   filteredResults,
   selectedRowCount,
   onOpenConfirmDeleteRows,
+  onExportWithHeader,
   /********/
   settings,
   onChangeSettings,
@@ -224,7 +226,17 @@ export function CollectionTableToolbar({
 
       <CustomToolbarColumnsButton />
       <CustomToolbarFilterButton />
-      <CustomToolbarExportButton />
+      {onExportWithHeader ? (
+        <Button
+          size="small"
+          startIcon={<Iconify icon="solar:export-bold" />}
+          onClick={onExportWithHeader}
+        >
+          Exportar CSV
+        </Button>
+      ) : (
+        <CustomToolbarExportButton />
+      )}
       <CustomToolbarSettingsButton
         settings={settings}
         onChangeSettings={onChangeSettings}
