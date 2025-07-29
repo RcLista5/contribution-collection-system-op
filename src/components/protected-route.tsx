@@ -1,6 +1,5 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import type { RootState } from 'src/store';
 
 import { useEffect } from 'react';

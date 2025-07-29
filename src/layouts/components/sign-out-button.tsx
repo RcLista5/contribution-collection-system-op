@@ -27,8 +27,8 @@ export function SignOutButton({ onClose, sx, ...other }: Props) {
     try {
       await signOut();
       await checkUserSession?.();
-      resetData();
-      resetSession();
+      // resetData();
+      // resetSession();
       dispatch(resetSession());
       dispatch(resetData());
       onClose?.();

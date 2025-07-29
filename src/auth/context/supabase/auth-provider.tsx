@@ -3,7 +3,7 @@
 import type { AuthState } from '../../types';
 
 import { useSetState } from 'minimal-shared/hooks';
-import { useMemo, useEffect, useCallback } from 'react';
+import { useRef, useMemo, useEffect, useCallback } from 'react';
 
 import { supabase } from 'src/lib/supabase';
 
@@ -22,8 +22,43 @@ type Props = {
   children: React.ReactNode;
 };
 
+const AUTO_LOGOUT_MINUTES = 15;
+const REFRESH_INTERVAL = 15 * 60 * 1000; // 15 minutos
+
 export function AuthProvider({ children }: Props) {
   const { state, setState } = useSetState<AuthState>({ user: null, loading: true });
+  const lastActivityRef = useRef<number>(Date.now());
+  const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalIdRef = useRef<NodeJS.Timeout | null>(null);
+
+  const logout = async () => {
+    await supabase.auth.signOut();
+    setState({ user: null, loading: false });
+    delete axios.defaults.headers.common.Authorization;
+    localStorage.removeItem('lastActivity');
+  };
+
+  const resetInactivityTimeout = () => {
+    lastActivityRef.current = Date.now();
+    localStorage.setItem('lastActivity', String(lastActivityRef.current));
+
+    if (timeoutIdRef.current) clearTimeout(timeoutIdRef.current);
+
+    timeoutIdRef.current = setTimeout(
+      () => {
+        const now = Date.now();
+        const last = Number(localStorage.getItem('lastActivity') || '0');
+        const diff = (now - last) / 1000 / 60;
+
+        if (diff >= AUTO_LOGOUT_MINUTES) {
+          logout();
+        } else {
+          resetInactivityTimeout(); // reset si aún está dentro del tiempo permitido
+        }
+      },
+      AUTO_LOGOUT_MINUTES * 60 * 1000
+    );
+  };
 
   const checkUserSession = useCallback(async () => {
     try {
@@ -53,11 +88,45 @@ export function AuthProvider({ children }: Props) {
     }
   }, [setState]);
 
+  // useEffect(() => {
+  //   checkUserSession();
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
   useEffect(() => {
     checkUserSession();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
+    const handleActivity = () => {
+      resetInactivityTimeout();
+    };
+
+    const storedActivity = localStorage.getItem('lastActivity');
+    if (storedActivity) {
+      lastActivityRef.current = Number(storedActivity);
+    } else {
+      localStorage.setItem('lastActivity', String(Date.now()));
+    }
+
+    window.addEventListener('click', handleActivity);
+    window.addEventListener('keydown', handleActivity);
+    window.addEventListener('scroll', handleActivity);
+    window.addEventListener('mousemove', handleActivity);
+
+    resetInactivityTimeout();
+
+    intervalIdRef.current = setInterval(() => {
+      checkUserSession(); // refrescar token si está activo
+    }, REFRESH_INTERVAL);
+
+    return () => {
+      if (timeoutIdRef.current) clearTimeout(timeoutIdRef.current);
+      if (intervalIdRef.current) clearInterval(intervalIdRef.current);
+
+      window.removeEventListener('click', handleActivity);
+      window.removeEventListener('keydown', handleActivity);
+      window.removeEventListener('scroll', handleActivity);
+      window.removeEventListener('mousemove', handleActivity);
+    };
+  }, [checkUserSession]);
   // ----------------------------------------------------------------------
 
   const checkAuthenticated = state.user ? 'authenticated' : 'unauthenticated';
