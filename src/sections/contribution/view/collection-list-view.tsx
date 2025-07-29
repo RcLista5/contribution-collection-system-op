@@ -7,6 +7,7 @@ import type {
 } from '@mui/x-data-grid';
 import type { ICollectionDetails, ICollectionTableFilters } from 'src/types/collection';
 
+import ExcelJS from 'exceljs';
 import { useDispatch } from 'react-redux';
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
 import { useMemo, useState, useEffect, useCallback } from 'react';
@@ -15,14 +16,7 @@ import Card from '@mui/material/Card';
 import Button from '@mui/material/Button';
 import { useTheme } from '@mui/material/styles';
 import { esES } from '@mui/x-data-grid/locales';
-import { Link, Typography } from '@mui/material';
 import { DataGrid, gridClasses } from '@mui/x-data-grid';
-import {
-  GridToolbarExport,
-  useGridApiContext,
-  gridFilteredSortedRowIdsSelector,
-  gridVisibleColumnFieldsSelector,
-} from '@mui/x-data-grid';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
@@ -32,10 +26,8 @@ import { useCollections, useDeleteCollection } from 'src/hooks/use-collections';
 import { fCurrency } from 'src/utils/format-number';
 
 import { DashboardContent } from 'src/layouts/dashboard';
-import { setContributorData } from 'src/slices/contributor';
 import { setSelectedCollection } from 'src/slices/collection';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
-import { getContributorById } from 'src/providers/supabase/contributor-provider';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
@@ -204,6 +196,100 @@ export function CollectionListView() {
     link.click();
     document.body.removeChild(link);
   };
+
+  // Función personalizada para exportar Excel con encabezado
+  const handleExportToExcel = useCallback(async () => {
+    const currentDate = new Date().toLocaleDateString('es-ES');
+    const currentTime = new Date().toLocaleTimeString('es-ES');
+
+    // Filtrar columnas visibles excluyendo acciones
+    const visibleColumns = columns.filter(
+      (col) =>
+        col.field !== 'actions' &&
+        !['contributor', 'contributor_id_export'].includes(col.field) &&
+        columnVisibilityModel[col.field] !== false
+    );
+
+    // Crear workbook
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Contribuciones');
+
+    // Agregar encabezado personalizado con estilo
+    worksheet.addRow(['Sistema de Gestión de Aportes']);
+    worksheet.addRow(['Reporte de Contribuciones']);
+    worksheet.addRow([`Fecha de generación: ${currentDate}`]);
+    worksheet.addRow([`Hora de generación: ${currentTime}`]);
+    worksheet.addRow([`Total de registros: ${dataProcessed.length}`]);
+    worksheet.addRow([]); // Línea vacía
+
+    // Estilo para el encabezado
+    worksheet.getRow(1).font = { bold: true, size: 16 };
+    worksheet.getRow(2).font = { bold: true, size: 14 };
+    worksheet.getRow(3).font = { italic: true };
+    worksheet.getRow(4).font = { italic: true };
+    worksheet.getRow(5).font = { italic: true };
+
+    // Agregar encabezados de columnas
+    const headers = visibleColumns.map((col) => col.headerName || col.field);
+    const headerRow = worksheet.addRow(headers);
+    
+    // Estilo para encabezados de columnas
+    headerRow.eachCell((cell) => {
+      cell.font = { bold: true };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFE0E0E0' }
+      };
+      cell.border = {
+        top: { style: 'thin' },
+        left: { style: 'thin' },
+        bottom: { style: 'thin' },
+        right: { style: 'thin' }
+      };
+    });
+
+    // Agregar datos
+    dataProcessed.forEach((row) => {
+      const rowData = visibleColumns.map((col) => {
+        const value = (row as any)[col.field];
+        return value || '';
+      });
+      const dataRow = worksheet.addRow(rowData);
+      
+      // Estilo para filas de datos
+      dataRow.eachCell((cell) => {
+        cell.border = {
+          top: { style: 'thin' },
+          left: { style: 'thin' },
+          bottom: { style: 'thin' },
+          right: { style: 'thin' }
+        };
+      });
+    });
+
+    // Ajustar ancho de columnas
+    visibleColumns.forEach((col, index) => {
+      const column = worksheet.getColumn(index + 1);
+      column.width = Math.max(col.headerName?.length || 10, 15);
+    });
+
+    // Generar archivo
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { 
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+    });
+    
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `contribuciones_${new Date().toISOString().split('T')[0]}.xlsx`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }, [dataProcessed, columns, columnVisibilityModel]);
   const handleDeleteRow = useCallback(
     async (collection_id: number) => {
       if (!collection_id) {
@@ -212,7 +298,6 @@ export function CollectionListView() {
       }
 
       try {
-        // Optimistic UI update: eliminamos de la tabla
         setTableData((prev) => prev.filter((row) => row.collection_id !== collection_id));
 
         confirmDialog.onFalse();
@@ -256,14 +341,24 @@ export function CollectionListView() {
             { name: 'Listado' },
           ]}
           action={
-            <Button
-              component={RouterLink}
-              href={paths.dashboard.contribution.new}
-              variant="contained"
-              startIcon={<Iconify icon="mingcute:add-line" />}
-            >
-              Nuevo
-            </Button>
+            <>
+              <Button
+                variant="outlined"
+                startIcon={<Iconify icon="solar:file-text-bold" />}
+                onClick={handleExportToExcel}
+                sx={{ mr: 1 }}
+              >
+                Exportar Excel
+              </Button>
+              <Button
+                component={RouterLink}
+                href={paths.dashboard.contribution.new}
+                variant="contained"
+                startIcon={<Iconify icon="mingcute:add-line" />}
+              >
+                Nuevo
+              </Button>
+            </>
           }
           sx={{ mb: { xs: 3, md: 5 } }}
         />
@@ -454,12 +549,6 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         headerName: 'Institución',
         minWidth: 140,
       },
-      {
-        field: 'bank',
-        headerName: 'Banco',
-        minWidth: 140,
-      },
-
       {
         field: 'role',
         headerName: 'Cargo',

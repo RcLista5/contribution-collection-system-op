@@ -37,7 +37,7 @@ import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 
 import { toast } from 'src/components/snackbar';
 import { AnimateBorder } from 'src/components/animate';
-import { Form, Field, schemaHelper } from 'src/components/hook-form';
+import { Form, Field } from 'src/components/hook-form';
 
 import { ContributorsAutocomplete } from './contributor-autocomplete';
 import { CollectionCreateSchema } from 'src/validations/collection.validation';

@@ -45,6 +45,7 @@ type Props = CustomToolbarSettingsButtonProps & {
     residence_provinces: FilterOption[];
   };
   onOpenConfirmDeleteRows: () => void;
+  onExportWithHeader?: () => void;
 };
 
 export function ContributorTableToolbar({
@@ -57,6 +58,7 @@ export function ContributorTableToolbar({
   /********/
   settings,
   onChangeSettings,
+  onExportWithHeader,
 }: Props) {
   const { state: currentFilters, setState: updateFilters } = filters;
 
@@ -114,7 +116,17 @@ export function ContributorTableToolbar({
 
       <CustomToolbarColumnsButton />
       <CustomToolbarFilterButton />
-      <CustomToolbarExportButton />
+      {onExportWithHeader ? (
+        <Button
+          size="small"
+          startIcon={<Iconify icon="solar:export-bold" />}
+          onClick={onExportWithHeader}
+        >
+          Exportar CSV
+        </Button>
+      ) : (
+        <CustomToolbarExportButton />
+      )}
       <CustomToolbarSettingsButton
         settings={settings}
         onChangeSettings={onChangeSettings}
