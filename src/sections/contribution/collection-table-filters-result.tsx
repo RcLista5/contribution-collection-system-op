@@ -36,6 +36,15 @@ export function CollectionTableFiltersResult({ filters, totalResults, sx }: Prop
     [updateFilters, currentFilters.contribution_type]
   );
 
+  const handleRemoveDateRange = useCallback(() => {
+    updateFilters({
+      collection_date: {
+        startDate: null,
+        endDate: null,
+      },
+    });
+  }, [updateFilters]);
+
   return (
     <FiltersResult
       totalResults={totalResults}
@@ -67,6 +76,29 @@ export function CollectionTableFiltersResult({ filters, totalResults, sx }: Prop
             onDelete={() => handleRemoveTypeCollection(item)}
           />
         ))}
+      </FiltersBlock>
+
+      <FiltersBlock
+        label="Rango de fechas:"
+        isShow={
+          !!(currentFilters.collection_date?.startDate || currentFilters.collection_date?.endDate)
+        }
+      >
+        {(currentFilters.collection_date?.startDate || currentFilters.collection_date?.endDate) && (
+          <Chip
+            {...chipProps}
+            label={`${
+              currentFilters.collection_date?.startDate
+                ? new Date(currentFilters.collection_date.startDate).toLocaleDateString()
+                : 'Sin fecha inicio'
+            } - ${
+              currentFilters.collection_date?.endDate
+                ? new Date(currentFilters.collection_date.endDate).toLocaleDateString()
+                : 'Sin fecha fin'
+            }`}
+            onDelete={handleRemoveDateRange}
+          />
+        )}
       </FiltersBlock>
     </FiltersResult>
   );

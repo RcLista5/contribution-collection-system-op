@@ -64,10 +64,10 @@ const GRID_DENSITY_OPTIONS: {
   value: GridSettingsState['density'];
   icon: React.ReactNode;
 }[] = [
-  { label: 'Compact density', value: 'compact', icon: <DensityCompactIcon /> },
-  { label: 'Standard density', value: 'standard', icon: <DensityStandardIcon /> },
+  { label: 'Densidad compacta', value: 'compact', icon: <DensityCompactIcon /> },
+  { label: 'Densidad estándar', value: 'standard', icon: <DensityStandardIcon /> },
   {
-    label: 'Comfortable density',
+    label: 'Densidad cómoda',
     value: 'comfortable',
     icon: <DensityComfortableIcon />,
   },
@@ -77,7 +77,7 @@ export function CustomToolbarSettingsButton({
   settings,
   onChangeSettings,
   showLabel,
-  label = 'Settings',
+  label = 'Configuraciones',
 }: Pick<ToolbarButtonBaseProps, 'label' | 'showLabel'> & CustomToolbarSettingsButtonProps) {
   const { open, anchorEl, onClose, onOpen } = usePopover();
 
@@ -102,7 +102,11 @@ export function CustomToolbarSettingsButton({
     const selected = settings[key];
 
     return (
-      <MenuItem key={key} selected={selected} onClick={() => handleToggleSetting(key)}>
+      <MenuItem
+        key={key}
+        selected={selected}
+        onClick={() => handleToggleSetting(key)}
+      >
         {selected ? <EyeIcon /> : <EyeCloseIcon />}
         {menuItemLabel}
       </MenuItem>
@@ -156,8 +160,8 @@ export function CustomToolbarSettingsButton({
 
         <Divider />
 
-        {renderToggleOption('Show column borders', 'showColumnVerticalBorder')}
-        {renderToggleOption('Show cell borders', 'showCellVerticalBorder')}
+        {renderToggleOption('Mostrar bordes de columnas', 'showColumnVerticalBorder')}
+        {renderToggleOption('Mostrar bordes de celdas', 'showCellVerticalBorder')}
       </Menu>
     </>
   );

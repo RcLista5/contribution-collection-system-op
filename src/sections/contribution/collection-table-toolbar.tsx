@@ -13,6 +13,10 @@ import MenuItem from '@mui/material/MenuItem';
 import Checkbox from '@mui/material/Checkbox';
 import InputLabel from '@mui/material/InputLabel';
 import FormControl from '@mui/material/FormControl';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import dayjs, { type Dayjs } from 'dayjs';
 
 import { Iconify } from 'src/components/iconify';
 import {
@@ -43,8 +47,10 @@ type Props = CustomToolbarSettingsButtonProps & {
   options: {
     institutions: FilterOption[];
     contribution_types: FilterOption[];
+    dateRange?: boolean;
   };
   onOpenConfirmDeleteRows: () => void;
+  onExportWithHeader?: () => void;
 };
 
 export function CollectionTableToolbar({
@@ -54,14 +60,15 @@ export function CollectionTableToolbar({
   filteredResults,
   selectedRowCount,
   onOpenConfirmDeleteRows,
+  onExportWithHeader,
   /********/
   settings,
   onChangeSettings,
 }: Props) {
   const { state: currentFilters, setState: updateFilters } = filters;
 
-  const [institution, setStock] = useState<string[]>(currentFilters.institution || []);
-  const [contribution_type, setPublish] = useState<string[]>(
+  const [institution, setInstitution] = useState<string[]>(currentFilters.institution || []);
+  const [contribution_type, setContributionType] = useState<string[]>(
     currentFilters.contribution_type || []
   );
 
@@ -75,22 +82,131 @@ export function CollectionTableToolbar({
     []
   );
 
+  const handleDateChange = useCallback(
+    (field: 'startDate' | 'endDate') => (newValue: Dayjs | Date | null) => {
+      let dateValue: Date | null = null;
+
+      if (newValue) {
+        if (newValue instanceof Date) {
+          dateValue = newValue;
+        } else {
+          dateValue = newValue.toDate();
+        }
+      }
+
+      updateFilters({
+        collection_date: {
+          startDate: currentFilters.collection_date?.startDate || null,
+          endDate: currentFilters.collection_date?.endDate || null,
+          [field]: dateValue,
+        },
+      });
+    },
+    [currentFilters.collection_date, updateFilters]
+  );
+
   const renderLeftPanel = () => (
     <>
       <FilterSelect
         label="Tipo de contribución"
         value={contribution_type}
         options={options.contribution_types}
-        onChange={handleSelect(setPublish)}
+        onChange={handleSelect(setContributionType)}
         onApply={() => updateFilters({ contribution_type })}
       />
       <FilterSelect
         label="Institución"
         value={institution}
         options={options.institutions}
-        onChange={handleSelect(setStock)}
+        onChange={handleSelect(setInstitution)}
         onApply={() => updateFilters({ institution })}
       />
+      {options.dateRange && (
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
+          <DatePicker
+            label="Fecha inicio"
+            value={
+              currentFilters.collection_date?.startDate
+                ? dayjs(currentFilters.collection_date.startDate)
+                : null
+            }
+            onChange={handleDateChange('startDate')}
+            maxDate={
+              currentFilters.collection_date?.endDate
+                ? dayjs(currentFilters.collection_date.endDate)
+                : undefined
+            }
+            slotProps={{
+              textField: {
+                size: 'small',
+                sx: {
+                  flexShrink: 0,
+                  width: { xs: 1, md: 200 },
+                  '& .MuiPickersInputBase-sectionsContainer': {
+                    display: 'flex',
+                    alignItems: 'center',
+                    lineHeight: '40px',
+                  },
+                  '& .MuiInputLabel-root': {
+                    top: '50%',
+                    paddingLeft: 1.5,
+                    transform: 'translateY(-50%)',
+                    display: 'flex',
+                    alignItems: 'center',
+                  },
+                  '& .MuiInputLabel-shrink': {
+                    top: -8,
+                    transform: 'none',
+                    fontSize: '0.75rem',
+                    display: 'inline',
+                  },
+                },
+              },
+            }}
+          />
+          <DatePicker
+            label="Fecha fin"
+            value={
+              currentFilters.collection_date?.endDate
+                ? dayjs(currentFilters.collection_date.endDate)
+                : null
+            }
+            onChange={handleDateChange('endDate')}
+            minDate={
+              currentFilters.collection_date?.startDate
+                ? dayjs(currentFilters.collection_date.startDate)
+                : undefined
+            }
+            slotProps={{
+              textField: {
+                size: 'small',
+                sx: {
+                  flexShrink: 0,
+                  width: { xs: 1, md: 200 },
+                  '& .MuiPickersInputBase-sectionsContainer': {
+                    display: 'flex',
+                    alignItems: 'center',
+                    lineHeight: '40px',
+                  },
+                  '& .MuiInputLabel-root': {
+                    top: '50%',
+                    paddingLeft: 1.5,
+                    transform: 'translateY(-50%)',
+                    display: 'flex',
+                    alignItems: 'center',
+                  },
+                  '& .MuiInputLabel-shrink': {
+                    top: -8,
+                    transform: 'none',
+                    fontSize: '0.75rem',
+                    display: 'inline',
+                  },
+                },
+              },
+            }}
+          />
+        </LocalizationProvider>
+      )}
       <CustomToolbarQuickFilter />
     </>
   );
@@ -110,7 +226,17 @@ export function CollectionTableToolbar({
 
       <CustomToolbarColumnsButton />
       <CustomToolbarFilterButton />
-      <CustomToolbarExportButton />
+      {onExportWithHeader ? (
+        <Button
+          size="small"
+          startIcon={<Iconify icon="solar:export-bold" />}
+          onClick={onExportWithHeader}
+        >
+          Exportar CSV
+        </Button>
+      ) : (
+        <CustomToolbarExportButton />
+      )}
       <CustomToolbarSettingsButton
         settings={settings}
         onChangeSettings={onChangeSettings}
@@ -141,11 +267,11 @@ export function CollectionTableToolbar({
 // ----------------------------------------------------------------------
 
 type FilterSelectProps = {
-  label: string;
-  value: string[];
-  options: FilterOption[];
-  onChange: (event: SelectChangeEvent<string[]>) => void;
-  onApply: () => void;
+  readonly label: string;
+  readonly value: string[];
+  readonly options: FilterOption[];
+  readonly onChange: (event: SelectChangeEvent<string[]>) => void;
+  readonly onApply: () => void;
 };
 
 function FilterSelect({ label, value, options, onChange, onApply }: FilterSelectProps) {

@@ -63,6 +63,7 @@
     "embla-carousel-fade": "^8.6.0",
     "embla-carousel-react": "^8.6.0",
     "es-toolkit": "^1.39.3",
+    "exceljs": "^4.4.0",
     "framer-motion": "^12.18.1",
     "html2canvas": "^1.4.1",
     "i18next": "^25.2.1",
