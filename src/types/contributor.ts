@@ -72,9 +72,9 @@ export interface IContributorCard {
   type: string;
   photo_url: string;
   affiliation_year: number;
-  name_op: string;
+  alias: string;
   contributor_copy_dni_url: string;
-  president_name: string;
+  president_alias: string;
   president_position: string;
   mobile_number: string;
   text_back_one: string;

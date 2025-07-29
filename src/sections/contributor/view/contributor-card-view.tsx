@@ -84,7 +84,7 @@ export function ContributorCardView({ carnetData }: Props) {
         style={{ top: '36px', left: '265px' }}
         className="name-op"
       >
-        {carnetData?.name_op}
+        {carnetData?.alias}
       </div>
       {/* Ciudad */}
       <div
@@ -154,7 +154,7 @@ export function ContributorCardView({ carnetData }: Props) {
         style={{ position: 'absolute', top: '300px', left: '216px' }}
         className="president-name"
       >
-        <strong>{carnetData?.president_name}</strong>
+        <strong>{carnetData?.president_alias}</strong>
       </div>
       {/* Cargo presidente */}
       <div
@@ -162,7 +162,7 @@ export function ContributorCardView({ carnetData }: Props) {
         className="president-role"
       >
         <strong>
-          {carnetData?.president_position} {carnetData?.name_op}
+          {carnetData?.president_position} {carnetData?.alias}
         </strong>
       </div>
       {/* QR */}
@@ -199,18 +199,18 @@ export function ContributorCardView({ carnetData }: Props) {
         border: '1px solid #ccc',
         fontFamily: 'Arial, sans-serif',
         padding: '30px',
-        margin: '40px 20px auto',
+        margin: '20px auto',
       }}
     >
       <div
         style={{
           position: 'absolute',
           top: '103px',
-          left: '58px',
+          left: '50px',
           color: '#003561',
           fontSize: '18px',
           lineHeight: '1.3',
-          maxWidth: '505px',
+          maxWidth: '510px',
           fontFamily: 'Chau Philomene One',
         }}
       >
@@ -220,12 +220,12 @@ export function ContributorCardView({ carnetData }: Props) {
         style={{
           position: 'absolute',
           top: '125px',
-          left: '58px',
+          left: '50px',
           textAlign: 'justify',
           color: '#003561',
           fontSize: '18px',
           lineHeight: '1.3',
-          maxWidth: '505px',
+          maxWidth: '510px',
           fontFamily: 'Chau Philomene One',
         }}
       >
@@ -235,12 +235,12 @@ export function ContributorCardView({ carnetData }: Props) {
         style={{
           position: 'absolute',
           top: '173px',
-          left: '58px',
+          left: '50px',
           textAlign: 'left',
           color: '#003561',
           fontSize: '18px',
           lineHeight: '1.3',
-          maxWidth: '505px',
+          maxWidth: '510px',
           fontFamily: 'Chau Philomene One',
         }}
       >
@@ -250,12 +250,12 @@ export function ContributorCardView({ carnetData }: Props) {
         style={{
           position: 'absolute',
           top: '245px',
-          left: '58px',
+          left: '50px',
           textAlign: 'center',
           color: '#003561',
           fontSize: '16px',
           lineHeight: '1.3',
-          maxWidth: '505px',
+          maxWidth: '510px',
           fontFamily: 'Chau Philomene One',
         }}
       >
@@ -324,7 +324,7 @@ export function ContributorCardView({ carnetData }: Props) {
                   variant="outlined"
                   color="primary"
                 >
-                  Descargar PNG (frontal)
+                  Descargar frontal
                 </Button>
 
                 <CarnetBack />
@@ -334,7 +334,7 @@ export function ContributorCardView({ carnetData }: Props) {
                     variant="outlined"
                     color="primary"
                   >
-                    Descargar PNG (posterior)
+                    Descargar posterior
                   </Button>
                 </div>
               </div>
