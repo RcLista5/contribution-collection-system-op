@@ -17,6 +17,10 @@ export type ICollectionFilters = {
 export type ICollectionTableFilters = {
   contribution_type: string[];
   institution: string[];
+  collection_date?: {
+    startDate: Date | null;
+    endDate: Date | null;
+  };
 };
 
 export type ICollectionReview = {
@@ -97,7 +101,12 @@ export interface ICollectionDetails {
 
 export type ICollectionList = ICollectionDetails[];
 
-export interface ICollectionUpdate extends ICollectionBase {
+export interface ICollectionWithUserId extends ICollectionBase {
+  user_id: string;
+}
+
+
+export interface ICollectionUpdate extends ICollectionWithUserId {
   collection_id: number;
 }
 

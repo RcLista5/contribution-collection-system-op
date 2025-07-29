@@ -17,6 +17,9 @@ import { useTheme } from '@mui/material/styles';
 import { esES } from '@mui/x-data-grid/locales';
 import { Link, Typography } from '@mui/material';
 import { DataGrid, gridClasses } from '@mui/x-data-grid';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
@@ -75,6 +78,10 @@ export function CollectionListView() {
   const filters = useSetState<ICollectionTableFilters>({
     institution: [],
     contribution_type: [],
+    collection_date: {
+      startDate: null,
+      endDate: null,
+    },
   });
 
   const [CONTRIBUTOR_TYPE_OPTIONS, setCatalogs] = useState<SelectOption[]>([]);
@@ -161,8 +168,12 @@ export function CollectionListView() {
       onCancel={confirmDialog.onFalse}
     />
   );
-  const canReset =
-    filters.state.institution.length > 0 || filters.state.contribution_type.length > 0;
+  const canReset = Boolean(
+    filters.state.institution.length > 0 ||
+      filters.state.contribution_type.length > 0 ||
+      filters.state.collection_date?.startDate ||
+      filters.state.collection_date?.endDate
+  );
   return (
     <>
       <DashboardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
@@ -221,6 +232,7 @@ export function CollectionListView() {
                   options={{
                     institutions: CONTRIBUTOR_TYPE_OPTIONS,
                     contribution_types: CONTRIBUTOR_PROVINCE_OPTIONS,
+                    dateRange: true,
                   }}
                   /********/
                   settings={toolbarOptions.settings}
@@ -443,7 +455,7 @@ type ApplyFilterProps = {
 };
 
 function applyFilter({ inputData, filters }: ApplyFilterProps) {
-  const { institution, contribution_type } = filters;
+  const { institution, contribution_type, collection_date } = filters;
 
   if (institution.length) {
     inputData = inputData.filter((collection) =>
@@ -455,6 +467,29 @@ function applyFilter({ inputData, filters }: ApplyFilterProps) {
     inputData = inputData.filter((collection) =>
       contribution_type.includes(String(collection.contribution_type))
     );
+  }
+
+  // Nuevo filtro por rango de fechas
+  if (collection_date?.startDate || collection_date?.endDate) {
+    inputData = inputData.filter((collection) => {
+      const collectionDate = new Date(collection.collection_date);
+
+      if (collection_date.startDate && collection_date.endDate) {
+        return (
+          collectionDate >= collection_date.startDate && collectionDate <= collection_date.endDate
+        );
+      }
+
+      if (collection_date.startDate) {
+        return collectionDate >= collection_date.startDate;
+      }
+
+      if (collection_date.endDate) {
+        return collectionDate <= collection_date.endDate;
+      }
+
+      return true;
+    });
   }
 
   return inputData;

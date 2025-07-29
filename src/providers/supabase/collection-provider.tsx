@@ -3,6 +3,7 @@ import type {
   ICollectionUpdate,
   ICollectionDetails,
   IContributorsNames,
+  ICollectionWithUserId,
 } from 'src/types/collection';
 
 import { supabase } from 'src/lib/supabase';
@@ -35,7 +36,7 @@ export const getCollectionById = async (id: number): Promise<ICollectionDetails>
 };
 
 export const createCollection = async (
-  collection: ICollectionBase
+  collection: ICollectionWithUserId
 ): Promise<ICollectionDetails> => {
   const { data, error } = await supabase.rpc('fn_create_collection', {
     data: collection,
@@ -64,6 +65,7 @@ export const updateCollection = async (
     p_bank_id: collection.bank_id,
     p_account_number: collection.account_number,
     p_link_deposit: collection.link_deposit,
+    p_user_id: collection.user_id,
   });
   if (error) throw error;
   return data;
