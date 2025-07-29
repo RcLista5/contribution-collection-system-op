@@ -197,12 +197,10 @@ export function CollectionListView() {
     document.body.removeChild(link);
   };
 
-  // Función personalizada para exportar Excel con encabezado
   const handleExportToExcel = useCallback(async () => {
     const currentDate = new Date().toLocaleDateString('es-ES');
     const currentTime = new Date().toLocaleTimeString('es-ES');
 
-    // Filtrar columnas visibles excluyendo acciones
     const visibleColumns = columns.filter(
       (col) =>
         col.field !== 'actions' &&
@@ -210,76 +208,67 @@ export function CollectionListView() {
         columnVisibilityModel[col.field] !== false
     );
 
-    // Crear workbook
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Contribuciones');
 
-    // Agregar encabezado personalizado con estilo
-    worksheet.addRow(['Sistema de Gestión de Aportes']);
+    worksheet.addRow(['Sistema de Recaudación de Aportes']);
     worksheet.addRow(['Reporte de Contribuciones']);
     worksheet.addRow([`Fecha de generación: ${currentDate}`]);
     worksheet.addRow([`Hora de generación: ${currentTime}`]);
     worksheet.addRow([`Total de registros: ${dataProcessed.length}`]);
     worksheet.addRow([]); // Línea vacía
 
-    // Estilo para el encabezado
     worksheet.getRow(1).font = { bold: true, size: 16 };
     worksheet.getRow(2).font = { bold: true, size: 14 };
     worksheet.getRow(3).font = { italic: true };
     worksheet.getRow(4).font = { italic: true };
     worksheet.getRow(5).font = { italic: true };
 
-    // Agregar encabezados de columnas
     const headers = visibleColumns.map((col) => col.headerName || col.field);
     const headerRow = worksheet.addRow(headers);
-    
-    // Estilo para encabezados de columnas
+
     headerRow.eachCell((cell) => {
       cell.font = { bold: true };
       cell.fill = {
         type: 'pattern',
         pattern: 'solid',
-        fgColor: { argb: 'FFE0E0E0' }
+        fgColor: { argb: 'FFE0E0E0' },
       };
       cell.border = {
         top: { style: 'thin' },
         left: { style: 'thin' },
         bottom: { style: 'thin' },
-        right: { style: 'thin' }
+        right: { style: 'thin' },
       };
     });
 
-    // Agregar datos
     dataProcessed.forEach((row) => {
       const rowData = visibleColumns.map((col) => {
         const value = (row as any)[col.field];
         return value || '';
       });
       const dataRow = worksheet.addRow(rowData);
-      
-      // Estilo para filas de datos
+
       dataRow.eachCell((cell) => {
         cell.border = {
           top: { style: 'thin' },
           left: { style: 'thin' },
           bottom: { style: 'thin' },
-          right: { style: 'thin' }
+          right: { style: 'thin' },
         };
       });
     });
 
-    // Ajustar ancho de columnas
     visibleColumns.forEach((col, index) => {
       const column = worksheet.getColumn(index + 1);
       column.width = Math.max(col.headerName?.length || 10, 15);
     });
 
-    // Generar archivo
     const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], { 
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+    const blob = new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     });
-    
+
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
@@ -641,20 +630,8 @@ function applyFilter({ inputData, filters }: ApplyFilterProps) {
   }
 
   if (collection_date?.startDate || collection_date?.endDate) {
-    console.log('Filtros de fecha activos:', {
-      startDate: collection_date?.startDate,
-      endDate: collection_date?.endDate,
-    });
-
     inputData = inputData.filter((collection, index) => {
       const collectionDateStr = collection.collection_date;
-
-      if (index < 3) {
-        console.log(`Registro ${index}:`, {
-          original: collectionDateStr,
-          type: typeof collectionDateStr,
-        });
-      }
 
       const dateToString = (date: Date) => {
         const year = date.getFullYear();
@@ -669,19 +646,6 @@ function applyFilter({ inputData, filters }: ApplyFilterProps) {
 
         const isInRange = collectionDateStr >= startDateStr && collectionDateStr <= endDateStr;
 
-        if (index < 3) {
-          console.log(`Comparación registro ${index}:`, {
-            collectionDate: collectionDateStr,
-            startDate: startDateStr,
-            endDate: endDateStr,
-            isInRange,
-            comparison: {
-              'collection >= start': collectionDateStr >= startDateStr,
-              'collection <= end': collectionDateStr <= endDateStr,
-            },
-          });
-        }
-
         return isInRange;
       }
 
@@ -689,28 +653,12 @@ function applyFilter({ inputData, filters }: ApplyFilterProps) {
         const startDateStr = dateToString(new Date(collection_date.startDate));
         const isValid = collectionDateStr >= startDateStr;
 
-        if (index < 3) {
-          console.log(`Comparación desde ${index}:`, {
-            collectionDate: collectionDateStr,
-            startDate: startDateStr,
-            isValid,
-          });
-        }
-
         return isValid;
       }
 
       if (collection_date.endDate) {
         const endDateStr = dateToString(new Date(collection_date.endDate));
         const isValid = collectionDateStr <= endDateStr;
-
-        if (index < 3) {
-          console.log(`Comparación hasta ${index}:`, {
-            collectionDate: collectionDateStr,
-            endDate: endDateStr,
-            isValid,
-          });
-        }
 
         return isValid;
       }

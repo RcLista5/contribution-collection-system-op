@@ -100,7 +100,7 @@ export function ContributorListView() {
     const currentDate = new Date().toLocaleDateString('es-ES');
 
     const header = [
-      `Sistema de Gestión de Aportes`,
+      `Sistema de Recaudación de Aportes`,
       `Reporte de Aportantes`,
       `Fecha de generación: ${currentDate}`,
       `Total de registros: ${dataFiltered.length}`,
@@ -168,7 +168,7 @@ export function ContributorListView() {
     const worksheet = workbook.addWorksheet('Aportantes');
 
     // Agregar encabezado personalizado con estilo
-    worksheet.addRow(['Sistema de Gestión de Aportes']);
+    worksheet.addRow(['Sistema de Recaudación de Aportes']);
     worksheet.addRow(['Reporte de Aportantes']);
     worksheet.addRow([`Fecha de generación: ${currentDate}`]);
     worksheet.addRow([`Hora de generación: ${currentTime}`]);
@@ -185,20 +185,20 @@ export function ContributorListView() {
     // Agregar encabezados de columnas
     const headers = visibleColumns.map((col) => col.headerName || col.field);
     const headerRow = worksheet.addRow(headers);
-    
+
     // Estilo para encabezados de columnas
     headerRow.eachCell((cell) => {
       cell.font = { bold: true };
       cell.fill = {
         type: 'pattern',
         pattern: 'solid',
-        fgColor: { argb: 'FFE0E0E0' }
+        fgColor: { argb: 'FFE0E0E0' },
       };
       cell.border = {
         top: { style: 'thin' },
         left: { style: 'thin' },
         bottom: { style: 'thin' },
-        right: { style: 'thin' }
+        right: { style: 'thin' },
       };
     });
 
@@ -209,14 +209,14 @@ export function ContributorListView() {
         return value || '';
       });
       const dataRow = worksheet.addRow(rowData);
-      
+
       // Estilo para filas de datos
       dataRow.eachCell((cell) => {
         cell.border = {
           top: { style: 'thin' },
           left: { style: 'thin' },
           bottom: { style: 'thin' },
-          right: { style: 'thin' }
+          right: { style: 'thin' },
         };
       });
     });
@@ -229,10 +229,10 @@ export function ContributorListView() {
 
     // Generar archivo
     const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], { 
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+    const blob = new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     });
-    
+
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
