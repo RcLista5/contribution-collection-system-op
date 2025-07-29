@@ -129,10 +129,36 @@ export function CollectionTableToolbar({
                 : null
             }
             onChange={handleDateChange('startDate')}
+            maxDate={
+              currentFilters.collection_date?.endDate
+                ? dayjs(currentFilters.collection_date.endDate)
+                : undefined
+            }
             slotProps={{
               textField: {
                 size: 'small',
-                sx: { minWidth: 180 },
+                sx: {
+                  flexShrink: 0,
+                  width: { xs: 1, md: 200 },
+                  '& .MuiPickersInputBase-sectionsContainer': {
+                    display: 'flex',
+                    alignItems: 'center',
+                    lineHeight: '40px',
+                  },
+                  '& .MuiInputLabel-root': {
+                    top: '50%',
+                    paddingLeft: 1.5,
+                    transform: 'translateY(-50%)',
+                    display: 'flex',
+                    alignItems: 'center',
+                  },
+                  '& .MuiInputLabel-shrink': {
+                    top: -8,
+                    transform: 'none',
+                    fontSize: '0.75rem',
+                    display: 'inline',
+                  },
+                },
               },
             }}
           />
@@ -144,10 +170,36 @@ export function CollectionTableToolbar({
                 : null
             }
             onChange={handleDateChange('endDate')}
+            minDate={
+              currentFilters.collection_date?.startDate
+                ? dayjs(currentFilters.collection_date.startDate)
+                : undefined
+            }
             slotProps={{
               textField: {
                 size: 'small',
-                sx: { minWidth: 180 },
+                sx: {
+                  flexShrink: 0,
+                  width: { xs: 1, md: 200 },
+                  '& .MuiPickersInputBase-sectionsContainer': {
+                    display: 'flex',
+                    alignItems: 'center',
+                    lineHeight: '40px',
+                  },
+                  '& .MuiInputLabel-root': {
+                    top: '50%',
+                    paddingLeft: 1.5,
+                    transform: 'translateY(-50%)',
+                    display: 'flex',
+                    alignItems: 'center',
+                  },
+                  '& .MuiInputLabel-shrink': {
+                    top: -8,
+                    transform: 'none',
+                    fontSize: '0.75rem',
+                    display: 'inline',
+                  },
+                },
               },
             }}
           />

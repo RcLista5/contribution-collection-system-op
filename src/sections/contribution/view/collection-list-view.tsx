@@ -17,9 +17,6 @@ import { useTheme } from '@mui/material/styles';
 import { esES } from '@mui/x-data-grid/locales';
 import { Link, Typography } from '@mui/material';
 import { DataGrid, gridClasses } from '@mui/x-data-grid';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
@@ -469,23 +466,79 @@ function applyFilter({ inputData, filters }: ApplyFilterProps) {
     );
   }
 
-  // Nuevo filtro por rango de fechas
   if (collection_date?.startDate || collection_date?.endDate) {
-    inputData = inputData.filter((collection) => {
-      const collectionDate = new Date(collection.collection_date);
+    console.log('Filtros de fecha activos:', {
+      startDate: collection_date?.startDate,
+      endDate: collection_date?.endDate,
+    });
+
+    inputData = inputData.filter((collection, index) => {
+      const collectionDateStr = collection.collection_date;
+
+      if (index < 3) {
+        console.log(`Registro ${index}:`, {
+          original: collectionDateStr,
+          type: typeof collectionDateStr,
+        });
+      }
+
+      const dateToString = (date: Date) => {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      };
 
       if (collection_date.startDate && collection_date.endDate) {
-        return (
-          collectionDate >= collection_date.startDate && collectionDate <= collection_date.endDate
-        );
+        const startDateStr = dateToString(new Date(collection_date.startDate));
+        const endDateStr = dateToString(new Date(collection_date.endDate));
+
+        const isInRange = collectionDateStr >= startDateStr && collectionDateStr <= endDateStr;
+
+        if (index < 3) {
+          console.log(`Comparación registro ${index}:`, {
+            collectionDate: collectionDateStr,
+            startDate: startDateStr,
+            endDate: endDateStr,
+            isInRange,
+            comparison: {
+              'collection >= start': collectionDateStr >= startDateStr,
+              'collection <= end': collectionDateStr <= endDateStr,
+            },
+          });
+        }
+
+        return isInRange;
       }
 
       if (collection_date.startDate) {
-        return collectionDate >= collection_date.startDate;
+        const startDateStr = dateToString(new Date(collection_date.startDate));
+        const isValid = collectionDateStr >= startDateStr;
+
+        if (index < 3) {
+          console.log(`Comparación desde ${index}:`, {
+            collectionDate: collectionDateStr,
+            startDate: startDateStr,
+            isValid,
+          });
+        }
+
+        return isValid;
       }
 
       if (collection_date.endDate) {
-        return collectionDate <= collection_date.endDate;
+        const endDateStr = dateToString(new Date(collection_date.endDate));
+        const isValid = collectionDateStr <= endDateStr;
+
+        if (index < 3) {
+          console.log(`Comparación hasta ${index}:`, {
+            collectionDate: collectionDateStr,
+            endDate: endDateStr,
+            isValid,
+          });
+        }
+
+        return isValid;
       }
 
       return true;
