@@ -1,30 +1,33 @@
-import type { UseSetStateReturn } from 'minimal-shared/hooks';
 import type { SelectChangeEvent } from '@mui/material/Select';
 import type { ICollectionTableFilters } from 'src/types/collection';
 import type { CustomToolbarSettingsButtonProps } from 'src/components/custom-data-grid';
 
+import dayjs, { type Dayjs } from 'dayjs';
 import { useState, useCallback } from 'react';
 import { varAlpha } from 'minimal-shared/utils';
+import { usePopover, type UseSetStateReturn } from 'minimal-shared/hooks';
 
+import { Menu } from '@mui/material';
 import Button from '@mui/material/Button';
 import Select from '@mui/material/Select';
-import { Toolbar } from '@mui/x-data-grid';
 import MenuItem from '@mui/material/MenuItem';
 import Checkbox from '@mui/material/Checkbox';
 import InputLabel from '@mui/material/InputLabel';
 import FormControl from '@mui/material/FormControl';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { Toolbar, useGridApiContext } from '@mui/x-data-grid';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import dayjs, { type Dayjs } from 'dayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+
+import { ExportIcon } from 'src/theme/core/components/mui-x-data-grid';
 
 import { Iconify } from 'src/components/iconify';
 import {
   ToolbarContainer,
   ToolbarLeftPanel,
   ToolbarRightPanel,
+  ToolbarButtonBase,
   CustomToolbarQuickFilter,
-  CustomToolbarExportButton,
   CustomToolbarFilterButton,
   CustomToolbarColumnsButton,
   CustomToolbarSettingsButton,
@@ -51,6 +54,7 @@ type Props = CustomToolbarSettingsButtonProps & {
   };
   onOpenConfirmDeleteRows: () => void;
   onExportWithHeader?: () => void;
+  onExportToExcel?: () => void;
 };
 
 export function CollectionTableToolbar({
@@ -61,6 +65,7 @@ export function CollectionTableToolbar({
   selectedRowCount,
   onOpenConfirmDeleteRows,
   onExportWithHeader,
+  onExportToExcel,
   /********/
   settings,
   onChangeSettings,
@@ -108,7 +113,7 @@ export function CollectionTableToolbar({
   const renderLeftPanel = () => (
     <>
       <FilterSelect
-        label="Tipo de contribución"
+        label="Tipo de aporte"
         value={contribution_type}
         options={options.contribution_types}
         onChange={handleSelect(setContributionType)}
@@ -210,7 +215,9 @@ export function CollectionTableToolbar({
       <CustomToolbarQuickFilter />
     </>
   );
-
+  const apiRef = useGridApiContext();
+  const label = apiRef.current.getLocaleText('toolbarExport');
+  const { open, anchorEl, onClose, onOpen } = usePopover();
   const renderRightPanel = () => (
     <>
       {!!selectedRowCount && (
@@ -226,17 +233,44 @@ export function CollectionTableToolbar({
 
       <CustomToolbarColumnsButton />
       <CustomToolbarFilterButton />
-      {onExportWithHeader ? (
-        <Button
-          size="small"
-          startIcon={<Iconify icon="solar:export-bold" />}
-          onClick={onExportWithHeader}
-        >
+      <ToolbarButtonBase
+        id="export-menu-trigger"
+        aria-controls="export-menu"
+        aria-haspopup="true"
+        aria-expanded={open ? 'true' : undefined}
+        onClick={onOpen}
+        label={String(label)}
+        icon={<ExportIcon />}
+      />
+      <Menu
+        id="export-menu"
+        open={open}
+        anchorEl={anchorEl}
+        onClose={onClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        slotProps={{
+          list: {
+            'aria-labelledby': 'export-menu-trigger',
+          },
+        }}
+      >
+        <MenuItem onClick={onExportToExcel}>
+          <Iconify
+            icon="solar:file-text-bold"
+            style={{ marginRight: 8 }}
+          />
+          Exportar Excel
+        </MenuItem>
+
+        <MenuItem onClick={onExportWithHeader}>
+          <Iconify
+            icon="solar:export-bold"
+            style={{ marginRight: 8 }}
+          />
           Exportar CSV
-        </Button>
-      ) : (
-        <CustomToolbarExportButton />
-      )}
+        </MenuItem>
+      </Menu>
       <CustomToolbarSettingsButton
         settings={settings}
         onChangeSettings={onChangeSettings}

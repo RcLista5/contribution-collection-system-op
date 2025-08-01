@@ -127,14 +127,16 @@ export function CollectionListView() {
     filters: filters.state,
   });
 
-  const processDataForExport = useCallback((data: ICollectionDetails[]) => {
-    return data.map((item) => ({
-      ...item,
-      contributor_name: item.contributor?.full_name || '',
-      contributor_dni: item.contributor?.dni || '',
-      contributor_id_export: item.contributor?.id || '',
-    }));
-  }, []);
+  const processDataForExport = useCallback(
+    (data: ICollectionDetails[]) =>
+      data.map((item) => ({
+        ...item,
+        contributor_name: item.contributor?.full_name || '',
+        contributor_dni: item.contributor?.dni || '',
+        contributor_id_export: item.contributor?.id || '',
+      })),
+    []
+  );
 
   const dataProcessed = processDataForExport(dataFiltered);
 
@@ -145,7 +147,7 @@ export function CollectionListView() {
 
     const header = [
       `Sistema de Recaudación de Aportes`,
-      `Reporte de Contribuciones`,
+      `Reporte de Aportes`,
       `Fecha de generación: ${currentDate}`,
       `Total de registros: ${dataProcessed.length}`,
       ``,
@@ -209,10 +211,10 @@ export function CollectionListView() {
     );
 
     const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet('Contribuciones');
+    const worksheet = workbook.addWorksheet('Aportes');
 
     worksheet.addRow(['Sistema de Recaudación de Aportes']);
-    worksheet.addRow(['Reporte de Contribuciones']);
+    worksheet.addRow(['Reporte de Aportes']);
     worksheet.addRow([`Fecha de generación: ${currentDate}`]);
     worksheet.addRow([`Hora de generación: ${currentTime}`]);
     worksheet.addRow([`Total de registros: ${dataProcessed.length}`]);
@@ -272,7 +274,7 @@ export function CollectionListView() {
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
-    link.setAttribute('download', `contribuciones_${new Date().toISOString().split('T')[0]}.xlsx`);
+    link.setAttribute('download', `aportes_${new Date().toISOString().split('T')[0]}.xlsx`);
     link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();
@@ -331,14 +333,14 @@ export function CollectionListView() {
           ]}
           action={
             <>
-              <Button
+              {/* <Button
                 variant="outlined"
                 startIcon={<Iconify icon="solar:file-text-bold" />}
                 onClick={handleExportToExcel}
                 sx={{ mr: 1 }}
               >
                 Exportar Excel
-              </Button>
+              </Button> */}
               <Button
                 component={RouterLink}
                 href={paths.dashboard.contribution.new}
@@ -393,6 +395,7 @@ export function CollectionListView() {
                   settings={toolbarOptions.settings}
                   onChangeSettings={toolbarOptions.onChangeSettings}
                   onExportWithHeader={handleExportWithHeader}
+                  onExportToExcel={handleExportToExcel}
                 />
               ),
             }}
@@ -525,7 +528,7 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
       },
       {
         field: 'contribution_type',
-        headerName: 'Tipo de contribución',
+        headerName: 'Tipo de aporte',
         width: 160,
       },
       {
