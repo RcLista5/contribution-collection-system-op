@@ -95,7 +95,7 @@ export const CollectionCreateSchema = zod.object({
   role_id: schemaHelper.nullableInput(zod.number().min(1, { message: 'Cargo requerido!' }), {
     message: 'Cargo requerido!',
   }),
-  bank_id: zod.number().optional(),
+  bank_id: zod.number().optional().nullable(),
   account_number: zod
     .string()
     .min(10, { message: 'El número de cuenta debe tener al menos 10 caracteres' })
