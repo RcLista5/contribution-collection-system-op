@@ -1,45 +1,36 @@
 import type { SelectChangeEvent } from '@mui/material/Select';
-import type { ICollectionTableFilters } from 'src/types/collection';
 import type { CustomToolbarSettingsButtonProps } from 'src/components/custom-data-grid';
+import type { ICollectionTableFilters } from 'src/types/collection';
 
 import dayjs, { type Dayjs } from 'dayjs';
-import { useState, useCallback } from 'react';
-import { varAlpha } from 'minimal-shared/utils';
 import { usePopover, type UseSetStateReturn } from 'minimal-shared/hooks';
+import { varAlpha } from 'minimal-shared/utils';
+import { useCallback, useState } from 'react';
 
 import { Menu } from '@mui/material';
 import Button from '@mui/material/Button';
-import Select from '@mui/material/Select';
-import MenuItem from '@mui/material/MenuItem';
 import Checkbox from '@mui/material/Checkbox';
-import InputLabel from '@mui/material/InputLabel';
 import FormControl from '@mui/material/FormControl';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-<<<<<<< HEAD
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-=======
+import InputLabel from '@mui/material/InputLabel';
+import MenuItem from '@mui/material/MenuItem';
+import Select from '@mui/material/Select';
 import { Toolbar, useGridApiContext } from '@mui/x-data-grid';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-
-import { ExportIcon } from 'src/theme/core/components/mui-x-data-grid';
->>>>>>> 72090ea4413f608257ae8420690a64709624b823
-
-import { Iconify } from 'src/components/iconify';
 import {
+  CustomToolbarColumnsButton,
+  CustomToolbarFilterButton,
+  CustomToolbarQuickFilter,
+  CustomToolbarSettingsButton,
+  ToolbarButtonBase,
   ToolbarContainer,
   ToolbarLeftPanel,
   ToolbarRightPanel,
-  ToolbarButtonBase,
-  CustomToolbarQuickFilter,
-  CustomToolbarFilterButton,
-  CustomToolbarColumnsButton,
-  CustomToolbarSettingsButton,
 } from 'src/components/custom-data-grid';
-
+import { Iconify } from 'src/components/iconify';
+import { ExportIcon } from 'src/theme/core/components/mui-x-data-grid';
 import { CollectionTableFiltersResult } from './collection-table-filters-result';
-
 // ----------------------------------------------------------------------
 
 type FilterOption = {
