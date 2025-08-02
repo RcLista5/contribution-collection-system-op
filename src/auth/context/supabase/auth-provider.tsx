@@ -31,14 +31,20 @@ export function AuthProvider({ children }: Props) {
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
   const intervalIdRef = useRef<NodeJS.Timeout | null>(null);
 
-  const logout = async () => {
+  // const logout = async () => {
+  //   await supabase.auth.signOut();
+  //   setState({ user: null, loading: false });
+  //   delete axios.defaults.headers.common.Authorization;
+  //   localStorage.removeItem('lastActivity');
+  // };
+  const logout = useCallback(async () => {
     await supabase.auth.signOut();
     setState({ user: null, loading: false });
     delete axios.defaults.headers.common.Authorization;
     localStorage.removeItem('lastActivity');
-  };
+  }, [setState]);
 
-  const resetInactivityTimeout = () => {
+  const resetInactivityTimeout = useCallback(() => {
     lastActivityRef.current = Date.now();
     localStorage.setItem('lastActivity', String(lastActivityRef.current));
 
@@ -58,7 +64,28 @@ export function AuthProvider({ children }: Props) {
       },
       AUTO_LOGOUT_MINUTES * 60 * 1000
     );
-  };
+  }, [logout]);
+  // const resetInactivityTimeout = () => {
+  //   lastActivityRef.current = Date.now();
+  //   localStorage.setItem('lastActivity', String(lastActivityRef.current));
+
+  //   if (timeoutIdRef.current) clearTimeout(timeoutIdRef.current);
+
+  //   timeoutIdRef.current = setTimeout(
+  //     () => {
+  //       const now = Date.now();
+  //       const last = Number(localStorage.getItem('lastActivity') || '0');
+  //       const diff = (now - last) / 1000 / 60;
+
+  //       if (diff >= AUTO_LOGOUT_MINUTES) {
+  //         logout();
+  //       } else {
+  //         resetInactivityTimeout(); // reset si aún está dentro del tiempo permitido
+  //       }
+  //     },
+  //     AUTO_LOGOUT_MINUTES * 60 * 1000
+  //   );
+  // };
 
   const checkUserSession = useCallback(async () => {
     try {
