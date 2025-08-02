@@ -151,13 +151,8 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   const methods = useForm<CollectionCreateSchemaType>({
     resolver: zodResolver(CollectionCreateSchema),
     defaultValues: collection ?? defaultValues,
-    // values: collection,
   });
-  // const methods = useForm<ContributorCreateSchemaType>({
-  //     resolver: zodResolver(ContributorCreateSchema),
-  //     defaultValues,
-  //     values: currentContributor,
-  //   });
+
   const {
     reset,
     handleSubmit,
@@ -166,6 +161,9 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
 
   const onSubmit = handleSubmit(async (data) => {
     try {
+      if (data.bank_id === 0) {
+        data.bank_id = null;
+      }
       if (isEdit) {
         const payload = {
           user_id: user?.id,
@@ -287,13 +285,13 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                 <Item
                   label="Nombres completos"
                   value={
-                    contributorDetail?.first_name +
+                    (contributorDetail?.first_name || '-') +
                     ' ' +
-                    contributorDetail?.middle_name +
+                    (contributorDetail?.middle_name || '-') +
                     ' ' +
-                    contributorDetail?.last_name +
+                    (contributorDetail?.last_name || '-') +
                     ' ' +
-                    contributorDetail?.second_last_name
+                    (contributorDetail?.second_last_name || '-')
                   }
                 />
               </Box>
@@ -314,7 +312,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                   value={
                     contributorDetail?.affiliation_date
                       ? dayjs(contributorDetail.affiliation_date).format('DD/MM/YYYY')
-                      : 'No disponible'
+                      : '-'
                   }
                 />
               </Box>

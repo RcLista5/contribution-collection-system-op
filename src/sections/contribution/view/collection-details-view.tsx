@@ -147,7 +147,7 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
                   value={
                     collection?.contributor?.affiliation_date
                       ? dayjs(collection.contributor?.affiliation_date).format('DD/MM/YYYY')
-                      : 'No disponible'
+                      : '-'
                   }
                 />
               </Box>
