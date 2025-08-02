@@ -1,35 +1,38 @@
 import type { SelectChangeEvent } from '@mui/material/Select';
-import type { CustomToolbarSettingsButtonProps } from 'src/components/custom-data-grid';
 import type { ICollectionTableFilters } from 'src/types/collection';
+import type { CustomToolbarSettingsButtonProps } from 'src/components/custom-data-grid';
 
 import dayjs, { type Dayjs } from 'dayjs';
-import { usePopover, type UseSetStateReturn } from 'minimal-shared/hooks';
+import { useState, useCallback } from 'react';
 import { varAlpha } from 'minimal-shared/utils';
-import { useCallback, useState } from 'react';
+import { usePopover, type UseSetStateReturn } from 'minimal-shared/hooks';
 
 import { Menu } from '@mui/material';
 import Button from '@mui/material/Button';
-import Checkbox from '@mui/material/Checkbox';
-import FormControl from '@mui/material/FormControl';
-import InputLabel from '@mui/material/InputLabel';
-import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
+import Checkbox from '@mui/material/Checkbox';
+import MenuItem from '@mui/material/MenuItem';
+import InputLabel from '@mui/material/InputLabel';
+import FormControl from '@mui/material/FormControl';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { Toolbar, useGridApiContext } from '@mui/x-data-grid';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+
+import { ExportIcon } from 'src/theme/core/components/mui-x-data-grid';
+
+import { Iconify } from 'src/components/iconify';
 import {
-  CustomToolbarColumnsButton,
-  CustomToolbarFilterButton,
-  CustomToolbarQuickFilter,
-  CustomToolbarSettingsButton,
-  ToolbarButtonBase,
   ToolbarContainer,
   ToolbarLeftPanel,
+  ToolbarButtonBase,
   ToolbarRightPanel,
+  CustomToolbarQuickFilter,
+  CustomToolbarFilterButton,
+  CustomToolbarColumnsButton,
+  CustomToolbarSettingsButton,
 } from 'src/components/custom-data-grid';
-import { Iconify } from 'src/components/iconify';
-import { ExportIcon } from 'src/theme/core/components/mui-x-data-grid';
+
 import { CollectionTableFiltersResult } from './collection-table-filters-result';
 // ----------------------------------------------------------------------
 
