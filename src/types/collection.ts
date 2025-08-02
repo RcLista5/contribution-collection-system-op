@@ -105,7 +105,6 @@ export interface ICollectionWithUserId extends ICollectionBase {
   user_id: string;
 }
 
-
 export interface ICollectionUpdate extends ICollectionWithUserId {
   collection_id: number;
 }
