@@ -316,14 +316,14 @@ export function ContributorListView() {
           ]}
           action={
             <>
-              <Button
+              {/* <Button
                 variant="outlined"
                 startIcon={<Iconify icon="solar:file-text-bold" />}
                 onClick={handleExportToExcel}
                 sx={{ mr: 1 }}
               >
                 Exportar Excel
-              </Button>
+              </Button> */}
               <Button
                 component={RouterLink}
                 href={paths.dashboard.contributor.new}
@@ -378,6 +378,7 @@ export function ContributorListView() {
                   settings={toolbarOptions.settings}
                   onChangeSettings={toolbarOptions.onChangeSettings}
                   onExportWithHeader={handleExportWithHeader}
+                  onExportToExcel={handleExportToExcel}
                 />
               ),
             }}
