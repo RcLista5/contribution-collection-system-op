@@ -1,3 +1,4 @@
+import type { z as zod } from 'zod';
 import type { ICatalogs } from 'src/types/catalog';
 import type {
   ICollectionBase,
@@ -8,7 +9,6 @@ import type {
 } from 'src/types/collection';
 
 import dayjs from 'dayjs';
-import { z as zod } from 'zod';
 import { useForm } from 'react-hook-form';
 import { useState, useEffect } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
@@ -34,14 +34,15 @@ import { useContributorById } from 'src/hooks/use-cotributors';
 import { useCreateCollection, useUpdateCollection } from 'src/hooks/use-collections';
 
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
+import { CollectionCreateSchema } from 'src/validations/collection.validation';
 
 import { toast } from 'src/components/snackbar';
 import { AnimateBorder } from 'src/components/animate';
 import { Form, Field } from 'src/components/hook-form';
 
-import { ContributorsAutocomplete } from './contributor-autocomplete';
-import { CollectionCreateSchema } from 'src/validations/collection.validation';
 import { useMockedUser } from 'src/auth/hooks';
+
+import { ContributorsAutocomplete } from './contributor-autocomplete';
 
 export type CollectionCreateSchemaType = zod.infer<typeof CollectionCreateSchema>;
 

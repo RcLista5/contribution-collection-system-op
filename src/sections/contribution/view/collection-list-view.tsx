@@ -127,14 +127,16 @@ export function CollectionListView() {
     filters: filters.state,
   });
 
-  const processDataForExport = useCallback((data: ICollectionDetails[]) => {
-    return data.map((item) => ({
-      ...item,
-      contributor_name: item.contributor?.full_name || '',
-      contributor_dni: item.contributor?.dni || '',
-      contributor_id_export: item.contributor?.id || '',
-    }));
-  }, []);
+  const processDataForExport = useCallback(
+    (data: ICollectionDetails[]) =>
+      data.map((item) => ({
+        ...item,
+        contributor_name: item.contributor?.full_name || '',
+        contributor_dni: item.contributor?.dni || '',
+        contributor_id_export: item.contributor?.id || '',
+      })),
+    []
+  );
 
   const dataProcessed = processDataForExport(dataFiltered);
 
@@ -151,39 +153,39 @@ export function CollectionListView() {
       ``,
     ].join('\n');
 
+    const convertToCSV = (data: any[], gridColumns: GridColDef[]) => {
+      if (data.length === 0) return '';
+
+      const visibleColumns = gridColumns.filter(
+        (col) =>
+          col.field !== 'actions' &&
+          !['contributor', 'contributor_id_export'].includes(col.field) &&
+          columnVisibilityModel[col.field] !== false
+      );
+
+      const csvHeaders = visibleColumns.map((col) => col.headerName || col.field).join(',');
+
+      const csvRows = data.map((row) =>
+        visibleColumns
+          .map((col) => {
+            const value = row[col.field];
+            if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
+              return `"${value.replace(/"/g, '""')}"`;
+            }
+            return value || '';
+          })
+          .join(',')
+      );
+
+      return [csvHeaders, ...csvRows].join('\n');
+    };
+
     const csvContent = convertToCSV(dataProcessed, columns);
 
     const finalContent = header + '\n' + csvContent;
 
     downloadCSV(finalContent, `aportes_${new Date().toISOString().split('T')[0]}.csv`);
-  }, [dataProcessed, columns]);
-
-  const convertToCSV = (data: any[], columns: GridColDef[]) => {
-    if (data.length === 0) return '';
-
-    const visibleColumns = columns.filter(
-      (col) =>
-        col.field !== 'actions' &&
-        !['contributor', 'contributor_id_export'].includes(col.field) &&
-        columnVisibilityModel[col.field] !== false
-    );
-
-    const csvHeaders = visibleColumns.map((col) => col.headerName || col.field).join(',');
-
-    const csvRows = data.map((row) =>
-      visibleColumns
-        .map((col) => {
-          const value = row[col.field];
-          if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
-            return `"${value.replace(/"/g, '""')}"`;
-          }
-          return value || '';
-        })
-        .join(',')
-    );
-
-    return [csvHeaders, ...csvRows].join('\n');
-  };
+  }, [dataProcessed, columns, columnVisibilityModel]);
 
   const downloadCSV = (content: string, filename: string) => {
     const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });

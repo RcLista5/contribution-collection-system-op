@@ -1,4 +1,5 @@
 import { z as zod } from 'zod';
+
 import { schemaHelper } from 'src/components/hook-form';
 
 export const CollectionCreateSchema = zod.object({

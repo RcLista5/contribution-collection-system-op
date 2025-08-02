@@ -3,6 +3,7 @@ import type { SelectChangeEvent } from '@mui/material/Select';
 import type { ICollectionTableFilters } from 'src/types/collection';
 import type { CustomToolbarSettingsButtonProps } from 'src/components/custom-data-grid';
 
+import dayjs, { type Dayjs } from 'dayjs';
 import { useState, useCallback } from 'react';
 import { varAlpha } from 'minimal-shared/utils';
 
@@ -14,9 +15,8 @@ import Checkbox from '@mui/material/Checkbox';
 import InputLabel from '@mui/material/InputLabel';
 import FormControl from '@mui/material/FormControl';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import dayjs, { type Dayjs } from 'dayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
 import { Iconify } from 'src/components/iconify';
 import {

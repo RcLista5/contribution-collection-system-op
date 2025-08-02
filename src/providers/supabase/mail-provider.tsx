@@ -19,7 +19,7 @@ export const sendEmailActivationUser = async (email: string, password: string, n
       },
     });
   if (errorGenerateLink) throw errorGenerateLink;
-  const { data, error } = await supabase.functions.invoke('send-activation-email', {
+  const { error } = await supabase.functions.invoke('send-activation-email', {
     headers: {
       Authorization: `Bearer ${session?.access_token}`,
     },

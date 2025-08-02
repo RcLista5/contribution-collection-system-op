@@ -126,7 +126,8 @@ export function AuthProvider({ children }: Props) {
       window.removeEventListener('scroll', handleActivity);
       window.removeEventListener('mousemove', handleActivity);
     };
-  }, [checkUserSession]);
+  }, [checkUserSession, resetInactivityTimeout]);
+
   // ----------------------------------------------------------------------
 
   const checkAuthenticated = state.user ? 'authenticated' : 'unauthenticated';
