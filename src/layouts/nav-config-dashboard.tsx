@@ -1,46 +1,23 @@
 import type { NavSectionProps } from 'src/components/nav-section';
 
+import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
+import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
+import PeopleRoundedIcon from '@mui/icons-material/PeopleRounded';
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
+import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
+import AccountBoxRoundedIcon from '@mui/icons-material/AccountBoxRounded';
+import ContactEmergencyRoundedIcon from '@mui/icons-material/ContactEmergencyRounded';
+
 import { paths } from 'src/routes/paths';
 
-import { CONFIG } from 'src/global-config';
-
-import { Label } from 'src/components/label';
-import { SvgColor } from 'src/components/svg-color';
-
-// ----------------------------------------------------------------------
-
-const icon = (name: string) => (
-  <SvgColor src={`${CONFIG.assetsDir}/assets/icons/navbar/${name}.svg`} />
-);
-
 const ICONS = {
-  job: icon('ic-job'),
-  blog: icon('ic-blog'),
-  chat: icon('ic-chat'),
-  mail: icon('ic-mail'),
-  user: icon('ic-user'),
-  file: icon('ic-file'),
-  lock: icon('ic-lock'),
-  tour: icon('ic-tour'),
-  order: icon('ic-order'),
-  label: icon('ic-label'),
-  blank: icon('ic-blank'),
-  kanban: icon('ic-kanban'),
-  folder: icon('ic-folder'),
-  course: icon('ic-course'),
-  params: icon('ic-params'),
-  banking: icon('ic-banking'),
-  booking: icon('ic-booking'),
-  invoice: icon('ic-invoice'),
-  product: icon('ic-product'),
-  calendar: icon('ic-calendar'),
-  disabled: icon('ic-disabled'),
-  external: icon('ic-external'),
-  subpaths: icon('ic-subpaths'),
-  menuItem: icon('ic-menu-item'),
-  ecommerce: icon('ic-ecommerce'),
-  analytics: icon('ic-analytics'),
-  dashboard: icon('ic-dashboard'),
+  carnet: <ContactEmergencyRoundedIcon />,
+  contributor: <PersonAddRoundedIcon />,
+  contribution: <AttachMoneyIcon />,
+  principal: <HomeRoundedIcon />,
+  account: <AccountBoxRoundedIcon />,
+  users: <PeopleRoundedIcon />,
+  opInformation: <AccountBalanceIcon />,
 };
 
 // ----------------------------------------------------------------------
@@ -50,32 +27,62 @@ export const navData: NavSectionProps['data'] = [
    * Overview
    */
   {
-    subheader: 'Overview',
+    subheader: 'Principal',
+    items: [
+      { title: 'Inicio', path: paths.dashboard.root, icon: ICONS.principal },
+      { title: 'Cuenta', path: paths.dashboard.account, icon: ICONS.account },
+    ],
+  },
+  /**
+   * Management Super Admin
+   */
+  {
+    subheader: 'Super Administrador',
+
     items: [
       {
-        title: 'One',
-        path: paths.dashboard.root,
-        icon: ICONS.dashboard,
-        info: <Label>v{CONFIG.appVersion}</Label>,
+        title: 'Organización Política',
+        path: paths.dashboard.opInformation.new,
+        icon: ICONS.opInformation,
+        allowedRoles: 'Super Administrador',
+        children: [{ title: 'Actualizar información', path: paths.dashboard.opInformation.new }],
       },
-      { title: 'Two', path: paths.dashboard.two, icon: ICONS.ecommerce },
-      { title: 'Three', path: paths.dashboard.three, icon: ICONS.analytics },
+      {
+        title: 'Usuarios',
+        path: paths.dashboard.users.root,
+        icon: ICONS.users,
+        allowedRoles: 'Super Administrador',
+        children: [
+          { title: 'Listar', path: paths.dashboard.users.root },
+          { title: 'Crear', path: paths.dashboard.users.new },
+        ],
+      },
     ],
   },
   /**
    * Management
    */
   {
-    subheader: 'Management',
+    subheader: 'Administración',
     items: [
       {
-        title: 'Group',
-        path: paths.dashboard.group.root,
-        icon: ICONS.user,
+        title: 'Aportantes',
+        path: paths.dashboard.contributor.root,
+        icon: ICONS.contributor,
+        allowedRoles: 'Administrador',
         children: [
-          { title: 'Four', path: paths.dashboard.group.root },
-          { title: 'Five', path: paths.dashboard.group.five },
-          { title: 'Six', path: paths.dashboard.group.six },
+          { title: 'Listar', path: paths.dashboard.contributor.root },
+          { title: 'Crear', path: paths.dashboard.contributor.new },
+        ],
+      },
+      {
+        title: 'Aportes',
+        path: paths.dashboard.contribution.root,
+        icon: ICONS.contribution,
+        allowedRoles: 'Administrador',
+        children: [
+          { title: 'Listar', path: paths.dashboard.contribution.root },
+          { title: 'Crear', path: paths.dashboard.contribution.new },
         ],
       },
     ],

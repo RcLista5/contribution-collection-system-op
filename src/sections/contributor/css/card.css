@@ -1,0 +1,95 @@
+@font-face {
+  font-family: 'Chau Philomene One';
+  src: url('/fonts/ChauPhilomeneOne-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Inter Black';
+  src: url('/fonts/Inter_28pt-Black.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Anton';
+  src: url('/fonts/Anton-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+.numero-container {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  margin-top: 28px;
+}
+.numero-item {
+  font-size: 48px;
+  font-family: 'Anton', sans-serif;
+  letter-spacing: 0px;
+  -webkit-text-stroke: 1px white;
+  color: #e83643;
+  transform: scaleX(1.3);
+}
+
+.name-op {
+  font-family: 'Inter', sans-serif;
+  text-transform: uppercase;
+  font-weight: 900;
+  font-size: 24px;
+  letter-spacing: -2px;
+  color: #003561;
+  position: absolute;
+  transform: scaleY(1.1);
+}
+
+.city,
+.birth-date {
+  position: absolute;
+  color: #003561;
+  font-size: 18px;
+}
+
+.name,
+.type,
+.president-name,
+.president-role {
+  font-family: 'Chau Philomene One', sans-serif;
+  text-transform: uppercase;
+  transform: scaleY(1.1);
+  position: absolute;
+  text-align: center;
+}
+
+.name {
+  color: #003561;
+  font-size: 18px;
+  min-width: 145px;
+  letter-spacing: 1.4px;
+  transform: scaleY(1.1);
+}
+
+.type {
+  color: white;
+  font-size: 20px;
+  min-width: 145px;
+  letter-spacing: 1.8px;
+  transform: scaleY(1.1);
+}
+
+.president-name {
+  font-size: 18px;
+  min-width: 280px;
+  letter-spacing: 1.5px;
+  font-weight: bold;
+  color: #1c252e;
+}
+
+.president-role {
+  font-size: 16px;
+  min-width: 280px;
+  letter-spacing: 0.6px;
+  color: #1c252e;
+}

@@ -1,0 +1,92 @@
+'use client';
+
+import type { IOpInformationItem } from 'src/types/op-information';
+
+import { supabase } from 'src/lib/supabase';
+
+// ----------------------------------------------------------------------
+
+export const createOpInformation = async (
+  opInformation: IOpInformationItem
+): Promise<IOpInformationItem> => {
+  try {
+    const file = opInformation.president_signature ?? null;
+    let fotoUrl = opInformation.president_signature?.name ?? '';
+    if (file) {
+      const fileName = `signatures/${Date.now()}_${file.name}`;
+      const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file);
+      if (uploadError) throw uploadError;
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from('media').getPublicUrl(fileName);
+      fotoUrl = publicUrl;
+    }
+    const restOpInformation = { ...(opInformation ?? {}) };
+    if ('president_signature' in restOpInformation) {
+      delete (restOpInformation as { president_signature?: unknown }).president_signature;
+    }
+    if ('data_id' in restOpInformation) {
+      delete (restOpInformation as { data_id?: unknown }).data_id;
+    }
+
+    const opInformationData = {
+      ...restOpInformation,
+      president_signature_url: fotoUrl,
+    };
+
+    const { data, error } = await supabase.rpc('fn_create_political_organization_data', {
+      p_contributor_json: opInformationData,
+    });
+
+    if (error) throw error;
+    return data as IOpInformationItem;
+  } catch (error) {
+    console.error('Error al crear el organización política:', error);
+    throw new Error(`Error al crear el organización política: ${error}`);
+  }
+};
+
+export const updateOpInformation = async (
+  opInformation: IOpInformationItem
+): Promise<IOpInformationItem> => {
+  try {
+    const file = opInformation.president_signature ?? null;
+    let fotoUrl = opInformation.president_signature?.name ?? '';
+    if (file) {
+      const fileName = `signatures/${Date.now()}_${file.name}`;
+      const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file);
+      if (uploadError) throw uploadError;
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from('media').getPublicUrl(fileName);
+      fotoUrl = publicUrl;
+    }
+    const { ...restOpInformation } = opInformation ?? {};
+    const opInformationData = {
+      ...restOpInformation,
+      president_signature_url: fotoUrl,
+    };
+    const { data, error } = await supabase.rpc('fn_update_political_organization_data', {
+      p_contributor_json: opInformationData,
+    });
+
+    if (error) throw error;
+    return data as IOpInformationItem;
+  } catch (error) {
+    console.error('Error al actualizar el organización política:', error);
+    throw new Error(`Error al actualizar el organización política: ${error}`);
+  }
+};
+
+export const getOpInformation = async (): Promise<IOpInformationItem> => {
+  try {
+    const { data, error } = await supabase.rpc('fn_get_political_organization_data');
+    if (error) {
+      throw error;
+    }
+    return data || null;
+  } catch (error) {
+    console.error('Error fetching opInformations:', error);
+    throw error;
+  }
+};

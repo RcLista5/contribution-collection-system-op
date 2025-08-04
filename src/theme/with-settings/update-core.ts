@@ -20,12 +20,7 @@ export function applySettingsToTheme(
   theme: ThemeOptions,
   settingsState?: SettingsState
 ): ThemeOptions {
-  const {
-    direction,
-    fontFamily,
-    contrast = 'default',
-    primaryColor = 'default',
-  } = settingsState ?? {};
+  const { fontFamily, contrast = 'default', primaryColor = 'default' } = settingsState ?? {};
 
   const isDefaultContrast = contrast === 'default';
   const isDefaultPrimaryColor = primaryColor === 'default';
@@ -33,7 +28,6 @@ export function applySettingsToTheme(
   const lightPalette = theme.colorSchemes?.light?.palette as ColorSystem['palette'];
 
   const primaryColorPalette = createPaletteChannel(primaryColorPresets[primaryColor]);
-  // const secondaryColorPalette = createPaletteChannel(secondaryColorPresets[primaryColor]);
 
   const updateColorScheme = (schemeName: ThemeColorScheme) => {
     const currentScheme = theme.colorSchemes?.[schemeName];
@@ -72,7 +66,6 @@ export function applySettingsToTheme(
 
   return {
     ...theme,
-    direction,
     colorSchemes: {
       light: updateColorScheme('light'),
       dark: updateColorScheme('dark'),

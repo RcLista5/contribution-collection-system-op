@@ -23,7 +23,7 @@ export function FullScreenButton() {
   }, []);
 
   return (
-    <Tooltip title={fullscreen ? 'Exit' : 'Fullscreen'}>
+    <Tooltip title={fullscreen ? 'Salir' : 'Pantalla completa'}>
       <IconButton onClick={handleToggleFullscreen} color={fullscreen ? 'primary' : 'default'}>
         <Iconify
           icon={

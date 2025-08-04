@@ -24,7 +24,7 @@ export function DashboardContent({
   children,
   className,
   disablePadding,
-  maxWidth = 'lg',
+  maxWidth = 'xl',
   layoutQuery = 'lg',
   ...other
 }: DashboardContentProps) {
@@ -35,7 +35,7 @@ export function DashboardContent({
   return (
     <Container
       className={mergeClasses([layoutClasses.content, className])}
-      maxWidth={settings.state.compactLayout ? maxWidth : false}
+      maxWidth={settings.state.navLayout ? maxWidth : false}
       sx={[
         (theme) => ({
           display: 'flex',
