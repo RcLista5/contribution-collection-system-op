@@ -3,8 +3,8 @@ import type { ICatalogs } from 'src/types/catalog';
 import type {
   ICollectionBase,
   ICollectionUpdate,
-  IContributorsNames,
   ICollectionDetails,
+  IContributorsNames,
   ICollectionWithUserId,
 } from 'src/types/collection';
 
@@ -18,8 +18,8 @@ import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
-import Button from '@mui/material/Button';
 import Avatar from '@mui/material/Avatar';
+import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import Collapse from '@mui/material/Collapse';
 import MenuItem from '@mui/material/MenuItem';
@@ -314,6 +314,23 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                       ? dayjs(contributorDetail.affiliation_date).format('DD/MM/YYYY')
                       : '-'
                   }
+                />
+              </Box>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="Institución"
+                  value={contributorDetail?.institution_description}
+                />
+                <Item
+                  label="Cargo"
+                  value={contributorDetail?.role_description}
                 />
               </Box>
               <Box

@@ -57,6 +57,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const { user } = useMockedUser();
   const openPersonal = useBoolean(true);
   const openAffiliation = useBoolean(true);
+  const openInstitution = useBoolean(true);
   const openBirth = useBoolean(true);
   const openResidence = useBoolean(true);
   const openContact = useBoolean(true);
@@ -71,7 +72,11 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   useEffect(() => {
     const fetchData = async () => {
       const countriesData = await getCountries();
-      const catalogsData = await getCatalogByParents(['TIPO_APORTANTE']);
+      const catalogsData = await getCatalogByParents([
+        'TIPO_APORTANTE',
+        'EMPRESA_INSTITUCION',
+        'CARGOS',
+      ]);
 
       setCountries(countriesData);
       setCatalogs(catalogsData);
@@ -82,6 +87,10 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
 
   const OPTIONS_TYPE_AFFILIATION =
     catalogs.find((item) => item.parent_activity_mnemonic == 'TIPO_APORTANTE')?.catalogs ?? [];
+  const OPTIONS_INSTITUTIONS =
+    catalogs.find((item) => item.parent_activity_mnemonic == 'EMPRESA_INSTITUCION')?.catalogs ?? [];
+  const OPTIONS_ROLES =
+    catalogs.find((item) => item.parent_activity_mnemonic == 'CARGOS')?.catalogs ?? [];
   const ContributorCreateSchema = zod
     .object({
       contributor_id: zod.number().nullable(),
@@ -123,6 +132,18 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
       affiliation_date: schemaHelper.date({
         message: { required: 'Fecha de registro requerida!' },
       }),
+      institution_id: schemaHelper.nullableInput(
+        zod.number().min(1, { message: 'Tipo de institución requerida!' }),
+        {
+          message: 'Tipo de institución requerida!',
+        }
+      ),
+      role_id: schemaHelper.nullableInput(
+        zod.number().min(1, { message: 'Tipo de rol requerido!' }),
+        {
+          message: 'Tipo de rol requerido!',
+        }
+      ),
       birth_date: zod
         .string()
         .nonempty('Fecha de nacimiento requerida!')
@@ -223,6 +244,8 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     second_last_name: '',
     contributor_type_id: null,
     affiliation_date: '',
+    institution_id: null,
+    role_id: null,
     birth_date: '',
     birth_country_id: 0,
     birth_province_id: 0,
@@ -271,6 +294,8 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         errors.last_name?.message ||
         errors.contributor_type_id?.message ||
         errors.affiliation_date?.message ||
+        errors.institution_id?.message ||
+        errors.role_id?.message ||
         errors.birth_date?.message ||
         errors.birth_country_id?.message ||
         errors.birth_province_id?.message ||
@@ -286,7 +311,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         errors.user_id?.message;
 
       if (firstError) {
-        toast.error(`${firstError}`);
+        toast.error(String(firstError));
       }
     }
   }, [errors]);
@@ -475,6 +500,65 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
                   maxDate={dayjs()}
                   format="DD/MM/YYYY"
                 />
+              </Box>
+            </Grid>
+          </Grid>
+        </Card>
+      </Collapse>
+    </Card>
+  );
+  const renderInstitution = () => (
+    <Card>
+      <CardHeader
+        title="Datos de la institución"
+        action={renderCollapseButton(openInstitution.value, openInstitution.onToggle)}
+        sx={{ mb: 3 }}
+      />
+
+      <Collapse in={openInstitution.value}>
+        <Divider />
+        <Card sx={{ p: 3 }}>
+          <Grid
+            container
+            spacing={2}
+          >
+            <Grid size={{ xs: 12, md: 12 }}>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Field.Select
+                  name="institution_id"
+                  label="Institución"
+                >
+                  <Divider sx={{ borderStyle: 'dashed' }} />
+                  {OPTIONS_INSTITUTIONS.map((option) => (
+                    <MenuItem
+                      key={option.catalog_id}
+                      value={option.catalog_id}
+                    >
+                      {option.activity_name}
+                    </MenuItem>
+                  ))}
+                </Field.Select>
+                <Field.Select
+                  name="role_id"
+                  label="Rol en la institución"
+                >
+                  <Divider sx={{ borderStyle: 'dashed' }} />
+                  {OPTIONS_ROLES.map((option) => (
+                    <MenuItem
+                      key={option.catalog_id}
+                      value={option.catalog_id}
+                    >
+                      {option.activity_name}
+                    </MenuItem>
+                  ))}
+                </Field.Select>
               </Box>
             </Grid>
           </Grid>
@@ -686,6 +770,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
       >
         {renderPersonal()}
         {renderAffiliation()}
+        {renderInstitution()}
         {renderBirth()}
         {renderResidence()}
         {renderContact()}

@@ -97,6 +97,8 @@ export function ContributorEditView({ contributor }: Props) {
       contributor_dni: contributor?.contributor_dni ?? '',
       contributor_type_id: contributor?.contributor_type_id ?? 0,
       affiliation_date: contributor?.affiliation_date ?? '',
+      role_id: contributor?.role_id ?? 0,
+      institution_id: contributor?.institution_id ?? 0,
       birth_date: contributor?.birth_date ?? '',
       residence_country_id: contributor?.residence_country_id ?? 0,
       residence_province_id: contributor?.residence_province_id ?? 0,

@@ -13,12 +13,14 @@ import Avatar from '@mui/material/Avatar';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import Collapse from '@mui/material/Collapse';
+import CardHeader from '@mui/material/CardHeader';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
-import CardHeader from '@mui/material/CardHeader';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
+
+import { useContributorById } from 'src/hooks/use-cotributors';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 
@@ -33,6 +35,7 @@ type Props = {
 export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
   const openContributor = useBoolean(true);
   const openCollection = useBoolean(true);
+  const { data: contributorDetail } = useContributorById(collectionData?.contributor.id ?? 0);
   const collection: ICollectionDetails = collectionData;
   const renderCollapseButton = (value: boolean, onToggle: () => void) => (
     <IconButton onClick={onToggle}>
@@ -116,7 +119,8 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
             sx={{ width: '100%' }}
           >
             <Grid size={{ xs: 12, md: 3 }}>{renderAvatar()}</Grid>
-            <Grid size={{ xs: 12, md: 9 }}>
+
+            <Grid size={{ xs: 12, md: 8 }}>
               <Box
                 sx={{
                   rowGap: 2,
@@ -127,7 +131,15 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
               >
                 <Item
                   label="Nombres completos"
-                  value={collection?.contributor?.full_name}
+                  value={
+                    (contributorDetail?.first_name || '-') +
+                    ' ' +
+                    (contributorDetail?.middle_name || '-') +
+                    ' ' +
+                    (contributorDetail?.last_name || '-') +
+                    ' ' +
+                    (contributorDetail?.second_last_name || '-')
+                  }
                 />
               </Box>
               <Box
@@ -140,15 +152,49 @@ export function CollectionDetailsView({ collectionData }: Readonly<Props>) {
               >
                 <Item
                   label="DNI del aportante"
-                  value={collection?.contributor?.dni}
+                  value={contributorDetail?.contributor_dni}
                 />
                 <Item
                   label="Fecha de registro"
                   value={
-                    collection?.contributor?.affiliation_date
-                      ? dayjs(collection.contributor?.affiliation_date).format('DD/MM/YYYY')
+                    contributorDetail?.affiliation_date
+                      ? dayjs(contributorDetail.affiliation_date).format('DD/MM/YYYY')
                       : '-'
                   }
+                />
+              </Box>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="Institución"
+                  value={contributorDetail?.institution_description}
+                />
+                <Item
+                  label="Cargo"
+                  value={contributorDetail?.role_description}
+                />
+              </Box>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+                }}
+              >
+                <Item
+                  label="Teléfono móvil"
+                  value={contributorDetail?.mobile_number}
+                />
+                <Item
+                  label="Correo electrónico"
+                  value={contributorDetail?.email}
                 />
               </Box>
             </Grid>
