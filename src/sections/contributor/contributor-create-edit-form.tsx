@@ -86,24 +86,34 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
     .object({
       contributor_id: zod.number().nullable(),
       contributor_number: zod.string(),
-      photo: schemaHelper.file({ message: 'Foto requerida!' }),
+      photo: zod
+        .any()
+        .refine((file) => !file || file instanceof File, {
+          message: 'Foto requerida!',
+        })
+        .optional(),
       contributor_dni: zod
         .string({
           required_error: 'DNI del aportante requerido!',
           invalid_type_error: ' DNI del aportante debe ser una cadena de texto',
         })
         .min(1, { message: 'DNI del aportante requerido!' })
-        // .max(10, { message: 'Debe tener máximo 10 dígitos' })
         .regex(/^\d{10}$/, {
           message: 'El DNI del aportante debe tener exactamente 10 dígitos numéricos',
         })
         .refine(isValidEcuadorianID, {
           message: 'Cédula inválida',
         }),
-      first_name: zod.string().nonempty('Primer nombre requerido'),
-      middle_name: zod.string().optional(),
-      last_name: zod.string().min(1, { message: 'Primer apellido requerido!' }),
-      second_last_name: zod.string().optional(),
+      first_name: zod
+        .string()
+        .nonempty('Primer nombre requerido')
+        .max(25, { message: 'Máximo 25 caracteres' }),
+      middle_name: zod.string().max(25, { message: 'Máximo 25 caracteres' }).optional(),
+      last_name: zod
+        .string()
+        .min(1, { message: 'Primer apellido requerido!' })
+        .max(25, { message: 'Máximo 25 caracteres' }),
+      second_last_name: zod.string().max(25, { message: 'Máximo 25 caracteres' }).optional(),
       contributor_type_id: schemaHelper.nullableInput(
         zod.number().min(1, { message: 'Tipo de aportante requerido!' }),
         {
@@ -132,7 +142,10 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
       birth_province_id: zod.number().optional(),
       birth_county_id: zod.number().optional(),
 
-      address: zod.string().min(1, { message: 'Dirección requerida!' }),
+      address: zod
+        .string()
+        .min(1, { message: 'Dirección requerida!' })
+        .max(250, { message: 'Máximo 250 caracteres' }),
       phone_number: zod
         .string()
         .optional()
@@ -151,6 +164,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
       email: zod
         .string()
         .min(1, { message: 'Correo electrónico requerido!' })
+        .max(50, { message: 'Máximo 50 caracteres' })
         .email({ message: 'Correo electrónico debe ser válido!' }),
       user_id: zod.string().min(1, { message: 'Usuario requerido!' }),
       created_at: zod.string().optional(),

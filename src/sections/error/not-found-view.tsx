@@ -28,7 +28,7 @@ export function NotFoundView() {
             variant="h3"
             sx={{ mb: 2 }}
           >
-            Lo sentimos, ¡página no encontrada!
+            Lo sentimos, página no encontrada!
           </Typography>
         </m.div>
 

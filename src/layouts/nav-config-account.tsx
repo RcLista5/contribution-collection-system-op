@@ -24,6 +24,11 @@ export const _SUPERADMIN: AccountDrawerProps['data'] = [
     href: '/dashboard/super-admin/users',
     icon: <Person2RoundedIcon />,
   },
+  {
+    label: 'Organización Política',
+    href: '/dashboard/super-admin/op-information/new',
+    icon: <AccountBalanceIcon />,
+  },
 ];
 
 export const _ADMIN: AccountDrawerProps['data'] = [
@@ -32,11 +37,6 @@ export const _ADMIN: AccountDrawerProps['data'] = [
     label: 'Cuenta',
     href: '/dashboard/account',
     icon: <AccountBoxRoundedIcon />,
-  },
-  {
-    label: 'Organización Política',
-    href: '/dashboard/super-admin/op-information/new',
-    icon: <AccountBalanceIcon />,
   },
   {
     label: 'Aportantes',

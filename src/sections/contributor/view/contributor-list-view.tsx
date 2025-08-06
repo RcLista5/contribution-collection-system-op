@@ -95,30 +95,23 @@ export function ContributorListView() {
 
   const columns = useGetColumns({ confirmDialog, setSelectedRow });
 
-  // Función personalizada para exportar CSV con encabezado
-  const handleExportWithHeader = useCallback(() => {
-    const currentDate = new Date().toLocaleDateString('es-ES');
-
-    const header = [
-      `Sistema de Gestión de Aportes`,
-      `Reporte de Aportantes`,
-      `Fecha de generación: ${currentDate}`,
-      `Total de registros: ${dataFiltered.length}`,
-      ``,
-    ].join('\n');
-
-    const csvContent = convertToCSV(dataFiltered, columns);
-
-    const finalContent = header + '\n' + csvContent;
-
-    downloadCSV(finalContent, `aportantes_${new Date().toISOString().split('T')[0]}.csv`);
-  }, [dataFiltered, columns]);
+  const downloadCSV = useCallback((content: string, filename: string) => {
+    const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset-utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }, []);
 
   const convertToCSV = useCallback(
-    (data: any[], columns: GridColDef[]) => {
+    (data: any[], gridColumns: GridColDef[]) => {
       if (data.length === 0) return '';
 
-      const visibleColumns = columns.filter(
+      const visibleColumns = gridColumns.filter(
         (col) => col.field !== 'actions' && columnVisibilityModel[col.field] !== false
       );
 
@@ -141,98 +134,93 @@ export function ContributorListView() {
     [columnVisibilityModel]
   );
 
-  const downloadCSV = useCallback((content: string, filename: string) => {
-    const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset-utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', filename);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  }, []);
+  const handleExportWithHeader = useCallback(() => {
+    const currentDate = new Date().toLocaleDateString('es-ES');
 
-  // Función personalizada para exportar Excel con encabezado
+    const header = [
+      `Sistema de Recaudación de Aportes`,
+      `Reporte de Aportantes`,
+      `Fecha de generación: ${currentDate}`,
+      `Total de registros: ${dataFiltered.length}`,
+      ``,
+    ].join('\n');
+
+    const csvContent = convertToCSV(dataFiltered, columns);
+
+    const finalContent = header + '\n' + csvContent;
+
+    downloadCSV(finalContent, `aportantes_${new Date().toISOString().split('T')[0]}.csv`);
+  }, [dataFiltered, columns, convertToCSV, downloadCSV]);
+
   const handleExportToExcel = useCallback(async () => {
     const currentDate = new Date().toLocaleDateString('es-ES');
     const currentTime = new Date().toLocaleTimeString('es-ES');
 
-    // Filtrar columnas visibles excluyendo acciones
     const visibleColumns = columns.filter(
       (col) => col.field !== 'actions' && columnVisibilityModel[col.field] !== false
     );
 
-    // Crear workbook
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Aportantes');
 
-    // Agregar encabezado personalizado con estilo
-    worksheet.addRow(['Sistema de Gestión de Aportes']);
+    worksheet.addRow(['Sistema de Recaudación de Aportes']);
     worksheet.addRow(['Reporte de Aportantes']);
     worksheet.addRow([`Fecha de generación: ${currentDate}`]);
     worksheet.addRow([`Hora de generación: ${currentTime}`]);
     worksheet.addRow([`Total de registros: ${dataFiltered.length}`]);
-    worksheet.addRow([]); // Línea vacía
+    worksheet.addRow([]);
 
-    // Estilo para el encabezado
     worksheet.getRow(1).font = { bold: true, size: 16 };
     worksheet.getRow(2).font = { bold: true, size: 14 };
     worksheet.getRow(3).font = { italic: true };
     worksheet.getRow(4).font = { italic: true };
     worksheet.getRow(5).font = { italic: true };
 
-    // Agregar encabezados de columnas
     const headers = visibleColumns.map((col) => col.headerName || col.field);
     const headerRow = worksheet.addRow(headers);
-    
-    // Estilo para encabezados de columnas
+
     headerRow.eachCell((cell) => {
       cell.font = { bold: true };
       cell.fill = {
         type: 'pattern',
         pattern: 'solid',
-        fgColor: { argb: 'FFE0E0E0' }
+        fgColor: { argb: 'FFE0E0E0' },
       };
       cell.border = {
         top: { style: 'thin' },
         left: { style: 'thin' },
         bottom: { style: 'thin' },
-        right: { style: 'thin' }
+        right: { style: 'thin' },
       };
     });
 
-    // Agregar datos
     dataFiltered.forEach((row) => {
       const rowData = visibleColumns.map((col) => {
         const value = (row as any)[col.field];
         return value || '';
       });
       const dataRow = worksheet.addRow(rowData);
-      
-      // Estilo para filas de datos
+
       dataRow.eachCell((cell) => {
         cell.border = {
           top: { style: 'thin' },
           left: { style: 'thin' },
           bottom: { style: 'thin' },
-          right: { style: 'thin' }
+          right: { style: 'thin' },
         };
       });
     });
 
-    // Ajustar ancho de columnas
     visibleColumns.forEach((col, index) => {
       const column = worksheet.getColumn(index + 1);
       column.width = Math.max(col.headerName?.length || 10, 15);
     });
 
-    // Generar archivo
     const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], { 
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+    const blob = new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     });
-    
+
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
@@ -328,14 +316,14 @@ export function ContributorListView() {
           ]}
           action={
             <>
-              <Button
+              {/* <Button
                 variant="outlined"
                 startIcon={<Iconify icon="solar:file-text-bold" />}
                 onClick={handleExportToExcel}
                 sx={{ mr: 1 }}
               >
                 Exportar Excel
-              </Button>
+              </Button> */}
               <Button
                 component={RouterLink}
                 href={paths.dashboard.contributor.new}
@@ -390,6 +378,7 @@ export function ContributorListView() {
                   settings={toolbarOptions.settings}
                   onChangeSettings={toolbarOptions.onChangeSettings}
                   onExportWithHeader={handleExportWithHeader}
+                  onExportToExcel={handleExportToExcel}
                 />
               ),
             }}

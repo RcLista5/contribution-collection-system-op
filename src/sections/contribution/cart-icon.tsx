@@ -18,7 +18,7 @@ export function CartIcon({ totalItems, sx, ...other }: Props) {
   return (
     <Box
       component={RouterLink}
-      href={paths.contributor.checkout}
+      href={paths.dashboard.contributor.card}
       sx={[
         (theme) => ({
           right: 0,
@@ -40,8 +40,16 @@ export function CartIcon({ totalItems, sx, ...other }: Props) {
       ]}
       {...other}
     >
-      <Badge showZero badgeContent={totalItems} color="error" max={99}>
-        <Iconify icon="solar:cart-3-bold" width={24} />
+      <Badge
+        showZero
+        badgeContent={totalItems}
+        color="error"
+        max={99}
+      >
+        <Iconify
+          icon="solar:cart-3-bold"
+          width={24}
+        />
       </Badge>
     </Box>
   );

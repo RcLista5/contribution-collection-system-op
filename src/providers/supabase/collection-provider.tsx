@@ -1,5 +1,4 @@
 import type {
-  ICollectionBase,
   ICollectionUpdate,
   ICollectionDetails,
   IContributorsNames,

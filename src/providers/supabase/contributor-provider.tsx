@@ -31,7 +31,7 @@ export const createContributor = async (
   try {
     const file = contributor.photo ?? null;
     let fotoUrl = contributor.photo.name ?? '';
-    if (file) {
+    if (file && fotoUrl) {
       const fileName = `contributors_photo/${Date.now()}_${file.name}`;
       const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file);
       if (uploadError) throw uploadError;
@@ -40,7 +40,6 @@ export const createContributor = async (
       } = supabase.storage.from('media').getPublicUrl(fileName);
       fotoUrl = publicUrl;
     }
-    // const { photo: _, ...restContributor } = contributor ?? {};
 
     const fileContributorCopyDni = contributor.contributor_copy_dni ?? null;
     let contributorCopyDniUrl = contributor.contributor_copy_dni.name ?? '';
@@ -55,7 +54,6 @@ export const createContributor = async (
       } = supabase.storage.from('media').getPublicUrl(fileNameContributorCopyDni);
       contributorCopyDniUrl = publicUrl;
     }
-    // const { photo: _, ...restContributor } = contributor ?? {};
     const restContributor = { ...(contributor ?? {}) };
     if ('photo' in restContributor) {
       delete (restContributor as { photo?: unknown }).photo;
@@ -88,7 +86,7 @@ export const updateContributor = async (
   try {
     const file = contributor.photo ?? null;
     let fotoUrl = contributor.photo.name ?? '';
-    if (file) {
+    if (file && fotoUrl) {
       const originalName = decodeURIComponent(file.name);
 
       const cleanedName = originalName.includes('_')

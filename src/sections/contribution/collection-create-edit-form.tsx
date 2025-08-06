@@ -1,3 +1,4 @@
+import type { z as zod } from 'zod';
 import type { ICatalogs } from 'src/types/catalog';
 import type {
   ICollectionBase,
@@ -8,7 +9,6 @@ import type {
 } from 'src/types/collection';
 
 import dayjs from 'dayjs';
-import { z as zod } from 'zod';
 import { useForm } from 'react-hook-form';
 import { useState, useEffect } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
@@ -34,14 +34,15 @@ import { useContributorById } from 'src/hooks/use-cotributors';
 import { useCreateCollection, useUpdateCollection } from 'src/hooks/use-collections';
 
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
+import { CollectionCreateSchema } from 'src/validations/collection.validation';
 
 import { toast } from 'src/components/snackbar';
 import { AnimateBorder } from 'src/components/animate';
 import { Form, Field } from 'src/components/hook-form';
 
-import { ContributorsAutocomplete } from './contributor-autocomplete';
-import { CollectionCreateSchema } from 'src/validations/collection.validation';
 import { useMockedUser } from 'src/auth/hooks';
+
+import { ContributorsAutocomplete } from './contributor-autocomplete';
 
 export type CollectionCreateSchemaType = zod.infer<typeof CollectionCreateSchema>;
 
@@ -150,13 +151,8 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
   const methods = useForm<CollectionCreateSchemaType>({
     resolver: zodResolver(CollectionCreateSchema),
     defaultValues: collection ?? defaultValues,
-    // values: collection,
   });
-  // const methods = useForm<ContributorCreateSchemaType>({
-  //     resolver: zodResolver(ContributorCreateSchema),
-  //     defaultValues,
-  //     values: currentContributor,
-  //   });
+
   const {
     reset,
     handleSubmit,
@@ -165,6 +161,9 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
 
   const onSubmit = handleSubmit(async (data) => {
     try {
+      if (data.bank_id === 0) {
+        data.bank_id = null;
+      }
       if (isEdit) {
         const payload = {
           user_id: user?.id,
@@ -286,13 +285,13 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                 <Item
                   label="Nombres completos"
                   value={
-                    contributorDetail?.first_name +
+                    (contributorDetail?.first_name || '-') +
                     ' ' +
-                    contributorDetail?.middle_name +
+                    (contributorDetail?.middle_name || '-') +
                     ' ' +
-                    contributorDetail?.last_name +
+                    (contributorDetail?.last_name || '-') +
                     ' ' +
-                    contributorDetail?.second_last_name
+                    (contributorDetail?.second_last_name || '-')
                   }
                 />
               </Box>
@@ -313,7 +312,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                   value={
                     contributorDetail?.affiliation_date
                       ? dayjs(contributorDetail.affiliation_date).format('DD/MM/YYYY')
-                      : 'No disponible'
+                      : '-'
                   }
                 />
               </Box>

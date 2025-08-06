@@ -38,7 +38,8 @@ export function DashboardView() {
   const { contributions } = useContributionsSummary();
   const { contributionPerProvince, contributionPerProvinceLoading } =
     useContributionPerProvinceSummary();
-
+  const userRoles = Array.isArray(user?.role) ? user.role : [user?.role ?? ''];
+  const isAdmin = userRoles.includes('Administrador');
   if (contributionPerProvinceLoading) {
     return <LoadingScreen />;
   }
@@ -58,26 +59,28 @@ export function DashboardView() {
             description="Sistema de recaudación de aportes"
             img={<SeoIllustration hideBackground />}
             action={
-              <Stack
-                direction="row"
-                spacing={2}
-              >
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={() => router.push(paths.dashboard.contributor.new)}
+              isAdmin && (
+                <Stack
+                  direction="row"
+                  spacing={2}
                 >
-                  <PersonAddRoundedIcon />
-                </Button>
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={() => router.push(paths.dashboard.contributor.new)}
+                  >
+                    <PersonAddRoundedIcon />
+                  </Button>
 
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={() => router.push(paths.dashboard.contribution.new)}
-                >
-                  <AttachMoneyIcon />
-                </Button>
-              </Stack>
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={() => router.push(paths.dashboard.contribution.new)}
+                  >
+                    <AttachMoneyIcon />
+                  </Button>
+                </Stack>
+              )
             }
           />
         </Grid>

@@ -1,4 +1,5 @@
 import { z as zod } from 'zod';
+
 import { schemaHelper } from 'src/components/hook-form';
 
 export const CollectionCreateSchema = zod.object({
@@ -94,19 +95,16 @@ export const CollectionCreateSchema = zod.object({
   role_id: schemaHelper.nullableInput(zod.number().min(1, { message: 'Cargo requerido!' }), {
     message: 'Cargo requerido!',
   }),
-  bank_id: schemaHelper.nullableInput(zod.number().min(1, { message: 'Banco requerido!' }), {
-    message: 'Banco requerido!',
-  }),
+  bank_id: zod.number().optional().nullable(),
   account_number: zod
-    .string({
-      required_error: '¡El número de cuenta es requerido!',
-      invalid_type_error: 'El número de cuenta debe ser una cadena de texto',
-    })
+    .string()
     .min(10, { message: 'El número de cuenta debe tener al menos 10 caracteres' })
     .max(20, { message: 'El número de cuenta no debe exceder los 20 caracteres' })
     .regex(/^[a-zA-Z0-9]+$/, {
       message: 'El número de cuenta solo debe contener caracteres alfanuméricos',
-    }),
+    })
+    .or(zod.literal(''))
+    .optional(),
   link_deposit: zod
     .string({
       required_error: '¡El enlace del comprobante de depósito es requerido!',
