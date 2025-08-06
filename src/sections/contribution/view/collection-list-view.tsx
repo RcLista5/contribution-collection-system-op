@@ -13,6 +13,7 @@ import { useBoolean, useSetState } from 'minimal-shared/hooks';
 import { useMemo, useState, useEffect, useCallback } from 'react';
 
 import Card from '@mui/material/Card';
+import Link from '@mui/material/Link';
 import Button from '@mui/material/Button';
 import { useTheme } from '@mui/material/styles';
 import { esES } from '@mui/x-data-grid/locales';
@@ -26,8 +27,10 @@ import { useCollections, useDeleteCollection } from 'src/hooks/use-collections';
 import { fCurrency } from 'src/utils/format-number';
 
 import { DashboardContent } from 'src/layouts/dashboard';
+import { setContributorData } from 'src/slices/contributor';
 import { setSelectedCollection } from 'src/slices/collection';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
+import { getContributorById } from 'src/providers/supabase/contributor-provider';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
@@ -470,6 +473,27 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         field: 'contributor_name',
         headerName: 'Nombre Aportante',
         width: 200,
+        renderCell: (params) => {
+          const contributorId = params.row.contributor?.id || params.row.contributor_id_export;
+          const contributorName = params.value;
+
+          if (!contributorId || !contributorName) return contributorName || '';
+
+          return (
+            <Link
+              component={RouterLink}
+              href={paths.dashboard.contributor.details(contributorId)}
+              color="inherit"
+              onClick={async () => {
+                const detail = await getContributorById(contributorId);
+                dispatch(setContributorData(detail));
+              }}
+              sx={{ textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
+            >
+              {contributorName}
+            </Link>
+          );
+        },
       },
       {
         field: 'contributor_dni',
