@@ -77,7 +77,7 @@ export function UserEditForm({ currentUser }: Props) {
   const values = watch();
   const countrySelectedId = methods.watch('country_id');
   const selectedCountry = countries.find((c) => c.country_id === countrySelectedId);
-  const isEcuador = selectedCountry?.name.toLowerCase() === 'ecuador';
+  const isEcuador = selectedCountry?.name.toLowerCase() === 'ECUADOR';
 
   const onSubmit = handleSubmit(async (data) => {
     try {

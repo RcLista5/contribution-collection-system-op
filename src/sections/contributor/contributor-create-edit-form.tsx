@@ -5,8 +5,8 @@ import type { IContributorItem } from 'src/types/contributor';
 import dayjs from 'dayjs';
 import { z as zod } from 'zod';
 import { useBoolean } from 'minimal-shared/hooks';
-import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, Controller } from 'react-hook-form';
 import { parseISO, differenceInYears } from 'date-fns';
 import { useState, useEffect, useCallback } from 'react';
 import { isValidPhoneNumber, isPossiblePhoneNumber } from 'react-phone-number-input/input';
@@ -17,11 +17,11 @@ import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
-import MenuItem from '@mui/material/MenuItem';
 import Collapse from '@mui/material/Collapse';
+import MenuItem from '@mui/material/MenuItem';
 import SaveIcon from '@mui/icons-material/Save';
-import IconButton from '@mui/material/IconButton';
 import CardHeader from '@mui/material/CardHeader';
+import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
@@ -175,7 +175,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
       const selectedCountryResidence = countries.find(
         (c) => c.country_id === values.residence_country_id
       );
-      const isEcuadorResidence = selectedCountryResidence?.name === 'Ecuador';
+      const isEcuadorResidence = selectedCountryResidence?.name === 'ECUADOR';
       if (isEcuadorResidence) {
         if (!values.residence_province_id || values.residence_province_id <= 0) {
           ctx.addIssue({
@@ -194,7 +194,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         }
       }
       const birthCountry = countries.find((c) => c.country_id === values.birth_country_id);
-      const isEcuadorBirth = birthCountry?.name === 'Ecuador';
+      const isEcuadorBirth = birthCountry?.name === 'ECUADOR';
       if (isEcuadorBirth) {
         if (!values.birth_province_id || values.birth_province_id <= 0) {
           ctx.addIssue({
@@ -294,9 +294,9 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const selectedCountryResidence = countries.find(
     (c) => c.country_id === values.residence_country_id
   );
-  const isEcuadorResidence = selectedCountryResidence?.name === 'Ecuador';
+  const isEcuadorResidence = selectedCountryResidence?.name === 'ECUADOR';
   const selectedCountryBirth = countries.find((c) => c.country_id === values.birth_country_id);
-  const isEcuadorBirth = selectedCountryBirth?.name === 'Ecuador';
+  const isEcuadorBirth = selectedCountryBirth?.name === 'ECUADOR';
   const dni = watch('contributor_dni');
   const shouldFetch = dni?.length === 10;
   const { data: isUnique } = useValidateUniqueContributorDni(shouldFetch ? dni : '');
@@ -692,10 +692,10 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         <Grid size={{ xs: 12, md: 12 }}>
           <Box
             sx={{
-              rowGap: 2,
-              columnGap: 2,
+              rowGap: 1,
+              columnGap: 1,
               display: 'grid',
-              gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
+              gridTemplateColumns: { xs: 'repeat(1, 1fr)' },
             }}
           >
             <Stack
