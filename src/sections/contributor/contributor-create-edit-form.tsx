@@ -175,7 +175,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
       const selectedCountryResidence = countries.find(
         (c) => c.country_id === values.residence_country_id
       );
-      const isEcuadorResidence = selectedCountryResidence?.name === 'Ecuador';
+      const isEcuadorResidence = selectedCountryResidence?.name === 'ECUADOR';
       if (isEcuadorResidence) {
         if (!values.residence_province_id || values.residence_province_id <= 0) {
           ctx.addIssue({
@@ -194,7 +194,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         }
       }
       const birthCountry = countries.find((c) => c.country_id === values.birth_country_id);
-      const isEcuadorBirth = birthCountry?.name === 'Ecuador';
+      const isEcuadorBirth = birthCountry?.name === 'ECUADOR';
       if (isEcuadorBirth) {
         if (!values.birth_province_id || values.birth_province_id <= 0) {
           ctx.addIssue({
@@ -294,9 +294,9 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const selectedCountryResidence = countries.find(
     (c) => c.country_id === values.residence_country_id
   );
-  const isEcuadorResidence = selectedCountryResidence?.name === 'Ecuador';
+  const isEcuadorResidence = selectedCountryResidence?.name === 'ECUADOR';
   const selectedCountryBirth = countries.find((c) => c.country_id === values.birth_country_id);
-  const isEcuadorBirth = selectedCountryBirth?.name === 'Ecuador';
+  const isEcuadorBirth = selectedCountryBirth?.name === 'ECUADOR';
   const dni = watch('contributor_dni');
   const shouldFetch = dni?.length === 10;
   const { data: isUnique } = useValidateUniqueContributorDni(shouldFetch ? dni : '');
