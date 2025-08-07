@@ -20,15 +20,14 @@ export const CollectionCreateSchema = zod.object({
     }
   ),
   deposit_number: zod
-    .string({
-      required_error: 'El número de depósito requerido!',
-      invalid_type_error: 'El número de depósito debe ser una cadena de texto',
-    })
+    .string()
     .min(10, { message: 'El número de depósito debe tener al menos 10 caracteres' })
     .max(20, { message: 'El número de depósito no debe exceder los 20 caracteres' })
     .regex(/^[a-zA-Z0-9]+$/, {
       message: 'El número de depósito solo debe contener caracteres alfanuméricos',
-    }),
+    })
+    .or(zod.literal(''))
+    .optional(),
   reference_crca: zod
     .string()
     .optional()
@@ -106,9 +105,8 @@ export const CollectionCreateSchema = zod.object({
     .or(zod.literal(''))
     .optional(),
   link_deposit: zod
-    .string({
-      required_error: '¡El enlace del comprobante de depósito es requerido!',
-      invalid_type_error: 'El enlace debe ser una cadena de texto',
-    })
-    .url({ message: 'El enlace de depósito debe ser una URL válida' }),
+    .string()
+    .url({ message: 'El enlace de depósito debe ser una URL válida' })
+    .or(zod.literal(''))
+    .optional(),
 });
