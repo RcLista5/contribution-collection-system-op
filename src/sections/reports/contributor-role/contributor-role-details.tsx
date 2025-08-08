@@ -1,48 +1,50 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import type { ICatalogs } from 'src/types/catalog';
+import type { Contribution } from 'src/types/report-contributor-role';
+import type { ReportSearchSchemaData } from 'src/validations/report.validation';
+
+import dayjs, { type Dayjs } from 'dayjs';
+import React, { useState, useEffect, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
-import Collapse from '@mui/material/Collapse';
-import IconButton from '@mui/material/IconButton';
 import Paper from '@mui/material/Paper';
 import Table from '@mui/material/Table';
+import Collapse from '@mui/material/Collapse';
+import TableRow from '@mui/material/TableRow';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
+import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
-import { Dayjs } from 'dayjs';
-import { Iconify } from 'src/components/iconify';
-import { toast } from 'src/components/snackbar';
-
-import { fCurrency } from 'src/utils/format-number';
-import { fDate } from 'src/utils/format-time';
+import TableContainer from '@mui/material/TableContainer';
 
 import { useContributorWithContributions } from 'src/hooks/use-reports';
+
+import { fDate } from 'src/utils/format-time';
+import { fCurrency } from 'src/utils/format-number';
+
+import { useDispatch } from 'src/store/hook';
+import { setReportPDFData } from 'src/slices/reports-pdf';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
-import { ICatalogs } from 'src/types/catalog';
-import { Contribution } from 'src/types/report-contributor-role';
+
+import { Iconify } from 'src/components/iconify';
+
 import { ReportsToolbar } from './contributor-role-toolbar';
 
 // ----------------------------------------------------------------------
 
-type Props = {
-  readonly report?: ICatalogs;
-};
-
-export function ReportsDetails({ report }: Props) {
+export function ReportsDetails() {
+  const dispatch = useDispatch();
   const [catalogs, setCatalogs] = useState<ICatalogs[]>([]);
   const [searchEnabled, setSearchEnabled] = useState(false);
   const [roleId, setRoleId] = useState<number>(0);
   const [startDate, setStartDate] = useState<Dayjs | null>(null);
   const [endDate, setEndDate] = useState<Dayjs | null>(null);
   const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
+  const [contributorsComplete, setContributorsComplete] = useState<any>(null);
 
   useEffect(() => {
-    console.log('🏗️ Loading catalogs...');
     getCatalogByParents(['CARGOS']).then((data) => {
-      console.log('📊 Catalogs loaded:', data);
       setCatalogs(data);
     });
   }, []);
@@ -50,57 +52,13 @@ export function ReportsDetails({ report }: Props) {
   const OPTIONS_ROLES =
     catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'CARGOS')?.catalogs ?? [];
 
-  // Debug effect to track form values
-  useEffect(() => {
-    console.log('🎭 Form values updated:');
-    console.log('  - roleId:', roleId);
-    console.log('  - startDate:', startDate?.format('YYYY-MM-DD'));
-    console.log('  - endDate:', endDate?.format('YYYY-MM-DD'));
-  }, [roleId, startDate, endDate]);
-
-  // Use the hook to fetch contributor data
-  const {
-    data: contributorData,
-    isLoading: isLoadingContributors,
-    error,
-  } = useContributorWithContributions({
-    roleId: roleId,
-    startDate: startDate?.format('YYYY-MM-DD'),
-    endDate: endDate?.format('YYYY-MM-DD'),
-    enabled: searchEnabled && !!roleId,
-  });
-
-  // Debug effect to track hook state changes
-  useEffect(() => {
-    console.log('🔄 Hook state changed:');
-    console.log('  - searchEnabled:', searchEnabled);
-    console.log('  - roleId:', roleId);
-    console.log('  - isLoadingContributors:', isLoadingContributors);
-    console.log('  - contributorData:', contributorData);
-    console.log('  - error:', error);
-  }, [searchEnabled, roleId, isLoadingContributors, contributorData, error]);
-
-  const validateForm = () => {
-    const errors = [];
-
-    if (!roleId || roleId === 0) {
-      errors.push('Debe seleccionar un cargo');
-    }
-
-    if (!startDate) {
-      errors.push('Debe seleccionar una fecha de inicio');
-    }
-
-    if (!endDate) {
-      errors.push('Debe seleccionar una fecha de fin');
-    }
-
-    if (startDate && endDate && startDate.isAfter(endDate)) {
-      errors.push('La fecha de inicio no puede ser mayor a la fecha de fin');
-    }
-
-    return errors;
-  };
+  const { data: contributorData, isLoading: isLoadingContributors } =
+    useContributorWithContributions({
+      roleId,
+      startDate: startDate?.format('YYYY-MM-DD'),
+      endDate: endDate?.format('YYYY-MM-DD'),
+      enabled: searchEnabled && !!roleId,
+    });
 
   const handleChangeStatus = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedRoleId = Number(event.target.value);
@@ -121,22 +79,33 @@ export function ReportsDetails({ report }: Props) {
     setSearchEnabled(false);
   }, []);
 
-  const handleSearch = useCallback(() => {
-    console.log('🔍 handleSearch called');
+  const handleSearch = useCallback((data: ReportSearchSchemaData) => {
+    console.log('🔍 Search with validated data:', data);
+    setRoleId(data.role_id);
+    setStartDate(dayjs(data.start_date));
+    setEndDate(dayjs(data.end_date));
+    setSearchEnabled(true);
+    // El guardado en Redux y estado local se hará en un useEffect
+  }, []);
 
-    const validationErrors = validateForm();
-    console.log('✅ Validation errors:', validationErrors);
-
-    if (validationErrors.length === 0) {
-      console.log('✅ Form is valid, enabling search');
-      setSearchEnabled(true);
-    } else {
-      console.log('❌ Form is invalid, cannot search');
-      validationErrors.forEach((error) => {
-        toast.error(error);
-      });
+  // Efecto para guardar los datos completos cuando contributorData esté listo y la búsqueda esté habilitada
+  useEffect(() => {
+    if (searchEnabled && roleId && startDate && endDate && contributorData) {
+      const roleName = OPTIONS_ROLES.find((c) => c.catalog_id === roleId)?.activity_name || '';
+      const contributorsCompleteData = {
+        filters: {
+          role_id: roleId,
+          role_name: roleName,
+          start_date: startDate.format('YYYY-MM-DD'),
+          end_date: endDate.format('YYYY-MM-DD'),
+        },
+        contributors: contributorData ?? [],
+        generatedAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+      };
+      setContributorsComplete(contributorsCompleteData);
+      dispatch(setReportPDFData(contributorsCompleteData));
     }
-  }, [roleId, startDate, endDate]);
+  }, [searchEnabled, roleId, startDate, endDate, contributorData, OPTIONS_ROLES, dispatch]);
 
   const handleToggleRow = useCallback((contributorId: number) => {
     setExpandedRows((prev) => {
@@ -153,7 +122,7 @@ export function ReportsDetails({ report }: Props) {
   return (
     <>
       <ReportsToolbar
-        report={report}
+        contributors={contributorsComplete}
         currentStatus={String(roleId)}
         onChangeStatus={handleChangeStatus}
         statusOptions={OPTIONS_ROLES}
@@ -248,7 +217,7 @@ export function ReportsDetails({ report }: Props) {
               <Table>
                 <TableHead>
                   <TableRow>
-                    <TableCell width={40}></TableCell>
+                    <TableCell width={40} />
                     <TableCell>
                       <strong>Nombres</strong>
                     </TableCell>

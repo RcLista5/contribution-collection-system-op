@@ -1,40 +1,28 @@
+import type { Dayjs } from 'dayjs';
+import type { ICatalogItem } from 'src/types/catalog';
+import type { ReportsPDFComplete } from 'src/types/report-contributor-role';
+import type { ReportSearchSchemaData} from 'src/validations/report.validation';
+
+import dayjs from 'dayjs';
+import { useEffect } from 'react';
+import dynamic from 'next/dynamic';
+import { useForm } from 'react-hook-form';
 import { useBoolean } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
+import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
+import { DatePicker } from '@mui/x-date-pickers';
 import DialogActions from '@mui/material/DialogActions';
-import Divider from '@mui/material/Divider';
-import Grid from '@mui/material/Grid';
-import IconButton from '@mui/material/IconButton';
-import MenuItem from '@mui/material/MenuItem';
-import TextField from '@mui/material/TextField';
-import Tooltip from '@mui/material/Tooltip';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { Grid, Divider, Tooltip, MenuItem, TextField, IconButton } from '@mui/material';
 
-import type { Dayjs } from 'dayjs';
-
-import { ICatalogItem, ICatalogs } from 'src/types/catalog';
+import { ReportSearchSchemaType } from 'src/validations/report.validation';
 
 import { Iconify } from 'src/components/iconify';
 
-// ----------------------------------------------------------------------
-
-// const ReportsPDFDownload = dynamic(
-//   () => import('./contributor-role-pdf').then((mod) => mod.ReportPDFDownload),
-//   { ssr: false }
-// );
-
-// const ReportsPDFViewer = dynamic(
-//   () => import('./contributor-role-pdf').then((mod) => mod.ReportPDFViewer),
-//   {
-//     ssr: false,
-//   }
-// );
-
 type Props = {
-  readonly report?: ICatalogs;
+  readonly contributors: ReportsPDFComplete;
   readonly currentStatus: string;
   readonly statusOptions: ICatalogItem[];
   readonly startDate?: Dayjs | null;
@@ -42,13 +30,21 @@ type Props = {
   readonly onChangeStatus: (event: React.ChangeEvent<HTMLInputElement>) => void;
   readonly onChangeStartDate?: (date: Dayjs | null) => void;
   readonly onChangeEndDate?: (date: Dayjs | null) => void;
-  readonly onSearch?: () => void;
-  readonly onExportPDF?: () => void;
-  readonly onExportExcel?: () => void;
+  readonly onSearch?: (data: ReportSearchSchemaData) => void;
 };
 
+const ReportPDFDownload = dynamic(
+  () => import('./contributor-role-pdf').then((mod) => mod.ReportPDFDownload),
+  { ssr: false }
+);
+
+const ReportPDFViewer = dynamic(
+  () => import('./contributor-role-pdf').then((mod) => mod.ReportPDFViewer),
+  { ssr: false }
+);
+
 export function ReportsToolbar({
-  report,
+  contributors,
   currentStatus,
   statusOptions,
   startDate = null,
@@ -57,18 +53,11 @@ export function ReportsToolbar({
   onChangeStartDate,
   onChangeEndDate,
   onSearch,
-  onExportPDF,
-  onExportExcel,
 }: Props) {
   const { value: open, onFalse: onClose, onTrue: onOpen } = useBoolean();
 
-  // const renderDownloadButton = () =>
-  //   report ? (
-  //     <ReportsPDFDownload
-  //       report={report}
-  //       currentStatus={currentStatus}
-  //     />
-  //   ) : null;
+  const renderDownloadButton = () =>
+    contributors ? <ReportPDFDownload contributors={contributors} /> : null;
 
   const renderDetailsDialog = () => (
     <Dialog
@@ -82,20 +71,50 @@ export function ReportsToolbar({
             variant="contained"
             onClick={onClose}
           >
-            Close
+            Cerrar
           </Button>
         </DialogActions>
         <Box sx={{ flexGrow: 1, height: 1, overflow: 'hidden' }}>
-          {/* {report && (
-            <ReportsPDFViewer
-              report={report}
-              currentStatus={currentStatus}
-            />
-          )} */}
+          {contributors && <ReportPDFViewer contributors={contributors} />}
         </Box>
       </Box>
     </Dialog>
   );
+
+  const {
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<ReportSearchSchemaData>({
+    resolver: ReportSearchSchemaType,
+    defaultValues: {
+      role_id: Number(currentStatus) || 0,
+      start_date: startDate ? startDate.format('YYYY-MM-DD') : '',
+      end_date: endDate ? endDate.format('YYYY-MM-DD') : '',
+    },
+  });
+
+  const onSubmit = (data: ReportSearchSchemaData) => {
+    console.log('Form submitted with values:', data);
+    onSearch?.(data);
+  };
+
+  const handleSearchClick = () => {
+    // Actualizar valores antes de validar
+    setValue('role_id', Number(currentStatus) || 0);
+    setValue('start_date', startDate ? startDate.format('YYYY-MM-DD') : '');
+    setValue('end_date', endDate ? endDate.format('YYYY-MM-DD') : '');
+
+    // Enviar el formulario para validar
+    handleSubmit(onSubmit)();
+  };
+
+  // Efecto para actualizar los valores cuando cambien las props
+  useEffect(() => {
+    setValue('role_id', Number(currentStatus) || 0);
+    setValue('start_date', startDate ? startDate.format('YYYY-MM-DD') : '');
+    setValue('end_date', endDate ? endDate.format('YYYY-MM-DD') : '');
+  }, [currentStatus, startDate, endDate, setValue]);
 
   return (
     <>
@@ -123,6 +142,8 @@ export function ReportsToolbar({
                 label="Cargo"
                 value={currentStatus}
                 onChange={onChangeStatus}
+                error={Boolean(errors.role_id)}
+                helperText={errors.role_id?.message}
               >
                 <Divider sx={{ borderStyle: 'dashed' }} />
                 {statusOptions.map((option) => (
@@ -140,11 +161,12 @@ export function ReportsToolbar({
                 value={startDate}
                 onChange={(date) => onChangeStartDate?.(date)}
                 format="DD/MM/YYYY"
-                maxDate={endDate || undefined}
+                maxDate={endDate || dayjs()}
                 slotProps={{
                   textField: {
                     fullWidth: true,
-                    helperText: endDate ? 'No puede ser mayor a la fecha de fin' : '',
+                    error: Boolean(errors.start_date),
+                    helperText: errors.start_date?.message,
                   },
                 }}
               />
@@ -155,10 +177,12 @@ export function ReportsToolbar({
                 onChange={(date) => onChangeEndDate?.(date)}
                 format="DD/MM/YYYY"
                 minDate={startDate || undefined}
+                maxDate={dayjs()}
                 slotProps={{
                   textField: {
                     fullWidth: true,
-                    helperText: startDate ? 'No puede ser menor a la fecha de inicio' : '',
+                    error: Boolean(errors.end_date),
+                    helperText: errors.end_date?.message,
                   },
                 }}
               />
@@ -178,60 +202,31 @@ export function ReportsToolbar({
               <Button
                 variant="contained"
                 startIcon={<Iconify icon="eva:search-fill" />}
-                onClick={onSearch}
+                onClick={handleSearchClick}
                 sx={{ minWidth: 120 }}
               >
                 Buscar
               </Button>
 
               <Box sx={{ display: 'flex', gap: 1 }}>
-                <Tooltip title="Exportar PDF">
-                  <IconButton
-                    onClick={onExportPDF}
-                    color="error"
-                    sx={{
-                      border: 1,
-                      borderColor: 'error.main',
-                      '&:hover': {
-                        backgroundColor: 'error.lighter',
-                      },
-                    }}
-                  >
-                    <Iconify icon="solar:file-text-bold" />
-                  </IconButton>
-                </Tooltip>
-
-                <Tooltip title="Exportar Excel">
-                  <IconButton
-                    onClick={onExportExcel}
-                    color="success"
-                    sx={{
-                      border: 1,
-                      borderColor: 'success.main',
-                      '&:hover': {
-                        backgroundColor: 'success.lighter',
-                      },
-                    }}
-                  >
-                    <Iconify icon="solar:file-text-bold" />
-                  </IconButton>
-                </Tooltip>
-
-                <Tooltip title="Ver reporte">
-                  <IconButton
-                    onClick={onOpen}
-                    color="primary"
-                    sx={{
-                      border: 1,
-                      borderColor: 'primary.main',
-                      '&:hover': {
-                        backgroundColor: 'primary.lighter',
-                      },
-                    }}
-                  >
-                    <Iconify icon="solar:eye-bold" />
-                  </IconButton>
-                </Tooltip>
+                {contributors ? (
+                  <Tooltip title="Ver reporte">
+                    <IconButton
+                      onClick={onOpen}
+                      color="primary"
+                      sx={{
+                        border: 1,
+                        borderColor: 'primary.main',
+                        '&:hover': {
+                          backgroundColor: 'primary.lighter',
+                        },
+                      }}
+                    >
+                      <Iconify icon="solar:eye-bold" />
+                    </IconButton>
+                  </Tooltip>
+                ) : null}
+                {renderDownloadButton()}
               </Box>
             </Box>
           </Grid>

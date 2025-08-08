@@ -1,38 +1,268 @@
-import type { IReport } from 'src/types/report';
+import type { ReportsPDFComplete } from 'src/types/report-contributor-role';
 
+import { useMemo } from 'react';
 import {
-  Document,
   Font,
-  Image,
   Page,
-  PDFDownloadLink,
-  PDFViewer,
-  StyleSheet,
   Text,
   View,
+  Image,
+  Document,
+  PDFViewer,
+  StyleSheet,
+  PDFDownloadLink,
 } from '@react-pdf/renderer';
-import { useMemo } from 'react';
 
-import CircularProgress from '@mui/material/CircularProgress';
-import IconButton from '@mui/material/IconButton';
-import Tooltip from '@mui/material/Tooltip';
+import { Tooltip, IconButton, CircularProgress } from '@mui/material';
 
-import { ICatalogs } from 'src/types/catalog';
-import { fCurrency } from 'src/utils/format-number';
 import { fDate } from 'src/utils/format-time';
+import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
 
-// ----------------------------------------------------------------------
-
-type ReportPDFProps = {
-  report?: ICatalogs;
-  currentStatus: string;
+type Props = {
+  contributors: ReportsPDFComplete;
 };
 
-export function ReportPDFDownload({ report, currentStatus }: ReportPDFProps) {
+Font.register({
+  family: 'Roboto',
+  fonts: [{ src: '/fonts/Roboto-Regular.ttf' }, { src: '/fonts/Roboto-Bold.ttf' }],
+});
+
+export function ContributorRolePDFDocument({ contributors }: Props) {
+  console.log('Rendering ContributorRolePDFDocument with contributors:', contributors);
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        page: {
+          fontSize: 8,
+          fontFamily: 'Roboto',
+          backgroundColor: '#ffffffc0',
+          padding: 15,
+          flexDirection: 'column',
+          alignItems: 'center',
+        },
+        header: {
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 12,
+          width: '100%',
+        },
+        logo: { width: 40, height: 40 },
+        titleBox: { flex: 1, textAlign: 'center' },
+        title: { fontSize: 14, fontWeight: 700, marginBottom: 2 },
+        subtitle: { fontSize: 10, fontWeight: 500 },
+        info: { marginBottom: 10, textAlign: 'center', width: '100%' },
+        label: { fontWeight: 700 },
+        table: {
+          display: 'flex',
+          flexDirection: 'column',
+          width: 750,
+          marginTop: 8,
+          alignSelf: 'center',
+          border: '1px solid #ccc',
+        },
+        tableRow: {
+          flexDirection: 'row',
+          width: '100%',
+          minHeight: 25,
+        },
+        tableHeader: { backgroundColor: '#eee' },
+        th: {
+          fontWeight: 700,
+          padding: 3,
+          border: '1px solid #ccc',
+          fontSize: 7,
+          textAlign: 'center',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          wordWrap: 'break-word',
+        },
+        td: {
+          padding: 3,
+          border: '1px solid #ccc',
+          fontSize: 7,
+          textAlign: 'center',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          wordWrap: 'break-word',
+        },
+        aporteTitle: { fontWeight: 700, marginTop: 10, marginBottom: 2, textAlign: 'center' },
+        footer: {
+          position: 'absolute',
+          bottom: 10,
+          left: 15,
+          right: 15,
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          borderTop: '1px solid #ccc',
+          paddingTop: 8,
+        },
+        footerLeft: {
+          flexDirection: 'column',
+          alignItems: 'flex-start',
+        },
+        footerCenter: {
+          flexDirection: 'column',
+          alignItems: 'center',
+          flex: 1,
+        },
+        footerRight: {
+          flexDirection: 'column',
+          alignItems: 'flex-end',
+        },
+        footerText: { fontSize: 6, color: '#666' },
+        qrCode: { width: 50, height: 50 },
+      }),
+    []
+  );
+
+  // Header
+  const renderHeader = () => (
+    <View style={styles.header}>
+      <Image
+        src="/logo/logo-single.png"
+        style={styles.logo}
+      />
+      <View style={styles.titleBox}>
+        <Text style={styles.title}>
+          {process.env.NEXT_PUBLIC_ORG_NAME || 'REVOLUCION CIUDADANA'}
+        </Text>
+        <Text style={styles.subtitle}>REPORTE DE APORTANTES POR CARGO</Text>
+      </View>
+      <Image
+        src="/logo/rc5.png"
+        style={styles.logo}
+      />
+    </View>
+  );
+
+  // Tabla de aportantes y detalle de aportes
+  const renderTable = () => (
+    <>
+      {/* Info de búsqueda */}
+      <View style={styles.info}>
+        <Text>
+          <Text style={styles.label}>Institución: </Text>
+          {contributors?.contributors?.length > 0
+            ? contributors.contributors[0].institution || '-'
+            : '-'}
+        </Text>
+        <Text>
+          <Text style={styles.label}>Cargo: </Text>
+          {contributors?.filters.role_name || '-'}
+        </Text>
+        <Text>
+          <Text style={styles.label}>Desde: </Text>
+          {contributors?.filters.start_date}
+        </Text>
+        <Text>
+          <Text style={styles.label}>Hasta: </Text>
+          {contributors?.filters.end_date}
+        </Text>
+        <Text>
+          <Text style={styles.label}>Total de aportantes: </Text>
+          {contributors?.contributors?.length || 0}
+        </Text>
+      </View>
+
+      {/* Tabla de aportantes */}
+      <View style={styles.table}>
+        <View style={[styles.tableRow, styles.tableHeader]}>
+          <Text style={[styles.th, { width: 35, minWidth: 35, maxWidth: 35 }]}>#</Text>
+          <Text style={[styles.th, { width: 70, minWidth: 70, maxWidth: 70 }]}>Nro</Text>
+          <Text style={[styles.th, { width: 180, minWidth: 180, maxWidth: 180 }]}>Nombres</Text>
+          <Text style={[styles.th, { width: 90, minWidth: 90, maxWidth: 90 }]}>Cédula</Text>
+          <Text style={[styles.th, { width: 90, minWidth: 90, maxWidth: 90 }]}>Teléfono</Text>
+          <Text style={[styles.th, { width: 110, minWidth: 110, maxWidth: 110 }]}>
+            Total Aportes
+          </Text>
+          <Text style={[styles.th, { width: 70, minWidth: 70, maxWidth: 70 }]}>Cantidad</Text>
+          <Text style={[styles.th, { width: 105, minWidth: 105, maxWidth: 105 }]}>Afiliación</Text>
+        </View>
+        {contributors?.contributors?.map((c, idx) => (
+          <View
+            key={c.contributor_id}
+            style={styles.tableRow}
+          >
+            <Text style={[styles.td, { width: 35, minWidth: 35, maxWidth: 35 }]}>{idx + 1}</Text>
+            <Text style={[styles.td, { width: 70, minWidth: 70, maxWidth: 70 }]}>
+              {c.contributor_number}
+            </Text>
+            <Text style={[styles.td, { width: 180, minWidth: 180, maxWidth: 180 }]}>
+              {c.full_name}
+            </Text>
+            <Text style={[styles.td, { width: 90, minWidth: 90, maxWidth: 90 }]}>{c.dni}</Text>
+            <Text style={[styles.td, { width: 90, minWidth: 90, maxWidth: 90 }]}>
+              {c.mobile_number}
+            </Text>
+            <Text style={[styles.td, { width: 110, minWidth: 110, maxWidth: 110 }]}>
+              {fCurrency(c.aportes?.reduce((sum, a) => sum + a.contribution_amount, 0) || 0)}
+            </Text>
+            <Text style={[styles.td, { width: 70, minWidth: 70, maxWidth: 70 }]}>
+              {c.aportes?.length || 0}
+            </Text>
+            <Text style={[styles.td, { width: 105, minWidth: 105, maxWidth: 105 }]}>
+              {c.affiliation_date ? fDate(c.affiliation_date) : '-'}
+            </Text>
+          </View>
+        )) || []}
+      </View>
+    </>
+  );
+
+  const renderFooter = () => {
+    const uniqueCode = `RC-${contributors?.filters.role_id}-${contributors?.generatedAt?.replace(/[^\d]/g, '').slice(-8)}`;
+
+    const qrData = `Reporte: ${contributors?.filters.role_name}\nPeriodo: ${contributors?.filters.start_date} - ${contributors?.filters.end_date}\nCódigo: ${uniqueCode}\nGenerado: ${contributors?.generatedAt}\nDesarrollado por: Splender Code\nhttps://www.splendercode.com/`;
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrData)}`;
+
+    return (
+      <View style={styles.footer}>
+        <View style={styles.footerLeft}>
+          <Text style={styles.footerText}>Fecha de generación:</Text>
+          <Text style={styles.footerText}>{contributors?.generatedAt}</Text>
+          <Text style={styles.footerText}>Código: {uniqueCode}</Text>
+        </View>
+
+        <View style={styles.footerRight}>
+          <Image
+            src={qrUrl}
+            style={styles.qrCode}
+          />
+          <Text style={styles.footerText}>Escanea para verificar</Text>
+        </View>
+      </View>
+    );
+  };
+
+  return (
+    <Document>
+      <Page
+        size="A4"
+        orientation="landscape"
+        style={styles.page}
+      >
+        {renderHeader()}
+        {renderTable()}
+        {renderFooter()}
+      </Page>
+    </Document>
+  );
+}
+
+export function ReportPDFDownload({ contributors }: Readonly<Props>) {
+  // Generar código único y nombre de archivo dinámico
+  const uniqueCode = `RC-${contributors?.filters.role_id}-${contributors?.generatedAt?.replace(/[^\d]/g, '').slice(-8)}`;
+  const roleName = contributors?.filters.role_name?.replace(/[^a-zA-Z0-9]/g, '-') || 'Cargo';
+  const fileName = `Reporte-Aportantes-${roleName}-${uniqueCode}.pdf`;
+
   const renderButton = (loading: boolean) => (
-    <Tooltip title="Download">
+    <Tooltip title="Descargar PDF">
       <IconButton>
         {loading ? (
           <CircularProgress
@@ -45,278 +275,29 @@ export function ReportPDFDownload({ report, currentStatus }: ReportPDFProps) {
       </IconButton>
     </Tooltip>
   );
-
   return (
     <PDFDownloadLink
-      document={
-        <ReportPdfDocument
-          report={report}
-          currentStatus={currentStatus}
-        />
-      }
-      fileName={report?.catalogs[0]?.activity_name ?? 'report.pdf'}
+      document={<ContributorRolePDFDocument contributors={contributors} />}
+      fileName={fileName}
       style={{ textDecoration: 'none' }}
     >
-      {({ loading }) => renderButton(loading)}
+      {({ loading }: { loading: boolean }) => renderButton(loading)}
     </PDFDownloadLink>
   );
 }
 
 // ----------------------------------------------------------------------
 
-export function ReportPDFViewer({ report, currentStatus }: ReportPDFProps) {
+export function ReportPDFViewer({ contributors }: Readonly<Props>) {
   return (
     <PDFViewer
       width="100%"
       height="100%"
       style={{ border: 'none' }}
     >
-      <ReportPdfDocument
-        report={report}
-        currentStatus={currentStatus}
-      />
+      <ContributorRolePDFDocument contributors={contributors} />
     </PDFViewer>
   );
 }
 
 // ----------------------------------------------------------------------
-
-Font.register({
-  family: 'Roboto',
-  // fonts from public folder
-  fonts: [{ src: '/fonts/Roboto-Regular.ttf' }, { src: '/fonts/Roboto-Bold.ttf' }],
-});
-
-const useStyles = () =>
-  useMemo(
-    () =>
-      StyleSheet.create({
-        // layout
-        page: {
-          fontSize: 9,
-          lineHeight: 1.6,
-          fontFamily: 'Roboto',
-          backgroundColor: '#FFFFFF',
-          padding: '40px 24px 120px 24px',
-        },
-        footer: {
-          left: 0,
-          right: 0,
-          bottom: 0,
-          padding: 24,
-          margin: 'auto',
-          borderTopWidth: 1,
-          borderStyle: 'solid',
-          position: 'absolute',
-          borderColor: '#e9ecef',
-        },
-        container: { flexDirection: 'row', justifyContent: 'space-between' },
-        // margin
-        mb4: { marginBottom: 4 },
-        mb8: { marginBottom: 8 },
-        mb40: { marginBottom: 40 },
-        // text
-        h3: { fontSize: 16, fontWeight: 700, lineHeight: 1.2 },
-        h4: { fontSize: 12, fontWeight: 700 },
-        text1: { fontSize: 10 },
-        text2: { fontSize: 9 },
-        text1Bold: { fontSize: 10, fontWeight: 700 },
-        text2Bold: { fontSize: 9, fontWeight: 700 },
-        // table
-        table: { display: 'flex', width: '100%' },
-        row: {
-          padding: '10px 0 8px 0',
-          flexDirection: 'row',
-          borderBottomWidth: 1,
-          borderStyle: 'solid',
-          borderColor: '#e9ecef',
-        },
-        cell_1: { width: '5%' },
-        cell_2: { width: '50%' },
-        cell_3: { width: '15%', paddingLeft: 32 },
-        cell_4: { width: '15%', paddingLeft: 8 },
-        cell_5: { width: '15%' },
-        noBorder: { paddingTop: '10px', paddingBottom: 0, borderBottomWidth: 0 },
-      }),
-    []
-  );
-
-type ReportPdfDocumentProps = {
-  report?: IReport;
-  currentStatus: string;
-};
-
-function ReportPdfDocument({ report, currentStatus }: ReportPdfDocumentProps) {
-  const {
-    items,
-    taxes,
-    dueDate,
-    discount,
-    shipping,
-    subtotal,
-    reportTo,
-    createDate,
-    totalAmount,
-    reportFrom,
-    reportNumber,
-  } = report ?? {};
-
-  const styles = useStyles();
-
-  const renderHeader = () => (
-    <View style={[styles.container, styles.mb40]}>
-      <Image
-        source="/logo/logo-single.png"
-        style={{ width: 48, height: 48 }}
-      />
-
-      <View style={{ alignItems: 'flex-end', flexDirection: 'column' }}>
-        <Text style={[styles.h3, styles.mb8, { textTransform: 'capitalize' }]}>
-          {currentStatus}
-        </Text>
-        <Text style={[styles.text2]}>{reportNumber}</Text>
-      </View>
-    </View>
-  );
-
-  const renderFooter = () => (
-    <View
-      style={[styles.container, styles.footer]}
-      fixed
-    >
-      <View style={{ width: '75%' }}>
-        <Text style={[styles.text2Bold, styles.mb4]}>NOTES</Text>
-        <Text style={[styles.text2]}>
-          We appreciate your business. Should you need us to add VAT or extra notes let us know!
-        </Text>
-      </View>
-      <View style={{ width: '25%', textAlign: 'right' }}>
-        <Text style={[styles.text2Bold, styles.mb4]}>Have a question?</Text>
-        <Text style={[styles.text2]}>support@abcapp.com</Text>
-      </View>
-    </View>
-  );
-
-  const renderBillingInfo = () => (
-    <View style={[styles.container, styles.mb40]}>
-      <View style={{ width: '50%' }}>
-        <Text style={[styles.text1Bold, styles.mb4]}>Report from</Text>
-        <Text style={[styles.text2]}>{reportFrom?.name}</Text>
-        <Text style={[styles.text2]}>{reportFrom?.fullAddress}</Text>
-        <Text style={[styles.text2]}>{reportFrom?.phoneNumber}</Text>
-      </View>
-
-      <View style={{ width: '50%' }}>
-        <Text style={[styles.text1Bold, styles.mb4]}>Report to</Text>
-        <Text style={[styles.text2]}>{reportTo?.name}</Text>
-        <Text style={[styles.text2]}>{reportTo?.fullAddress}</Text>
-        <Text style={[styles.text2]}>{reportTo?.phoneNumber}</Text>
-      </View>
-    </View>
-  );
-
-  const renderDates = () => (
-    <View style={[styles.container, styles.mb40]}>
-      <View style={{ width: '50%' }}>
-        <Text style={[styles.text1Bold, styles.mb4]}>Date create</Text>
-        <Text style={[styles.text2]}>{fDate(createDate)}</Text>
-      </View>
-      <View style={{ width: '50%' }}>
-        <Text style={[styles.text1Bold, styles.mb4]}>Due date</Text>
-        <Text style={[styles.text2]}>{fDate(dueDate)}</Text>
-      </View>
-    </View>
-  );
-
-  const renderTable = () => (
-    <>
-      <Text style={[styles.text1Bold]}>Report details</Text>
-
-      <View style={styles.table}>
-        <View>
-          <View style={styles.row}>
-            <View style={styles.cell_1}>
-              <Text style={[styles.text2Bold]}>#</Text>
-            </View>
-            <View style={styles.cell_2}>
-              <Text style={[styles.text2Bold]}>Description</Text>
-            </View>
-            <View style={styles.cell_3}>
-              <Text style={[styles.text2Bold]}>Qty</Text>
-            </View>
-            <View style={styles.cell_4}>
-              <Text style={[styles.text2Bold]}>Unit price</Text>
-            </View>
-            <View style={[styles.cell_5, { textAlign: 'right' }]}>
-              <Text style={[styles.text2Bold]}>Total</Text>
-            </View>
-          </View>
-        </View>
-
-        <View>
-          {items?.map((item, index) => (
-            <View
-              key={item.id}
-              style={styles.row}
-            >
-              <View style={styles.cell_1}>
-                <Text>{index + 1}</Text>
-              </View>
-              <View style={styles.cell_2}>
-                <Text style={[styles.text2Bold]}>{item.title}</Text>
-                <Text style={[styles.text2]}>{item.description}</Text>
-              </View>
-              <View style={styles.cell_3}>
-                <Text style={[styles.text2]}>{item.quantity}</Text>
-              </View>
-              <View style={styles.cell_4}>
-                <Text style={[styles.text2]}>{item.price}</Text>
-              </View>
-              <View style={[styles.cell_5, { textAlign: 'right' }]}>
-                <Text style={[styles.text2]}>{fCurrency(item.price * item.quantity)}</Text>
-              </View>
-            </View>
-          ))}
-
-          {[
-            { name: 'Subtotal', value: subtotal },
-            { name: 'Shipping', value: -(shipping ?? 0) },
-            { name: 'Discount', value: -(discount ?? 0) },
-            { name: 'Taxes', value: taxes },
-            { name: 'Total', value: totalAmount, styles: styles.h4 },
-          ].map((item) => (
-            <View
-              key={item.name}
-              style={[styles.row, styles.noBorder]}
-            >
-              <View style={styles.cell_1} />
-              <View style={styles.cell_2} />
-              <View style={styles.cell_3} />
-              <View style={styles.cell_4}>
-                <Text style={[item.styles ?? styles.text2]}>{item.name}</Text>
-              </View>
-              <View style={[styles.cell_5, { textAlign: 'right' }]}>
-                <Text style={[item.styles ?? styles.text2]}>{fCurrency(item.value)}</Text>
-              </View>
-            </View>
-          ))}
-        </View>
-      </View>
-    </>
-  );
-
-  return (
-    <Document>
-      <Page
-        size="A4"
-        style={styles.page}
-      >
-        {renderHeader()}
-        {renderBillingInfo()}
-        {renderDates()}
-        {renderTable()}
-        {renderFooter()}
-      </Page>
-    </Document>
-  );
-}

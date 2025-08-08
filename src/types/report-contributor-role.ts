@@ -25,10 +25,25 @@ export interface Contribution {
 
 export interface ContributorWithContributions {
   contributor_id: number;
+  contributor_number: string;
   dni: string;
   full_name: string;
   affiliation_date: string | null;
   role_id: number;
   role: string;
+    institution_id: number;
+  institution: string;
+  mobile_number: string;
   aportes: Contribution[]; 
+}
+
+export interface ReportsPDFComplete {
+  filters: {
+    role_id: number;
+    role_name: string;
+    start_date: string;
+    end_date: string;
+  };
+  contributors: Array<ContributorWithContributions>;
+  generatedAt: string;
 }

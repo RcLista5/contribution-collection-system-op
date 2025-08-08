@@ -1,13 +1,13 @@
 import type { NavSectionProps } from 'src/components/nav-section';
 
-import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
-import AccountBoxRoundedIcon from '@mui/icons-material/AccountBoxRounded';
-import ArticleRoundedIcon from '@mui/icons-material/ArticleRounded';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-import ContactEmergencyRoundedIcon from '@mui/icons-material/ContactEmergencyRounded';
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import PeopleRoundedIcon from '@mui/icons-material/PeopleRounded';
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
+import ArticleRoundedIcon from '@mui/icons-material/ArticleRounded';
 import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
+import AccountBoxRoundedIcon from '@mui/icons-material/AccountBoxRounded';
+import ContactEmergencyRoundedIcon from '@mui/icons-material/ContactEmergencyRounded';
 
 import { paths } from 'src/routes/paths';
 

@@ -1,44 +1,44 @@
+import type { z as zod } from 'zod';
 import type { ICatalogs } from 'src/types/catalog';
 import type {
   ICollectionBase,
-  ICollectionDetails,
   ICollectionUpdate,
-  ICollectionWithUserId,
+  ICollectionDetails,
   IContributorsNames,
+  ICollectionWithUserId,
 } from 'src/types/collection';
-import type { z as zod } from 'zod';
 
-import { zodResolver } from '@hookform/resolvers/zod';
 import dayjs from 'dayjs';
-import { useBoolean } from 'minimal-shared/hooks';
-import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useState, useEffect } from 'react';
+import { useBoolean } from 'minimal-shared/hooks';
+import { zodResolver } from '@hookform/resolvers/zod';
 
-import SaveIcon from '@mui/icons-material/Save';
-import { InputAdornment, Typography } from '@mui/material';
-import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
-import CardHeader from '@mui/material/CardHeader';
-import Collapse from '@mui/material/Collapse';
-import Divider from '@mui/material/Divider';
 import Grid from '@mui/material/Grid';
-import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
+import Avatar from '@mui/material/Avatar';
+import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
+import Collapse from '@mui/material/Collapse';
+import MenuItem from '@mui/material/MenuItem';
+import SaveIcon from '@mui/icons-material/Save';
+import CardHeader from '@mui/material/CardHeader';
+import { Typography, InputAdornment } from '@mui/material';
 
-import { useRouter } from 'src/routes/hooks';
 import { paths } from 'src/routes/paths';
+import { useRouter } from 'src/routes/hooks';
 
-import { useCreateCollection, useUpdateCollection } from 'src/hooks/use-collections';
 import { useContributorById } from 'src/hooks/use-cotributors';
+import { useCreateCollection, useUpdateCollection } from 'src/hooks/use-collections';
 
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 import { CollectionCreateSchema } from 'src/validations/collection.validation';
 
-import { AnimateBorder } from 'src/components/animate';
-import { Field, Form } from 'src/components/hook-form';
 import { toast } from 'src/components/snackbar';
+import { AnimateBorder } from 'src/components/animate';
+import { Form, Field } from 'src/components/hook-form';
 
 import { useMockedUser } from 'src/auth/hooks';
 
