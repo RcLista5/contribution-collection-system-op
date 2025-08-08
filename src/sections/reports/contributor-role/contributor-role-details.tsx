@@ -14,7 +14,6 @@ import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import { Dayjs } from 'dayjs';
 import { Iconify } from 'src/components/iconify';
-import { Label } from 'src/components/label';
 import { toast } from 'src/components/snackbar';
 
 import { fCurrency } from 'src/utils/format-number';
@@ -151,40 +150,6 @@ export function ReportsDetails({ report }: Props) {
     });
   }, []);
 
-  const renderFooter = () => (
-    <Box
-      sx={{
-        py: 3,
-        gap: 2,
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-      }}
-    >
-      <div>
-        <Typography
-          variant="subtitle2"
-          sx={{ mb: 0.5 }}
-        >
-          NOTES
-        </Typography>
-        <Typography variant="body2">
-          We appreciate your business. Should you need us to add VAT or extra notes let us know!
-        </Typography>
-      </div>
-
-      <Box sx={{ flexGrow: { md: 1 }, textAlign: { md: 'right' } }}>
-        <Typography
-          variant="subtitle2"
-          sx={{ mb: 0.5 }}
-        >
-          Have a question?
-        </Typography>
-        <Typography variant="body2">support@minimals.cc</Typography>
-      </Box>
-    </Box>
-  );
-
   return (
     <>
       <ReportsToolbar
@@ -285,10 +250,7 @@ export function ReportsDetails({ report }: Props) {
                   <TableRow>
                     <TableCell width={40}></TableCell>
                     <TableCell>
-                      <strong>Nombre</strong>
-                    </TableCell>
-                    <TableCell>
-                      <strong>Apellido</strong>
+                      <strong>Nombres</strong>
                     </TableCell>
                     <TableCell>
                       <strong>Cédula</strong>
@@ -321,7 +283,6 @@ export function ReportsDetails({ report }: Props) {
                           </IconButton>
                         </TableCell>
                         <TableCell>{contributor.full_name}</TableCell>
-                        <TableCell>-</TableCell>
                         <TableCell>{contributor.dni}</TableCell>
                         <TableCell>
                           {fCurrency(
@@ -345,7 +306,7 @@ export function ReportsDetails({ report }: Props) {
                             timeout="auto"
                             unmountOnExit
                           >
-                            <Box sx={{ p: 2, bgcolor: 'grey.50' }}>
+                            <Box sx={{ p: 2 }}>
                               <Typography
                                 variant="h6"
                                 gutterBottom
@@ -356,35 +317,65 @@ export function ReportsDetails({ report }: Props) {
                                 <TableHead>
                                   <TableRow>
                                     <TableCell>
-                                      <strong>Fecha</strong>
+                                      <strong>Número de aporte</strong>
                                     </TableCell>
                                     <TableCell>
-                                      <strong>Monto</strong>
+                                      <strong>N° CCA</strong>
                                     </TableCell>
                                     <TableCell>
-                                      <strong>Tipo</strong>
+                                      <strong>N° Ingreso</strong>
                                     </TableCell>
                                     <TableCell>
-                                      <strong>Estado</strong>
+                                      <strong>Valor del aporte</strong>
+                                    </TableCell>
+                                    <TableCell>
+                                      <strong>Fecha del aporte</strong>
+                                    </TableCell>
+                                    <TableCell>
+                                      <strong>Tipo de pago</strong>
+                                    </TableCell>
+                                    <TableCell>
+                                      <strong>Banco</strong>
+                                    </TableCell>
+                                    <TableCell>
+                                      <strong>N° Cuenta</strong>
+                                    </TableCell>
+                                    <TableCell>
+                                      <strong>N° Depósito</strong>
+                                    </TableCell>
+                                    <TableCell>
+                                      <strong>Tipo de aporte</strong>
+                                    </TableCell>
+                                    <TableCell>
+                                      <strong>Actividad Económica</strong>
+                                    </TableCell>
+                                    <TableCell>
+                                      <strong>Institución</strong>
                                     </TableCell>
                                   </TableRow>
                                 </TableHead>
                                 <TableBody>
                                   {contributor.aportes?.map((contribution: Contribution) => (
                                     <TableRow key={contribution.collection_id}>
+                                      <TableCell>
+                                        {contribution.contribution_number || '-'}
+                                      </TableCell>
+                                      <TableCell>{contribution.reference_crca || '-'}</TableCell>
+                                      <TableCell>{contribution.reference_cing || '-'}</TableCell>
+                                      <TableCell>
+                                        {fCurrency(contribution.contribution_amount, {
+                                          currency: 'USD',
+                                          minimumFractionDigits: 2,
+                                        })}
+                                      </TableCell>
                                       <TableCell>{fDate(contribution.collection_date)}</TableCell>
-                                      <TableCell>
-                                        {fCurrency(contribution.contribution_amount)}
-                                      </TableCell>
-                                      <TableCell>{contribution.contribution_type}</TableCell>
-                                      <TableCell>
-                                        <Label
-                                          variant="soft"
-                                          color={contribution.status ? 'success' : 'warning'}
-                                        >
-                                          {contribution.status ? 'Confirmado' : 'Pendiente'}
-                                        </Label>
-                                      </TableCell>
+                                      <TableCell>{contribution.payment_type || '-'}</TableCell>
+                                      <TableCell>{contribution.bank || '-'}</TableCell>
+                                      <TableCell>{contribution.account_number || '-'}</TableCell>
+                                      <TableCell>{contribution.deposit_number || '-'}</TableCell>
+                                      <TableCell>{contribution.contribution_type || '-'}</TableCell>
+                                      <TableCell>{contribution.economic_activity || '-'}</TableCell>
+                                      <TableCell>{contribution.institution || '-'}</TableCell>
                                     </TableRow>
                                   ))}
                                 </TableBody>
@@ -413,20 +404,6 @@ export function ReportsDetails({ report }: Props) {
               </Typography>
             </Box>
           )}
-
-        {/* Mensaje inicial */}
-        {!searchEnabled && (
-          <Box sx={{ textAlign: 'center', py: 4 }}>
-            <Typography
-              variant="body1"
-              color="text.secondary"
-            >
-              Seleccione los filtros y presione buscar para generar el reporte
-            </Typography>
-          </Box>
-        )}
-
-        {renderFooter()}
       </Card>
     </>
   );
