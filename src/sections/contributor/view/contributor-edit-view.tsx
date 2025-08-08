@@ -2,9 +2,9 @@
 
 import type { IContributorDetails, IEditContributorItem } from 'src/types/contributor';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 
-import { Box, CircularProgress, Skeleton } from '@mui/material';
+import { Box, Skeleton, CircularProgress } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
 
