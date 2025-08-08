@@ -63,6 +63,9 @@ export const paths = {
     root: ROOTS.DASHBOARD,
     account: `${ROOTS.DASHBOARD}/account`,
     principal: `${ROOTS.DASHBOARD}/principal`,
+    reports: {
+      contributorsRole: `${ROOTS.DASHBOARD}/reports/contributors_role`,
+    },
     users: {
       root: `${ROOTS.DASHBOARD_SUPERADMIN}/users`,
       new: `${ROOTS.DASHBOARD_SUPERADMIN}/users/new`,

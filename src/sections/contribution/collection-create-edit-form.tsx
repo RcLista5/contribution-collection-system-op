@@ -1,44 +1,44 @@
-import type { z as zod } from 'zod';
 import type { ICatalogs } from 'src/types/catalog';
 import type {
   ICollectionBase,
-  ICollectionUpdate,
   ICollectionDetails,
-  IContributorsNames,
+  ICollectionUpdate,
   ICollectionWithUserId,
+  IContributorsNames,
 } from 'src/types/collection';
+import type { z as zod } from 'zod';
 
-import dayjs from 'dayjs';
-import { useForm } from 'react-hook-form';
-import { useState, useEffect } from 'react';
-import { useBoolean } from 'minimal-shared/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
+import dayjs from 'dayjs';
+import { useBoolean } from 'minimal-shared/hooks';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
-import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
-import Grid from '@mui/material/Grid';
-import Stack from '@mui/material/Stack';
-import Avatar from '@mui/material/Avatar';
-import Button from '@mui/material/Button';
-import Divider from '@mui/material/Divider';
-import Collapse from '@mui/material/Collapse';
-import MenuItem from '@mui/material/MenuItem';
 import SaveIcon from '@mui/icons-material/Save';
+import { InputAdornment, Typography } from '@mui/material';
+import Avatar from '@mui/material/Avatar';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';
-import { Typography, InputAdornment } from '@mui/material';
+import Collapse from '@mui/material/Collapse';
+import Divider from '@mui/material/Divider';
+import Grid from '@mui/material/Grid';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
 
-import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
+import { paths } from 'src/routes/paths';
 
-import { useContributorById } from 'src/hooks/use-cotributors';
 import { useCreateCollection, useUpdateCollection } from 'src/hooks/use-collections';
+import { useContributorById } from 'src/hooks/use-cotributors';
 
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
 import { CollectionCreateSchema } from 'src/validations/collection.validation';
 
-import { toast } from 'src/components/snackbar';
 import { AnimateBorder } from 'src/components/animate';
-import { Form, Field } from 'src/components/hook-form';
+import { Field, Form } from 'src/components/hook-form';
+import { toast } from 'src/components/snackbar';
 
 import { useMockedUser } from 'src/auth/hooks';
 
@@ -112,7 +112,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
       setCatalogs(data);
       setLoadingCatalogs(false);
     });
-  }, []); // Add dependency array to avoid warnings
+  }, []);
 
   const OPTIONS_CONTRIBUTOR_TYPES =
     catalogs.find((item: ICatalogs) => item.parent_activity_mnemonic == 'TIPO_APORTE')?.catalogs ??
