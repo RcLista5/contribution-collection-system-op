@@ -1,21 +1,21 @@
 import type { Dayjs } from 'dayjs';
 import type { ICatalogItem } from 'src/types/catalog';
 import type { ReportsPDFComplete } from 'src/types/report-contributor-role';
-import type { ReportSearchSchemaData} from 'src/validations/report.validation';
+import type { ReportSearchSchemaData } from 'src/validations/report.validation';
 
 import dayjs from 'dayjs';
-import { useEffect } from 'react';
-import dynamic from 'next/dynamic';
-import { useForm } from 'react-hook-form';
 import { useBoolean } from 'minimal-shared/hooks';
+import dynamic from 'next/dynamic';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 
+import { Divider, Grid, IconButton, MenuItem, TextField, Tooltip } from '@mui/material';
 import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
 import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
 import Dialog from '@mui/material/Dialog';
-import { DatePicker } from '@mui/x-date-pickers';
 import DialogActions from '@mui/material/DialogActions';
-import { Grid, Divider, Tooltip, MenuItem, TextField, IconButton } from '@mui/material';
+import { DatePicker } from '@mui/x-date-pickers';
 
 import { ReportSearchSchemaType } from 'src/validations/report.validation';
 
@@ -95,7 +95,6 @@ export function ReportsToolbar({
   });
 
   const onSubmit = (data: ReportSearchSchemaData) => {
-    console.log('Form submitted with values:', data);
     onSearch?.(data);
   };
 

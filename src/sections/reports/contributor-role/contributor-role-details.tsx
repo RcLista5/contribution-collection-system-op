@@ -3,29 +3,29 @@ import type { Contribution } from 'src/types/report-contributor-role';
 import type { ReportSearchSchemaData } from 'src/validations/report.validation';
 
 import dayjs, { type Dayjs } from 'dayjs';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
+import Collapse from '@mui/material/Collapse';
+import IconButton from '@mui/material/IconButton';
 import Paper from '@mui/material/Paper';
 import Table from '@mui/material/Table';
-import Collapse from '@mui/material/Collapse';
-import TableRow from '@mui/material/TableRow';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
-import TableHead from '@mui/material/TableHead';
-import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
 import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Typography from '@mui/material/Typography';
 
 import { useContributorWithContributions } from 'src/hooks/use-reports';
 
-import { fDate } from 'src/utils/format-time';
 import { fCurrency } from 'src/utils/format-number';
+import { fDate } from 'src/utils/format-time';
 
-import { useDispatch } from 'src/store/hook';
-import { setReportPDFData } from 'src/slices/reports-pdf';
 import { getCatalogByParents } from 'src/providers/supabase/catalog-provider';
+import { setReportPDFData } from 'src/slices/reports-pdf';
+import { useDispatch } from 'src/store/hook';
 
 import { Iconify } from 'src/components/iconify';
 
@@ -62,25 +62,21 @@ export function ReportsDetails() {
 
   const handleChangeStatus = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedRoleId = Number(event.target.value);
-    console.log('🔄 Role changed to:', selectedRoleId);
     setRoleId(selectedRoleId);
     setSearchEnabled(false);
   }, []);
 
   const handleChangeStartDate = useCallback((date: Dayjs | null) => {
-    console.log('📅 Start date changed to:', date?.format('YYYY-MM-DD'));
     setStartDate(date);
     setSearchEnabled(false);
   }, []);
 
   const handleChangeEndDate = useCallback((date: Dayjs | null) => {
-    console.log('📅 End date changed to:', date?.format('YYYY-MM-DD'));
     setEndDate(date);
     setSearchEnabled(false);
   }, []);
 
   const handleSearch = useCallback((data: ReportSearchSchemaData) => {
-    console.log('🔍 Search with validated data:', data);
     setRoleId(data.role_id);
     setStartDate(dayjs(data.start_date));
     setEndDate(dayjs(data.end_date));

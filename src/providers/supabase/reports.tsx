@@ -16,18 +16,10 @@ export const getContributorWithContributions = async ({
   endDate,
 }: GetContributorWithContributionsParams): Promise<ContributorWithContributions[]> => {
   try {
-    console.log('🚀 getContributorWithContributions called with:', {
-      roleId,
-      startDate,
-      endDate,
-    });
-
     if (!roleId) {
-      console.log('❌ Role ID is required');
       throw new Error('Role ID is required');
     }
 
-    console.log('📡 Calling Supabase RPC function...');
     const { data: collections, error } = await supabase.rpc(
       'fn_get_collections_by_role_and_date_range',
       {
@@ -38,14 +30,12 @@ export const getContributorWithContributions = async ({
     );
 
     if (error) {
-      console.log('❌ Supabase error:', error);
       throw error;
     }
 
-    console.log('✅ Supabase response:', collections);
     return collections || [];
   } catch (error) {
-    console.error('💥 Error fetching contributors with contributions:', error);
+    console.error('Error fetching contributors with contributions:', error);
     throw error;
   }
 };
