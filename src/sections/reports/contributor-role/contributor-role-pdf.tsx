@@ -1,22 +1,22 @@
 import type { ReportsPDFComplete } from 'src/types/report-contributor-role';
 
-import { useMemo } from 'react';
 import {
-  Font,
-  Page,
-  Text,
-  View,
-  Image,
   Document,
+  Font,
+  Image,
+  Page,
+  PDFDownloadLink,
   PDFViewer,
   StyleSheet,
-  PDFDownloadLink,
+  Text,
+  View,
 } from '@react-pdf/renderer';
+import { useMemo } from 'react';
 
-import { Tooltip, IconButton, CircularProgress } from '@mui/material';
+import { CircularProgress, IconButton, Tooltip } from '@mui/material';
 
-import { fDate } from 'src/utils/format-time';
 import { fCurrency } from 'src/utils/format-number';
+import { fDate } from 'src/utils/format-time';
 
 import { Iconify } from 'src/components/iconify';
 
@@ -61,13 +61,22 @@ export function ContributorRolePDFDocument({ contributors }: Props) {
           marginTop: 8,
           alignSelf: 'center',
           border: '1px solid #ccc',
+          flexShrink: 0,
         },
         tableRow: {
           flexDirection: 'row',
           width: '100%',
-          minHeight: 25,
+          height: 25,
+          flexShrink: 0,
+          flexGrow: 0,
         },
-        tableHeader: { backgroundColor: '#eee' },
+        tableHeader: {
+          backgroundColor: '#eee',
+          flexDirection: 'row',
+          height: 25,
+          alignItems: 'center',
+          flexShrink: 0,
+        },
         th: {
           fontWeight: 700,
           padding: 3,
@@ -171,7 +180,10 @@ export function ContributorRolePDFDocument({ contributors }: Props) {
 
       {/* Tabla de aportantes */}
       <View style={styles.table}>
-        <View style={[styles.tableRow, styles.tableHeader]}>
+        <View
+          style={[styles.tableRow, styles.tableHeader]}
+          fixed
+        >
           <Text style={[styles.th, { width: 35, minWidth: 35, maxWidth: 35 }]}>#</Text>
           <Text style={[styles.th, { width: 70, minWidth: 70, maxWidth: 70 }]}>Nro</Text>
           <Text style={[styles.th, { width: 180, minWidth: 180, maxWidth: 180 }]}>Nombres</Text>
@@ -255,7 +267,6 @@ export function ContributorRolePDFDocument({ contributors }: Props) {
 }
 
 export function ReportPDFDownload({ contributors }: Readonly<Props>) {
-  // Generar código único y nombre de archivo dinámico
   const uniqueCode = `RC-${contributors?.filters.role_id}-${contributors?.generatedAt?.replace(/[^\d]/g, '').slice(-8)}`;
   const roleName = contributors?.filters.role_name?.replace(/[^a-zA-Z0-9]/g, '-') || 'Cargo';
   const fileName = `Reporte-Aportantes-${roleName}-${uniqueCode}.pdf`;
