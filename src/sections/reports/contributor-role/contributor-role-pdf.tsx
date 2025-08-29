@@ -1,22 +1,22 @@
 import type { ReportsPDFComplete } from 'src/types/report-contributor-role';
 
-import { useMemo } from 'react';
 import {
-  Font,
-  Page,
-  Text,
-  View,
-  Image,
   Document,
+  Font,
+  Image,
+  Page,
+  PDFDownloadLink,
   PDFViewer,
   StyleSheet,
-  PDFDownloadLink,
+  Text,
+  View,
 } from '@react-pdf/renderer';
+import { useMemo } from 'react';
 
-import { Tooltip, IconButton, CircularProgress } from '@mui/material';
+import { CircularProgress, IconButton, Tooltip } from '@mui/material';
 
-import { fDate } from 'src/utils/format-time';
 import { fCurrency } from 'src/utils/format-number';
+import { fDate } from 'src/utils/format-time';
 
 import { Iconify } from 'src/components/iconify';
 
@@ -291,7 +291,7 @@ export function ReportPDFDownload({ contributors }: Readonly<Props>) {
       fileName={fileName}
       style={{ textDecoration: 'none' }}
     >
-      {({ loading }: { loading: boolean }) => renderButton(loading)}
+      {({ loading }) => renderButton(loading)}
     </PDFDownloadLink>
   );
 }
