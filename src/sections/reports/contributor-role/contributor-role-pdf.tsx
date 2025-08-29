@@ -1,22 +1,22 @@
 import type { ReportsPDFComplete } from 'src/types/report-contributor-role';
 
+import { useMemo } from 'react';
 import {
-  Document,
   Font,
-  Image,
   Page,
-  PDFDownloadLink,
-  PDFViewer,
-  StyleSheet,
   Text,
   View,
+  Image,
+  Document,
+  PDFViewer,
+  StyleSheet,
+  PDFDownloadLink,
 } from '@react-pdf/renderer';
-import { useMemo } from 'react';
 
-import { CircularProgress, IconButton, Tooltip } from '@mui/material';
+import { Tooltip, IconButton, CircularProgress } from '@mui/material';
 
-import { fCurrency } from 'src/utils/format-number';
 import { fDate } from 'src/utils/format-time';
+import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
 
@@ -267,9 +267,21 @@ export function ContributorRolePDFDocument({ contributors }: Props) {
 }
 
 export function ReportPDFDownload({ contributors }: Readonly<Props>) {
-  const uniqueCode = `RC-${contributors?.filters.role_id}-${contributors?.generatedAt?.replace(/[^\d]/g, '').slice(-8)}`;
+  const uniqueCode = `RC-${contributors?.filters.role_id}-${contributors?.generatedAt
+    ?.replace(/[^\d]/g, '')
+    .slice(-8)}`;
   const roleName = contributors?.filters.role_name?.replace(/[^a-zA-Z0-9]/g, '-') || 'Cargo';
   const fileName = `Reporte-Aportantes-${roleName}-${uniqueCode}.pdf`;
+
+  const pdfDocument = useMemo(
+    () => <ContributorRolePDFDocument contributors={contributors} />,
+    [contributors]
+  );
+
+  const downloadKey = useMemo(
+    () => `${fileName}-${contributors?.contributors?.length || 0}`,
+    [fileName, contributors]
+  );
 
   const renderButton = (loading: boolean) => (
     <Tooltip title="Descargar PDF">
@@ -285,9 +297,11 @@ export function ReportPDFDownload({ contributors }: Readonly<Props>) {
       </IconButton>
     </Tooltip>
   );
+
   return (
     <PDFDownloadLink
-      document={<ContributorRolePDFDocument contributors={contributors} />}
+      key={downloadKey}
+      document={pdfDocument}
       fileName={fileName}
       style={{ textDecoration: 'none' }}
     >

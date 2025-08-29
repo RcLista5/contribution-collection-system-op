@@ -1,22 +1,23 @@
 import 'src/global.css';
 
-import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
-import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 import type { Metadata, Viewport } from 'next';
+
+import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
+import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
 
 import { CONFIG } from 'src/global-config';
 import { ReduxProvider } from 'src/redux/redux-provider';
-import { primary as primaryColor, themeConfig, ThemeProvider } from 'src/theme';
+import { themeConfig, ThemeProvider, primary as primaryColor } from 'src/theme';
 
-import { MotionLazy } from 'src/components/animate/motion-lazy';
-import { ClientProviders } from 'src/components/client-providers';
-import { ProgressBar } from 'src/components/progress-bar';
-import { defaultSettings, SettingsDrawer, SettingsProvider } from 'src/components/settings';
-import { detectSettings } from 'src/components/settings/server';
 import { Snackbar } from 'src/components/snackbar';
+import { ProgressBar } from 'src/components/progress-bar';
+import { MotionLazy } from 'src/components/animate/motion-lazy';
+import { detectSettings } from 'src/components/settings/server';
+import { ClientProviders } from 'src/components/client-providers';
+import { MuiLocalizationProvider } from 'src/components/localization-provider';
+import { SettingsDrawer, defaultSettings, SettingsProvider } from 'src/components/settings';
 
 import { AuthProvider } from 'src/auth/context/supabase';
-import { MuiLocalizationProvider } from 'src/components/localization-provider';
 
 export const viewport: Viewport = {
   width: 'device-width',
