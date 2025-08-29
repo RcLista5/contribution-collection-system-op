@@ -1,11 +1,12 @@
 'use client';
 
 import type { AuthState } from '../../types';
-import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
 
 import { useSetState } from 'minimal-shared/hooks';
 import { useRef, useMemo, useEffect, useCallback } from 'react';
+
+import { paths } from 'src/routes/paths';
+import { useRouter } from 'src/routes/hooks';
 
 import { supabase } from 'src/lib/supabase';
 
@@ -45,7 +46,6 @@ export function AuthProvider({ children }: Props) {
     setState({ user: null, loading: false });
     delete axios.defaults.headers.common.Authorization;
     localStorage.removeItem('lastActivity');
-    console.log('User logged out1');
     router.push(paths.auth.supabase.signIn);
   }, [setState, router]);
 
@@ -100,13 +100,9 @@ export function AuthProvider({ children }: Props) {
       } = await supabase.auth.getSession();
 
       if (error) {
-        // setState({ user: null, loading: false });
-        // console.log('User logged out2');
-        // router.push(paths.auth.supabase.signIn);
-
-        // console.error(error);
         logout();
-        throw error;
+        console.error(error);
+        // throw error;
       }
 
       if (session) {
@@ -115,20 +111,13 @@ export function AuthProvider({ children }: Props) {
         setState({ user: { ...session, ...session?.user }, loading: false });
         axios.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
       } else {
-        // setState({ user: null, loading: false });
-        // delete axios.defaults.headers.common.Authorization;
-        // console.log('User logged out3');
         logout();
-        //router.push(paths.auth.supabase.signIn);
       }
     } catch (error) {
       logout();
       console.error(error);
-      // setState({ user: null, loading: false });
-      // console.log('User logged out4');
-      // router.push(paths.auth.supabase.signIn);
     }
-  }, [setState]);
+  }, [setState, logout]);
 
   // useEffect(() => {
   //   checkUserSession();
