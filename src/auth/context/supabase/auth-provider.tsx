@@ -1,6 +1,8 @@
 'use client';
 
 import type { AuthState } from '../../types';
+import { paths } from 'src/routes/paths';
+import { useRouter } from 'src/routes/hooks';
 
 import { useSetState } from 'minimal-shared/hooks';
 import { useRef, useMemo, useEffect, useCallback } from 'react';
@@ -26,6 +28,7 @@ const AUTO_LOGOUT_MINUTES = 15;
 const REFRESH_INTERVAL = 15 * 60 * 1000; // 15 minutos
 
 export function AuthProvider({ children }: Props) {
+  const router = useRouter();
   const { state, setState } = useSetState<AuthState>({ user: null, loading: true });
   const lastActivityRef = useRef<number>(Date.now());
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
@@ -42,7 +45,9 @@ export function AuthProvider({ children }: Props) {
     setState({ user: null, loading: false });
     delete axios.defaults.headers.common.Authorization;
     localStorage.removeItem('lastActivity');
-  }, [setState]);
+    console.log('User logged out1');
+    router.push(paths.auth.supabase.signIn);
+  }, [setState, router]);
 
   const resetInactivityTimeout = useCallback(() => {
     lastActivityRef.current = Date.now();
@@ -95,8 +100,12 @@ export function AuthProvider({ children }: Props) {
       } = await supabase.auth.getSession();
 
       if (error) {
-        setState({ user: null, loading: false });
-        console.error(error);
+        // setState({ user: null, loading: false });
+        // console.log('User logged out2');
+        // router.push(paths.auth.supabase.signIn);
+
+        // console.error(error);
+        logout();
         throw error;
       }
 
@@ -106,12 +115,18 @@ export function AuthProvider({ children }: Props) {
         setState({ user: { ...session, ...session?.user }, loading: false });
         axios.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
       } else {
-        setState({ user: null, loading: false });
-        delete axios.defaults.headers.common.Authorization;
+        // setState({ user: null, loading: false });
+        // delete axios.defaults.headers.common.Authorization;
+        // console.log('User logged out3');
+        logout();
+        //router.push(paths.auth.supabase.signIn);
       }
     } catch (error) {
+      logout();
       console.error(error);
-      setState({ user: null, loading: false });
+      // setState({ user: null, loading: false });
+      // console.log('User logged out4');
+      // router.push(paths.auth.supabase.signIn);
     }
   }, [setState]);
 
