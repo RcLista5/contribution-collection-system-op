@@ -267,9 +267,23 @@ export function ContributorRolePDFDocument({ contributors }: Props) {
 }
 
 export function ReportPDFDownload({ contributors }: Readonly<Props>) {
-  const uniqueCode = `RC-${contributors?.filters.role_id}-${contributors?.generatedAt?.replace(/[^\d]/g, '').slice(-8)}`;
+  const uniqueCode = `RC-${contributors?.filters.role_id}-${contributors?.generatedAt
+    ?.replace(/[^\d]/g, '')
+    .slice(-8)}`;
   const roleName = contributors?.filters.role_name?.replace(/[^a-zA-Z0-9]/g, '-') || 'Cargo';
   const fileName = `Reporte-Aportantes-${roleName}-${uniqueCode}.pdf`;
+
+  // 1️⃣  Memoiza el documento para que sólo se vuelva a crear cuando cambian datos
+  const pdfDocument = useMemo(
+    () => <ContributorRolePDFDocument contributors={contributors} />,
+    [contributors]
+  );
+
+  // 2️⃣  Crea una clave única ligada al contenido (o al nombre del archivo)
+  const downloadKey = useMemo(
+    () => `${fileName}-${contributors?.contributors?.length || 0}`,
+    [fileName, contributors]
+  );
 
   const renderButton = (loading: boolean) => (
     <Tooltip title="Descargar PDF">
@@ -285,9 +299,11 @@ export function ReportPDFDownload({ contributors }: Readonly<Props>) {
       </IconButton>
     </Tooltip>
   );
+
   return (
     <PDFDownloadLink
-      document={<ContributorRolePDFDocument contributors={contributors} />}
+      key={downloadKey}
+      document={pdfDocument}
       fileName={fileName}
       style={{ textDecoration: 'none' }}
     >
