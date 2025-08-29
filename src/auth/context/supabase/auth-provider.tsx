@@ -5,6 +5,9 @@ import type { AuthState } from '../../types';
 import { useSetState } from 'minimal-shared/hooks';
 import { useRef, useMemo, useEffect, useCallback } from 'react';
 
+import { paths } from 'src/routes/paths';
+import { useRouter } from 'src/routes/hooks';
+
 import { supabase } from 'src/lib/supabase';
 
 import axios from '../../../lib/axios';
@@ -26,6 +29,7 @@ const AUTO_LOGOUT_MINUTES = 15;
 const REFRESH_INTERVAL = 15 * 60 * 1000; // 15 minutos
 
 export function AuthProvider({ children }: Props) {
+  const router = useRouter();
   const { state, setState } = useSetState<AuthState>({ user: null, loading: true });
   const lastActivityRef = useRef<number>(Date.now());
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
@@ -42,7 +46,8 @@ export function AuthProvider({ children }: Props) {
     setState({ user: null, loading: false });
     delete axios.defaults.headers.common.Authorization;
     localStorage.removeItem('lastActivity');
-  }, [setState]);
+    router.push(paths.auth.supabase.signIn);
+  }, [setState, router]);
 
   const resetInactivityTimeout = useCallback(() => {
     lastActivityRef.current = Date.now();
@@ -95,9 +100,9 @@ export function AuthProvider({ children }: Props) {
       } = await supabase.auth.getSession();
 
       if (error) {
-        setState({ user: null, loading: false });
+        logout();
         console.error(error);
-        throw error;
+        // throw error;
       }
 
       if (session) {
@@ -106,14 +111,13 @@ export function AuthProvider({ children }: Props) {
         setState({ user: { ...session, ...session?.user }, loading: false });
         axios.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
       } else {
-        setState({ user: null, loading: false });
-        delete axios.defaults.headers.common.Authorization;
+        logout();
       }
     } catch (error) {
+      logout();
       console.error(error);
-      setState({ user: null, loading: false });
     }
-  }, [setState]);
+  }, [setState, logout]);
 
   // useEffect(() => {
   //   checkUserSession();

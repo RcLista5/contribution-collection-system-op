@@ -1,13 +1,5 @@
 // ----------------------------------------------------------------------
 
-// import { kebabCase } from "es-toolkit";
-
-// import { _id, _postTitles } from "src/_mock";
-
-// const MOCK_ID = _id[1];
-//const MOCK_TITLE = 'a';//_postTitles[2];
-// const MOCK_ID = 'e99f09a7-dd88-49d5-b1c8-1daf80c2d7b1';
-
 const ROOTS = {
   AUTH: '/auth',
   DASHBOARD: '/dashboard',
@@ -20,12 +12,6 @@ const ROOTS = {
 export const paths = {
   // faqs: '/faqs',
   splenderCode: 'https://www.splendercode.com/',
-  // contributor: {
-  //   root: `/contributor`,
-  //   checkout: `/contributor/checkout`,
-  //   details: (id: string) => `/contributor/${id}`,
-  //   demo: { details: `/contributor/${MOCK_ID}` },
-  // },
 
   // AUTH
   auth: {
@@ -87,10 +73,6 @@ export const paths = {
       details: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contributor/${id}`,
       edit: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contributor/${id}/edit`,
       card: (id: string) => `${ROOTS.DASHBOARD_ADMIN}/contributor/${id}/card`,
-      // demo: {
-      //   details: `${ROOTS.DASHBOARD_ADMIN}/contributor/${id}`,
-      //   edit: `${ROOTS.DASHBOARD_ADMIN}/contributor/${id}/edit`,
-      // },
     },
   },
 };
