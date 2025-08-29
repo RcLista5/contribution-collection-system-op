@@ -4,12 +4,12 @@ import type { ReactNode } from 'react';
 
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
 
-import { ReactQueryProvider } from 'src/lib/react-query-provider';
 import { themeConfig, ThemeProvider } from 'src/theme';
+import { ReactQueryProvider } from 'src/lib/react-query-provider';
 
-import { MotionLazy } from 'src/components/animate/motion-lazy';
 import { ProgressBar } from 'src/components/progress-bar';
-import { defaultSettings, SettingsDrawer } from 'src/components/settings';
+import { MotionLazy } from 'src/components/animate/motion-lazy';
+import { SettingsDrawer, defaultSettings } from 'src/components/settings';
 
 // type ClientProvidersProps = {
 //   children: ReactNode;
