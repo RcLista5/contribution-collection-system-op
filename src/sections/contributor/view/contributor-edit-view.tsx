@@ -19,7 +19,6 @@ type Props = {
 };
 
 export function ContributorEditView({ contributor }: Props) {
-  // const [catalogs, setCatalogs] = useState<any[]>([]);
   const [photoFile, setPhotoFile] = useState<File>(new File([], ''));
   const [loadingPhoto, setLoadingPhoto] = useState<boolean>(!!contributor?.photo_url);
 
@@ -40,10 +39,10 @@ export function ContributorEditView({ contributor }: Props) {
             const file = new File([blob], filename, { type: blob.type });
             setPhotoFile(file);
           } else {
-            console.warn('⚠️ Imagen vacía. Blob size = 0.');
+            console.warn('Imagen vacía. Blob size = 0.');
           }
         } catch (error) {
-          console.error('🚨 Error al cargar imagen:', error);
+          console.error('Error al cargar imagen:', error);
         } finally {
           setLoadingPhoto(false);
         }
@@ -97,6 +96,8 @@ export function ContributorEditView({ contributor }: Props) {
       contributor_dni: contributor?.contributor_dni ?? '',
       contributor_type_id: contributor?.contributor_type_id ?? 0,
       affiliation_date: contributor?.affiliation_date ?? '',
+      role_id: contributor?.role_id ?? 0,
+      institution_id: contributor?.institution_id ?? 0,
       birth_date: contributor?.birth_date ?? '',
       residence_country_id: contributor?.residence_country_id ?? 0,
       residence_province_id: contributor?.residence_province_id ?? 0,

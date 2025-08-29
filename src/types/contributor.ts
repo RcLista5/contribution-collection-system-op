@@ -28,6 +28,8 @@ export interface IContributorItem {
   second_last_name: string;
   contributor_type_id: number;
   affiliation_date: string;
+  institution_id: number;
+  role_id: number;
   birth_date: string;
   birth_country_id: number;
   birth_province_id: number;
@@ -51,6 +53,8 @@ export interface IEditContributorItem extends IContributorItem {
 
 export interface IContributorDetails extends IEditContributorItem, IContributorItem {
   contributor_type_description: string;
+  role_description: string;
+  institution_description: string;
   residence_province: string;
   photo_url: string;
   contributor_copy_dni_url: string;

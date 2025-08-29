@@ -1,9 +1,10 @@
 import type { NavSectionProps } from 'src/components/nav-section';
 
-import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
+import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import PeopleRoundedIcon from '@mui/icons-material/PeopleRounded';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
+import ArticleRoundedIcon from '@mui/icons-material/ArticleRounded';
 import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
 import AccountBoxRoundedIcon from '@mui/icons-material/AccountBoxRounded';
 import ContactEmergencyRoundedIcon from '@mui/icons-material/ContactEmergencyRounded';
@@ -17,6 +18,7 @@ const ICONS = {
   principal: <HomeRoundedIcon />,
   account: <AccountBoxRoundedIcon />,
   users: <PeopleRoundedIcon />,
+  reports: <ArticleRoundedIcon />,
   opInformation: <AccountBalanceIcon />,
 };
 
@@ -31,6 +33,14 @@ export const navData: NavSectionProps['data'] = [
     items: [
       { title: 'Inicio', path: paths.dashboard.root, icon: ICONS.principal },
       { title: 'Cuenta', path: paths.dashboard.account, icon: ICONS.account },
+      {
+        title: 'Reportes',
+        path: paths.dashboard.reports.contributorsRole,
+        icon: ICONS.reports,
+        children: [
+          { title: 'Aportantes por cargo', path: paths.dashboard.reports.contributorsRole },
+        ],
+      },
     ],
   },
   /**

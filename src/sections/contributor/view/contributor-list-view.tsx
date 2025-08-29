@@ -40,8 +40,8 @@ import { useToolbarSettings, CustomGridActionsCellItem } from 'src/components/cu
 import { ContributorTableToolbar } from '../contributor-table-toolbar';
 import {
   RenderCellContact,
-  RenderCellCreatedAt,
   RenderCellBirthDate,
+  RenderCellCreatedAt,
   RenderCellUpdatedAt,
   RenderCellContributor,
   RenderCellAffiliationDate,
@@ -457,6 +457,16 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
       {
         field: 'contributor_type_description',
         headerName: 'Tipo de aportante',
+        width: 160,
+      },
+      {
+        field: 'institution_description',
+        headerName: 'Institución',
+        width: 160,
+      },
+      {
+        field: 'role_description',
+        headerName: 'Cargo',
         width: 160,
       },
       {

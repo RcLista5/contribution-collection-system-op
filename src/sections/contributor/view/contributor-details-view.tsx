@@ -8,15 +8,15 @@ import { useState, useEffect } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
-import Grid from '@mui/material/Grid';
 import Card from '@mui/material/Card';
+import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Divider from '@mui/material/Divider';
 import Collapse from '@mui/material/Collapse';
 import { Avatar, Button } from '@mui/material';
+import CardHeader from '@mui/material/CardHeader';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
-import CardHeader from '@mui/material/CardHeader';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
@@ -40,6 +40,7 @@ interface Props {
 export default function ContributorDetailsView({ contributor }: Props) {
   const openPersonal = useBoolean(true);
   const openAffiliation = useBoolean(true);
+  const openInstitution = useBoolean(true);
   const openBirth = useBoolean(true);
   const openResidence = useBoolean(true);
   const openContact = useBoolean(true);
@@ -51,7 +52,11 @@ export default function ContributorDetailsView({ contributor }: Props) {
 
   useEffect(() => {
     const fetchData = async () => {
-      const catalogsData = await getCatalogByParents(['TIPO_APORTANTE']);
+      const catalogsData = await getCatalogByParents([
+        'TIPO_APORTANTE',
+        'EMPRESA_INSTITUCION',
+        'CARGOS',
+      ]);
       setCatalogs(catalogsData);
 
       const countriesData = await getCountries();
@@ -263,6 +268,39 @@ export default function ContributorDetailsView({ contributor }: Props) {
                 <Item
                   label="Fecha de registro"
                   value={fDate(contributor.affiliation_date)}
+                />
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+
+        {renderSection(
+          'Datos de la institución',
+          openInstitution,
+          <Grid
+            container
+            spacing={2}
+          >
+            <Grid size={{ xs: 12, md: 12 }}>
+              <Box
+                sx={{
+                  rowGap: 2,
+                  columnGap: 2,
+                  display: 'grid',
+                  gridTemplateColumns: {
+                    xs: 'repeat(1, 1fr)',
+                    sm: 'repeat(2, 1fr)',
+                    // md: 'repeat(3, 1fr)',
+                  },
+                }}
+              >
+                <Item
+                  label="Institución"
+                  value={getCatalogName(contributor.institution_id)}
+                />
+                <Item
+                  label="Cargo"
+                  value={getCatalogName(contributor.role_id)}
                 />
               </Box>
             </Grid>
