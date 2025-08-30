@@ -61,6 +61,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
   const openBirth = useBoolean(true);
   const openResidence = useBoolean(true);
   const openContact = useBoolean(true);
+  const openObservation = useBoolean(true);
   type ContributorCreateSchemaType = zod.infer<typeof ContributorCreateSchema>;
 
   const [countries, setCountries] = useState<ICountry[]>([]);
@@ -191,6 +192,7 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
       created_at: zod.string().optional(),
       updated_at: zod.string().optional(),
       contributor_copy_dni: schemaHelper.file({ message: 'Copia de cédula requerida!' }),
+      observation: zod.string().max(250, { message: 'Máximo 250 caracteres' }).optional(),
     })
     .superRefine((values, ctx) => {
       const selectedCountryResidence = countries.find(
@@ -774,6 +776,33 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
         {renderBirth()}
         {renderResidence()}
         {renderContact()}
+        <Card>
+          <CardHeader
+            title="Observaciones"
+            action={renderCollapseButton(openObservation.value, openObservation.onToggle)}
+            sx={{ mb: 3 }}
+          />
+
+          <Collapse in={openObservation.value}>
+            <Divider />
+            <Card sx={{ p: 3 }}>
+              <Grid
+                container
+                spacing={3}
+              >
+                <Grid size={{ xs: 12, md: 12 }}>
+                  <Field.Text
+                    name="observation"
+                    multiline
+                    rows={4}
+                    label="Observaciones"
+                  />
+                </Grid>
+              </Grid>
+            </Card>
+          </Collapse>
+        </Card>
+
         <Grid size={{ xs: 12, md: 12 }}>
           <Box
             sx={{

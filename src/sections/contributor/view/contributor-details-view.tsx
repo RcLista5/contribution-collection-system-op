@@ -44,7 +44,7 @@ export default function ContributorDetailsView({ contributor }: Props) {
   const openBirth = useBoolean(true);
   const openResidence = useBoolean(true);
   const openContact = useBoolean(true);
-
+  const openObservation = useBoolean(true);
   const [countries, setCountries] = useState<ICountry[]>([]);
   const [catalogs, setCatalogs] = useState<ICatalogs[]>([]);
   const [provinces, setProvinces] = useState<IProvince[]>([]);
@@ -410,6 +410,21 @@ export default function ContributorDetailsView({ contributor }: Props) {
                   value={contributor.email}
                 />
               </Box>
+            </Grid>
+          </Grid>
+        )}
+        {renderSection(
+          'Observaciones',
+          openObservation,
+          <Grid
+            container
+            spacing={2}
+          >
+            <Grid size={{ xs: 12, md: 12 }}>
+              <Item
+                label="Observaciones"
+                value={contributor.observation}
+              />
             </Grid>
           </Grid>
         )}

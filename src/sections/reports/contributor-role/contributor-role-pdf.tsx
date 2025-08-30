@@ -193,7 +193,7 @@ export function ContributorRolePDFDocument({ contributors }: Props) {
             Total Aportes
           </Text>
           <Text style={[styles.th, { width: 70, minWidth: 70, maxWidth: 70 }]}>Cantidad</Text>
-          <Text style={[styles.th, { width: 105, minWidth: 105, maxWidth: 105 }]}>Afiliación</Text>
+          <Text style={[styles.th, { width: 105, minWidth: 105, maxWidth: 105 }]}>Observaciones</Text>
         </View>
         {contributors?.contributors?.map((c, idx) => (
           <View
@@ -218,7 +218,7 @@ export function ContributorRolePDFDocument({ contributors }: Props) {
               {c.aportes?.length || 0}
             </Text>
             <Text style={[styles.td, { width: 105, minWidth: 105, maxWidth: 105 }]}>
-              {c.affiliation_date ? fDate(c.affiliation_date) : '-'}
+              {c.observation}
             </Text>
           </View>
         )) || []}

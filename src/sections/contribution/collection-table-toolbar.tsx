@@ -1,3 +1,5 @@
+import 'dayjs/locale/es';
+
 import type { SelectChangeEvent } from '@mui/material/Select';
 import type { ICollectionTableFilters } from 'src/types/collection';
 import type { CustomToolbarSettingsButtonProps } from 'src/components/custom-data-grid';
@@ -34,6 +36,7 @@ import {
 } from 'src/components/custom-data-grid';
 
 import { CollectionTableFiltersResult } from './collection-table-filters-result';
+
 // ----------------------------------------------------------------------
 
 type FilterOption = {
@@ -126,7 +129,10 @@ export function CollectionTableToolbar({
         onApply={() => updateFilters({ institution })}
       />
       {options.dateRange && (
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
+        <LocalizationProvider
+          dateAdapter={AdapterDayjs}
+          adapterLocale="es"
+        >
           <DatePicker
             label="Fecha inicio"
             value={

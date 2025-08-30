@@ -60,6 +60,7 @@ const HIDE_COLUMNS = {
   contributor_dni: false,
   birth_date: false,
   update_at: false,
+  observation: false,
 };
 
 const HIDE_COLUMNS_TOGGLABLE = ['actions'];
@@ -526,6 +527,11 @@ const useGetColumns = ({ confirmDialog, setSelectedRow }: UseGetColumnsProps) =>
         headerName: 'Fecha de nacimiento',
         width: 170,
         renderCell: (params) => <RenderCellBirthDate params={params} />,
+      },
+      {
+        field: 'observation',
+        headerName: 'Observaciones',
+        width: 200,
       },
       {
         field: 'created_at',

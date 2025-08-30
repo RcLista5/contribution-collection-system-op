@@ -46,6 +46,7 @@ export interface IContributorItem {
   user_id: string;
   created_at: string;
   updated_at: string;
+  observation: string;
 }
 export interface IEditContributorItem extends IContributorItem {
   contributor_id: number;
