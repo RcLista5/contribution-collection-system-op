@@ -28,10 +28,10 @@ export interface ContributorWithContributions {
   contributor_number: string;
   dni: string;
   full_name: string;
-  affiliation_date: string | null;
+  observation: string | null;
   role_id: number;
   role: string;
-    institution_id: number;
+  institution_id: number;
   institution: string;
   mobile_number: string;
   aportes: Contribution[]; 

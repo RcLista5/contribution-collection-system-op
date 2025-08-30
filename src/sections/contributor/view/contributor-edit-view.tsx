@@ -67,7 +67,6 @@ export function ContributorEditView({ contributor }: Props) {
               type: blobContributorCopyDni.type,
             });
             setContributorCopyDniFile(file1);
-            // setValue('contributor_copy_dni', file1, { shouldValidate: true });
           } else {
             console.warn('Imagen vacía. Blob size = 0.');
           }
@@ -83,10 +82,6 @@ export function ContributorEditView({ contributor }: Props) {
 
     fetchContributorCopyDni();
   }, [contributor?.contributor_copy_dni_url]);
-
-  // const [loadingPhoto, setLoadingPhoto] = useState<boolean>(
-  //   !!contributor?.contributor_copy_dni_url
-  // );
 
   const initialValues = useMemo<IEditContributorItem>(
     () => ({
@@ -117,6 +112,7 @@ export function ContributorEditView({ contributor }: Props) {
       contributor_copy_dni: contributorCopyDniFile,
       created_at: contributor?.created_at ?? '',
       updated_at: contributor?.updated_at ?? '',
+      observation: contributor?.observation ?? '',
     }),
     [contributor, photoFile, contributorCopyDniFile]
   );
