@@ -229,7 +229,6 @@ export function ContributorRolePDFDocument({ contributors }: Props) {
 
   const renderFooter = () => {
     const uniqueCode = `RC-${contributors?.filters.role_id}-${contributors?.generatedAt?.replace(/[^\d]/g, '').slice(-8)}`;
-
     const qrData = `Reporte: ${contributors?.filters.role_name}\nPeriodo: ${contributors?.filters.start_date} - ${contributors?.filters.end_date}\nCódigo: ${uniqueCode}\nGenerado: ${contributors?.generatedAt}\nDesarrollado por: Splender Code\nhttps://www.splendercode.com/`;
     const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrData)}`;
 
