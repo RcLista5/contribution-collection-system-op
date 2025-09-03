@@ -15,7 +15,6 @@ import {
 
 import { Tooltip, IconButton, CircularProgress } from '@mui/material';
 
-import { fDate } from 'src/utils/format-time';
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
@@ -185,7 +184,7 @@ export function ContributorRolePDFDocument({ contributors }: Props) {
           fixed
         >
           <Text style={[styles.th, { width: 35, minWidth: 35, maxWidth: 35 }]}>#</Text>
-          <Text style={[styles.th, { width: 70, minWidth: 70, maxWidth: 70 }]}>Nro</Text>
+          <Text style={[styles.th, { width: 70, minWidth: 70, maxWidth: 70 }]}>Código</Text>
           <Text style={[styles.th, { width: 180, minWidth: 180, maxWidth: 180 }]}>Nombres</Text>
           <Text style={[styles.th, { width: 90, minWidth: 90, maxWidth: 90 }]}>Cédula</Text>
           <Text style={[styles.th, { width: 90, minWidth: 90, maxWidth: 90 }]}>Teléfono</Text>
@@ -193,7 +192,9 @@ export function ContributorRolePDFDocument({ contributors }: Props) {
             Total Aportes
           </Text>
           <Text style={[styles.th, { width: 70, minWidth: 70, maxWidth: 70 }]}>Cantidad</Text>
-          <Text style={[styles.th, { width: 105, minWidth: 105, maxWidth: 105 }]}>Observaciones</Text>
+          <Text style={[styles.th, { width: 105, minWidth: 105, maxWidth: 105 }]}>
+            Observaciones
+          </Text>
         </View>
         {contributors?.contributors?.map((c, idx) => (
           <View
