@@ -9,10 +9,10 @@ import type {
 } from 'src/types/collection';
 
 import dayjs from 'dayjs';
-import { useForm } from 'react-hook-form';
 import { useState, useEffect } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, Controller } from 'react-hook-form';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -23,8 +23,10 @@ import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import Collapse from '@mui/material/Collapse';
 import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
 import SaveIcon from '@mui/icons-material/Save';
 import CardHeader from '@mui/material/CardHeader';
+import Autocomplete from '@mui/material/Autocomplete';
 import { Typography, InputAdornment } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
@@ -155,6 +157,7 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
 
   const {
     reset,
+    control,
     handleSubmit,
     formState: { isSubmitting },
   } = methods;
@@ -506,20 +509,51 @@ export function CollectionCreateEditForm({ currentCollection }: Props) {
                     </MenuItem>
                   ))}
                 </Field.Select>
-                <Field.Select
+                <Controller
                   name="role_id"
-                  label="Cargo"
-                >
-                  <Divider sx={{ borderStyle: 'dashed' }} />
-                  {OPTIONS_ROLES.map((option) => (
-                    <MenuItem
-                      key={option.catalog_id}
-                      value={option.catalog_id}
-                    >
-                      {option.activity_name}
-                    </MenuItem>
-                  ))}
-                </Field.Select>
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <Autocomplete
+                      {...field}
+                      options={OPTIONS_ROLES}
+                      getOptionLabel={(option) => option?.activity_name || ''}
+                      isOptionEqualToValue={(option, value) =>
+                        option.catalog_id === value?.catalog_id
+                      }
+                      onChange={(_, newValue) => field.onChange(newValue?.catalog_id || null)}
+                      value={
+                        OPTIONS_ROLES.find((option) => option.catalog_id === field.value) || null
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          label="Cargo"
+                          placeholder="Buscar cargo..."
+                          error={!!fieldState.error}
+                          helperText={fieldState.error?.message}
+                        />
+                      )}
+                      renderOption={(props, option) => (
+                        <Box
+                          component="li"
+                          {...props}
+                          key={option.catalog_id}
+                        >
+                          {option.activity_name}
+                        </Box>
+                      )}
+                      filterOptions={(options, { inputValue }) =>
+                        options.filter((option) =>
+                          option.activity_name.toLowerCase().includes(inputValue.toLowerCase())
+                        )
+                      }
+                      noOptionsText="No se encontraron cargos"
+                      clearOnBlur
+                      selectOnFocus
+                      handleHomeEndKeys
+                    />
+                  )}
+                />
               </Box>
             </Grid>
           </Grid>
