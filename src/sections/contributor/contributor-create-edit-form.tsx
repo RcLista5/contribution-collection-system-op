@@ -20,9 +20,11 @@ import Divider from '@mui/material/Divider';
 import Collapse from '@mui/material/Collapse';
 import MenuItem from '@mui/material/MenuItem';
 import SaveIcon from '@mui/icons-material/Save';
+import TextField from '@mui/material/TextField';
 import CardHeader from '@mui/material/CardHeader';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
+import Autocomplete from '@mui/material/Autocomplete';
 
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
@@ -547,20 +549,51 @@ export function ContributorCreateEditForm({ currentContributor }: Props) {
                     </MenuItem>
                   ))}
                 </Field.Select>
-                <Field.Select
+                <Controller
                   name="role_id"
-                  label="Rol en la institución"
-                >
-                  <Divider sx={{ borderStyle: 'dashed' }} />
-                  {OPTIONS_ROLES.map((option) => (
-                    <MenuItem
-                      key={option.catalog_id}
-                      value={option.catalog_id}
-                    >
-                      {option.activity_name}
-                    </MenuItem>
-                  ))}
-                </Field.Select>
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <Autocomplete
+                      {...field}
+                      options={OPTIONS_ROLES}
+                      getOptionLabel={(option) => option?.activity_name || ''}
+                      isOptionEqualToValue={(option, value) =>
+                        option.catalog_id === value?.catalog_id
+                      }
+                      onChange={(_, newValue) => field.onChange(newValue?.catalog_id || null)}
+                      value={
+                        OPTIONS_ROLES.find((option) => option.catalog_id === field.value) || null
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          label="Cargo"
+                          placeholder="Buscar cargo..."
+                          error={!!fieldState.error}
+                          helperText={fieldState.error?.message}
+                        />
+                      )}
+                      renderOption={(props, option) => (
+                        <Box
+                          component="li"
+                          {...props}
+                          key={option.catalog_id}
+                        >
+                          {option.activity_name}
+                        </Box>
+                      )}
+                      filterOptions={(options, { inputValue }) =>
+                        options.filter((option) =>
+                          option.activity_name.toLowerCase().includes(inputValue.toLowerCase())
+                        )
+                      }
+                      noOptionsText="No se encontraron cargos"
+                      clearOnBlur
+                      selectOnFocus
+                      handleHomeEndKeys
+                    />
+                  )}
+                />
               </Box>
             </Grid>
           </Grid>

@@ -15,7 +15,6 @@ import {
 
 import { Tooltip, IconButton, CircularProgress } from '@mui/material';
 
-import { fDate } from 'src/utils/format-time';
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
