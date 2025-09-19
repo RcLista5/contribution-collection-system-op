@@ -79,7 +79,7 @@ export function UserCreateForm() {
 
   const countrySelectedId = methods.watch('country_id');
   const selectedCountry = countries.find((c) => c.country_id === countrySelectedId);
-  const isEcuador = selectedCountry?.name.toLowerCase() === 'ECUADOR';
+  const isEcuador = selectedCountry?.name.toUpperCase() === 'ECUADOR';
 
   const genderOptions = [
     { id: 1, value: 'M', label: 'Masculino' },

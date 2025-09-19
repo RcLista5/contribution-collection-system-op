@@ -130,7 +130,14 @@ export function AccountGeneral({ user }: AccountGeneralProps) {
         dispatch(setData(updatedUser));
         toast.success('Usuario actualizado correctamente!');
         reset();
-        router.push(paths.dashboard.users.root);
+        //router.push(paths.dashboard.users.root);
+        // Navegar a una página apropiada según el rol del usuario
+        const redirectPath =
+          updatedUser?.user_type_name === 'Super Administrador'
+            ? paths.dashboard.users.root
+            : paths.dashboard.root;
+
+        router.push(redirectPath);
       } catch (error) {
         console.error('Error al guardar usuario:', error);
         toast.error('Ocurrió un error. Intenta nuevamente.');

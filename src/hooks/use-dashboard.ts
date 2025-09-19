@@ -35,15 +35,30 @@ export function useUsersSummary() {
   const { data, error, isLoading, isValidating } = useSWR(keySWR, getUsersSummary, {
     ...swrOptions,
   });
+  
+  // Validación adicional para asegurar datos seguros
+  const safeData = useMemo(() => {
+    if (!data) return defaultDataUsersSummary;
+    
+    return {
+      total: typeof data.total === 'number' ? data.total : 0,
+      percent: typeof data.percent === 'number' ? data.percent : 0,
+      categories: Array.isArray(data.categories) ? data.categories : [],
+      series: Array.isArray(data.series) ? data.series.filter(item => 
+        item !== null && item !== undefined && !isNaN(Number(item)) && isFinite(Number(item))
+      ) : [],
+    };
+  }, [data]);
+
   const memoizedValue = useMemo(
     () => ({
-      users: data || defaultDataUsersSummary,
+      users: safeData,
       usersLoading: isLoading,
       usersError: error,
       usersValidating: isValidating,
       usersEmpty: !isLoading && !isValidating && !data,
     }),
-    [data, error, isLoading, isValidating]
+    [safeData, error, isLoading, isValidating, data]
   );
 
   return memoizedValue;
@@ -93,15 +108,30 @@ export function useContributionsSummary() {
     // refreshInterval: 30000,
     // revalidateOnFocus: true,
   });
+  
+  // Validación adicional para asegurar datos seguros
+  const safeData = useMemo(() => {
+    if (!data) return defaultDataUsersSummary;
+    
+    return {
+      total: typeof data.total === 'number' ? data.total : 0,
+      percent: typeof data.percent === 'number' ? data.percent : 0,
+      categories: Array.isArray(data.categories) ? data.categories : [],
+      series: Array.isArray(data.series) ? data.series.filter(item => 
+        item !== null && item !== undefined && !isNaN(Number(item)) && isFinite(Number(item))
+      ) : [],
+    };
+  }, [data]);
+
   const memoizedValue = useMemo(
     () => ({
-      contributions: data || defaultDataUsersSummary,
+      contributions: safeData,
       contributionsLoading: isLoading,
       contributionsError: error,
       contributionsValidating: isValidating,
       contributionsEmpty: !isLoading && !isValidating && !data,
     }),
-    [data, error, isLoading, isValidating]
+    [safeData, error, isLoading, isValidating, data]
   );
 
   return memoizedValue;

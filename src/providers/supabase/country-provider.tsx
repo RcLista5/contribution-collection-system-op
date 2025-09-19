@@ -9,7 +9,8 @@ export const fetchCountries = async (): Promise<ICountry[]> => {
     const { data: countriesRaw, error } = await (supabase as any)
       .from('countries')
       .select('*')
-      .eq('status', true);
+      .eq('status', true)
+      .order('name', { ascending: true });
 
     const countries = countriesRaw?.map((c: any) => ({
       ...c,
