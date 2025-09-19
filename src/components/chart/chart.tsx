@@ -82,7 +82,7 @@ export function Chart({ type, series, options, slotProps, className, sx, ...othe
           }
 
           // Validar data de la serie
-          let serieData = [];
+          let serieData: any[] = [];
           if (Array.isArray(serie.data)) {
             serieData = serie.data.filter((item) => {
               // Eliminar null/undefined
