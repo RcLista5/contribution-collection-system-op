@@ -6,7 +6,7 @@ import { CollectionListView } from 'src/sections/contribution/view/collection-li
 
 // ----------------------------------------------------------------------
 
-export const metadata: Metadata = { title: `Contributor list | Dashboard - ${CONFIG.appName}` };
+export const metadata: Metadata = { title: `Lista de Aportes | Dashboard - ${CONFIG.appName}` };
 
 export default function Page() {
   return <CollectionListView />;

@@ -35,30 +35,16 @@ export function useUsersSummary() {
   const { data, error, isLoading, isValidating } = useSWR(keySWR, getUsersSummary, {
     ...swrOptions,
   });
-  
-  // Validación adicional para asegurar datos seguros
-  const safeData = useMemo(() => {
-    if (!data) return defaultDataUsersSummary;
-    
-    return {
-      total: typeof data.total === 'number' ? data.total : 0,
-      percent: typeof data.percent === 'number' ? data.percent : 0,
-      categories: Array.isArray(data.categories) ? data.categories : [],
-      series: Array.isArray(data.series) ? data.series.filter(item => 
-        item !== null && item !== undefined && !isNaN(Number(item)) && isFinite(Number(item))
-      ) : [],
-    };
-  }, [data]);
 
   const memoizedValue = useMemo(
     () => ({
-      users: safeData,
+      users: data || defaultDataUsersSummary,
       usersLoading: isLoading,
       usersError: error,
       usersValidating: isValidating,
       usersEmpty: !isLoading && !isValidating && !data,
     }),
-    [safeData, error, isLoading, isValidating, data]
+    [error, isLoading, isValidating, data]
   );
 
   return memoizedValue;
@@ -108,30 +94,33 @@ export function useContributionsSummary() {
     // refreshInterval: 30000,
     // revalidateOnFocus: true,
   });
-  
+
   // Validación adicional para asegurar datos seguros
-  const safeData = useMemo(() => {
-    if (!data) return defaultDataUsersSummary;
-    
-    return {
-      total: typeof data.total === 'number' ? data.total : 0,
-      percent: typeof data.percent === 'number' ? data.percent : 0,
-      categories: Array.isArray(data.categories) ? data.categories : [],
-      series: Array.isArray(data.series) ? data.series.filter(item => 
-        item !== null && item !== undefined && !isNaN(Number(item)) && isFinite(Number(item))
-      ) : [],
-    };
-  }, [data]);
+  // const safeData = useMemo(() => {
+  //   if (!data) return defaultDataUsersSummary;
+  //   console.log('Raw data from SWR:', typeof data.total);
+  //   return {
+  //     total: typeof data.total === 'string' ? data.total : 0,
+  //     percent: typeof data.percent === 'number' ? data.percent : 0,
+  //     categories: Array.isArray(data.categories) ? data.categories : [],
+  //     series: Array.isArray(data.series)
+  //       ? data.series.filter(
+  //           (item) =>
+  //             item !== null && item !== undefined && !isNaN(Number(item)) && isFinite(Number(item))
+  //         )
+  //       : [],
+  //   };
+  // }, [data]);
 
   const memoizedValue = useMemo(
     () => ({
-      contributions: safeData,
+      contributions: data || defaultDataUsersSummary,
       contributionsLoading: isLoading,
       contributionsError: error,
       contributionsValidating: isValidating,
       contributionsEmpty: !isLoading && !isValidating && !data,
     }),
-    [safeData, error, isLoading, isValidating, data]
+    [data, error, isLoading, isValidating]
   );
 
   return memoizedValue;
